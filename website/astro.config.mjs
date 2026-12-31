@@ -74,6 +74,7 @@ export default defineConfig({
           label: 'Informations',
           items: [
             { label: 'Informations légales', link: '/guides/legal-status/' },
+            { label: 'État du compte', link: '/guides/account-status/' },
             { label: 'Compte Lumina', link: '/account/' }
           ]
         }
