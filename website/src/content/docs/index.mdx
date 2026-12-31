@@ -1,16 +1,16 @@
 ---
 title: Lumina OS
-description: Un système d’exploitation librement conçu, sécurisé et modulaire. Découvrez le projet Lumina.
+description: Un système d’exploitation conçu pour la sécurité, la modularité et une expérience cohérente.
 template: splash
 hero:
   title: "L’informatique mérite un nouveau départ."
-  tagline: "Lumina OS est un projet de système d’exploitation conçu pour réunir sécurité, modularité et une expérience cohérente. Construit ouvertement, depuis les fondations."
+  tagline: "Un système d’exploitation pensé depuis ses fondations. Ouvert dans sa construction, exigeant dans ses choix, conçu pour évoluer avec celles et ceux qui l’utilisent."
   actions:
-    - text: Explorer le projet
+    - text: Découvrir Lumina
       link: /guides/vision/
       icon: right-arrow
       variant: primary
-    - text: Lire la documentation
+    - text: Explorer la documentation
       link: /guides/architecture/
       icon: open-book
       variant: minimal
@@ -20,87 +20,87 @@ hero:
       variant: minimal
 ---
 
-<div class="home-kicker"><span class="status-dot"></span> PROJET EN DÉVELOPPEMENT · PHASE INITIALE</div>
+<div class="home-kicker"><span class="status-dot"></span> PROJET INDÉPENDANT · DÉVELOPPEMENT PUBLIC</div>
 
 <div class="home-intro">
-  <p class="home-lead">Un système pensé pour durer. Une architecture pensée pour évoluer. Une communauté qui peut suivre chaque étape.</p>
-  <p>Lumina part d’une idée simple : le système d’exploitation ne devrait pas être une boîte noire. Ses fondations, ses choix de sécurité et son évolution doivent pouvoir être compris, discutés et améliorés.</p>
+  <p class="home-lead">La technologie qui nous accompagne chaque jour mérite des fondations que l’on peut comprendre, examiner et faire progresser.</p>
+  <p>Lumina OS est un projet de système d’exploitation développé from scratch. Son ambition : réunir une architecture modulaire, une sécurité conçue dès le départ et une expérience cohérente, sans cacher les compromis ni l’état réel du travail.</p>
 </div>
 
 <div class="home-stats">
-  <div><strong>x86_64</strong><span>Première cible matérielle</span></div>
-  <div><strong>UEFI</strong><span>Stratégie de démarrage</span></div>
+  <div><strong>x86_64</strong><span>Première architecture ciblée</span></div>
+  <div><strong>UEFI</strong><span>Démarrage prévu</span></div>
   <div><strong>Rust</strong><span>Langage principal du noyau</span></div>
-  <div><strong>Open</strong><span>Développement public</span></div>
+  <div><strong>Open source</strong><span>Développement public</span></div>
 </div>
 
-## Une base solide, pas des promesses en l’air
+## Un système pensé dans son ensemble
 
-Lumina est conçu autour de trois priorités : garder le système compréhensible, isoler les composants qui ne doivent pas se faire confiance et construire une expérience utilisateur cohérente.
+Lumina ne cherche pas à empiler des fonctionnalités sur une base opaque. Le projet commence par les mécanismes essentiels, définit les frontières entre composants et construit progressivement l’expérience qui viendra au-dessus.
 
 <div class="home-grid">
   <a class="home-card" href="/guides/architecture/">
     <span class="card-index">01 / ARCHITECTURE</span>
     <span class="card-icon">⌘</span>
-    <h3>Modulaire par conception</h3>
-    <p>Un noyau hybride à microkernel, des services isolés et des interfaces explicites entre les composants.</p>
-    <span class="card-link">Comprendre l’architecture ↗</span>
+    <h3>La modularité comme fondation</h3>
+    <p>Un noyau hybride à microkernel, des services isolés et des interfaces explicites pour limiter les dépendances entre composants.</p>
+    <span class="card-link">Explorer l’architecture ↗</span>
   </a>
   <a class="home-card" href="/guides/security/">
     <span class="card-index">02 / SÉCURITÉ</span>
     <span class="card-icon">◇</span>
-    <h3>La sécurité dès les fondations</h3>
-    <p>Moindre privilège, isolation, mises à jour signées et transparence sur les limites connues.</p>
+    <h3>La sécurité dès la conception</h3>
+    <p>Moindre privilège, isolation, permissions explicites et mises à jour signées : des objectifs à implémenter et à vérifier, pas des slogans.</p>
     <span class="card-link">Lire le modèle de sécurité ↗</span>
   </a>
   <a class="home-card" href="/guides/product/">
     <span class="card-index">03 / EXPÉRIENCE</span>
     <span class="card-icon">✳</span>
     <h3>Une expérience cohérente</h3>
-    <p>Un environnement pensé pour le quotidien, les développeurs et les usages professionnels.</p>
+    <p>Un environnement pour le quotidien, les développeurs et les usages professionnels, construit autour d’un système commun.</p>
     <span class="card-link">Découvrir la vision produit ↗</span>
   </a>
 </div>
 
-## Une architecture qui assume sa complexité
+## Une architecture aux frontières nettes
 
 <div class="architecture-panel">
   <div class="architecture-copy">
     <span class="eyebrow">SOUS LE CAPOT</span>
-    <h3>Des frontières claires. Des composants remplaçables.</h3>
-    <p>Le noyau fournit les mécanismes essentiels. Les services et, autant que possible, les pilotes vivent en espace utilisateur. L’IPC définit comment ils coopèrent sans partager inutilement leurs privilèges.</p>
-    <a href="/guides/architecture/">Explorer les principes techniques ↗</a>
+    <h3>Des composants qui coopèrent sans tout partager.</h3>
+    <p>Le noyau fournit les mécanismes essentiels. Les services et, autant que possible, les pilotes sont prévus en espace utilisateur. L’IPC définit leurs échanges et évite de donner à chaque composant plus de privilèges que nécessaire.</p>
+    <a href="/guides/architecture/">Lire les principes techniques ↗</a>
   </div>
   <div class="architecture-visual" aria-label="Schéma conceptuel de l’architecture Lumina">
-    <div class="arch-layer arch-apps">APPLICATIONS <small>Apps · Shell · Outils</small></div>
+    <div class="arch-layer arch-apps">APPLICATIONS <small>Applications · Shell · Outils</small></div>
     <div class="arch-arrow">↕ IPC / API système</div>
     <div class="arch-layer arch-services">SERVICES UTILISATEUR <small>Stockage · Réseau · Pilotes</small></div>
     <div class="arch-arrow">↕ Appels système</div>
     <div class="arch-layer arch-kernel">LUMINA KERNEL <small>Ordonnancement · Mémoire · Capacités</small></div>
-    <div class="arch-layer arch-hardware">MATÉRIEL <small>x86_64 · UEFI</small></div>
+    <div class="arch-layer arch-hardware">MATÉRIEL <small>x86_64 · UEFI en priorité</small></div>
   </div>
 </div>
 
-## Construit par étapes, vérifié à chaque étape
+## Une progression visible, étape par étape
 
 <div class="roadmap-list">
-  <div class="roadmap-item"><span class="roadmap-number">01</span><div><strong>Fondations du projet</strong><p>Documentation, dépôt public, conventions de contribution et premières bases Rust.</p></div><span class="roadmap-state">EN COURS</span></div>
+  <div class="roadmap-item"><span class="roadmap-number">01</span><div><strong>Fondations du projet</strong><p>Dépôt public, documentation, conventions de contribution et premières bases Rust.</p></div><span class="roadmap-state">EN COURS</span></div>
   <div class="roadmap-item"><span class="roadmap-number">02</span><div><strong>Premier démarrage UEFI</strong><p>Chargeur, transfert contrôlé des informations de démarrage et exécution sous émulateur.</p></div><span class="roadmap-state">À FAIRE</span></div>
-  <div class="roadmap-item"><span class="roadmap-number">03</span><div><strong>Noyau minimal</strong><p>Exceptions, mémoire, interruptions, ordonnanceur et IPC initial.</p></div><span class="roadmap-state">À FAIRE</span></div>
+  <div class="roadmap-item"><span class="roadmap-number">03</span><div><strong>Noyau minimal</strong><p>Exceptions, gestion mémoire, interruptions, ordonnancement et premiers mécanismes IPC.</p></div><span class="roadmap-state">À FAIRE</span></div>
   <div class="roadmap-item"><span class="roadmap-number">04</span><div><strong>Services et environnement</strong><p>Services isolés, console, stockage, réseau puis interface graphique.</p></div><span class="roadmap-state">À FAIRE</span></div>
 </div>
 
 <div class="truth-note">
-  <strong>Transparence sur l’état du projet</strong>
-  <p>Lumina est encore au début de son développement. Il n’existe pas encore de version amorçable publique, d’image ISO à installer, de liste de matériel certifié ni de services cloud disponibles. Les éléments présentés ici décrivent la direction du projet, pas des fonctionnalités déjà livrées.</p>
-  <a href="/guides/roadmap/">Consulter la feuille de route complète ↗</a>
+  <strong>Où en est réellement Lumina ?</strong>
+  <p>Le projet est encore dans sa phase initiale. Le dépôt contient de la documentation et un premier socle Rust, mais il n’existe pas encore de noyau amorçable public, d’image ISO à installer, de matériel certifié ni de services cloud disponibles. Les pages du site décrivent la direction et les objectifs, pas des fonctions déjà livrées.</p>
+  <a href="/guides/feature-status/">Voir l’état des fonctionnalités ↗</a>
 </div>
 
-## Rejoindre le projet
+## Le projet est ouvert
 
 <div class="home-cta">
-  <div><span class="eyebrow">LE PROJET EST PUBLIC</span><h2>Les bonnes fondations se construisent ensemble.</h2><p>Explore le code, lis les décisions techniques et aide à rendre chaque étape plus solide.</p></div>
-  <div class="cta-actions"><a class="cta-primary" href="https://github.com/LuminaBelgium/lumina-os">Voir Lumina sur GitHub ↗</a><a class="cta-secondary" href="/guides/contributing/">Comment contribuer</a></div>
+  <div><span class="eyebrow">CONSTRUIT PUBLIQUEMENT</span><h2>Les bonnes fondations se construisent avec méthode.</h2><p>Parcours le code, examine les décisions techniques et participe aux prochaines étapes du projet.</p></div>
+  <div class="cta-actions"><a class="cta-primary" href="https://github.com/LuminaBelgium/lumina-os">Explorer le dépôt GitHub ↗</a><a class="cta-secondary" href="/guides/contributing/">Comment contribuer</a></div>
 </div>
 
 <footer class="home-footer">
