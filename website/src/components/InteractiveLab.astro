@@ -1,0 +1,173 @@
+---
+---
+<section class="lab" aria-labelledby="lab-title">
+  <div class="lab-heading">
+    <div><span class="lab-kicker">INTERACTIVE / 001</span><h2 id="lab-title">Entrez dans <em>Lumina.</em></h2></div>
+    <p>Explorez les concepts qui guident le système. Touchez aux composants, lancez des commandes de démonstration et composez votre configuration.</p>
+  </div>
+
+  <div class="lab-tabs" role="tablist" aria-label="Laboratoire Lumina">
+    <button class="lab-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="lab-architecture" data-tab="architecture">Architecture <span>01</span></button>
+    <button class="lab-tab" type="button" role="tab" aria-selected="false" aria-controls="lab-terminal" data-tab="terminal">Terminal <span>02</span></button>
+    <button class="lab-tab" type="button" role="tab" aria-selected="false" aria-controls="lab-config" data-tab="config">Configuration <span>03</span></button>
+  </div>
+
+  <div class="lab-panel is-active" id="lab-architecture" role="tabpanel">
+    <div class="lab-arch-list" aria-label="Composants de l'architecture">
+      <button class="lab-node is-selected" type="button" data-node="kernel"><span>01</span><b>Noyau hybride</b><small>Ordonnancement · mémoire · IPC</small><i>↗</i></button>
+      <button class="lab-node" type="button" data-node="services"><span>02</span><b>Services isolés</b><small>Fichiers · réseau · audio</small><i>↗</i></button>
+      <button class="lab-node" type="button" data-node="graphics"><span>03</span><b>Environnement graphique</b><small>Composition · fenêtres · entrées</small><i>↗</i></button>
+      <button class="lab-node" type="button" data-node="apps"><span>04</span><b>Applications</b><small>Apps · SDK · paquets</small><i>↗</i></button>
+    </div>
+    <article class="lab-detail" aria-live="polite">
+      <div class="lab-detail-top"><span id="lab-detail-index">COMPONENT / 01</span><span class="lab-live"><i></i> CONCEPT CIBLE</span></div>
+      <div class="lab-detail-symbol" id="lab-detail-symbol">L<span>₀</span></div>
+      <h3 id="lab-detail-title">Noyau hybride</h3>
+      <p id="lab-detail-copy">Le noyau concentre les mécanismes fondamentaux : ordonnancement, gestion mémoire, interruptions et communication interprocessus. Le périmètre exact reste à implémenter.</p>
+      <div class="lab-detail-tags" id="lab-detail-tags"><span>Rust no_std</span><span>IPC</span><span>UEFI</span></div>
+      <div class="lab-detail-foot">Sélectionnez un composant pour en découvrir le rôle <span>↗</span></div>
+    </article>
+  </div>
+
+  <div class="lab-panel lab-terminal-panel" id="lab-terminal" role="tabpanel" hidden>
+    <div class="terminal-window">
+      <div class="terminal-top"><div><i></i><i></i><i></i></div><span>lumina-shell · simulation</span><button type="button" data-clear>EFFACER</button></div>
+      <div class="terminal-screen" id="terminal-output" aria-live="polite"><p class="terminal-muted">Lumina interactive shell [prototype de démonstration]</p><p>Cette console illustre des commandes prévues. Elle ne démarre pas un vrai noyau.</p><p class="terminal-prompt">lumina@demo:~$ <b>help</b></p><p>Commandes disponibles : help, system, memory, ipc, boot</p></div>
+      <div class="terminal-commands"><span>ESSAYER</span><button type="button" data-command="system">system</button><button type="button" data-command="memory">memory</button><button type="button" data-command="ipc">ipc</button><button type="button" data-command="boot">boot</button></div>
+    </div>
+    <p class="lab-note">Console fictive à visée pédagogique. Les réponses décrivent l'architecture cible et ne proviennent pas d'un système Lumina en exécution.</p>
+  </div>
+
+  <div class="lab-panel lab-config-panel" id="lab-config" role="tabpanel" hidden>
+    <div class="config-intro"><span class="lab-kicker">COMPOSE YOUR BUILD</span><h3>Votre Lumina, votre plateforme.</h3><p>Choisissez une cible pour visualiser la direction de configuration envisagée.</p></div>
+    <div class="config-options">
+      <label class="config-option is-picked"><input type="radio" name="platform" value="x86_64" checked /><span class="config-option-mark">01</span><span><b>x86_64</b><small>Première cible de développement</small></span><i>✓</i></label>
+      <label class="config-option"><input type="radio" name="platform" value="arm64" /><span class="config-option-mark">02</span><span><b>ARM64</b><small>Architecture prévue ensuite</small></span><i>✓</i></label>
+      <label class="config-option"><input type="radio" name="platform" value="riscv" /><span class="config-option-mark">03</span><span><b>RISC-V</b><small>Objectif à plus long terme</small></span><i>✓</i></label>
+    </div>
+    <div class="config-summary"><span>CONFIGURATION SÉLECTIONNÉE</span><strong id="config-result">Lumina · x86_64</strong><p id="config-description">Cible prioritaire pour les premières étapes de démarrage UEFI et de développement du noyau.</p><span class="config-status">PLANIFICATION · NON DISPONIBLE EN TÉLÉCHARGEMENT</span></div>
+  </div>
+  <div class="lab-bottom"><span>UN PROJET EN CONSTRUCTION, PAS UNE FAUSSE DÉMO DE PRODUIT FINI.</span><a href="/guides/feature-status/">Voir l'état réel du développement ↗</a></div>
+</section>
+
+<style>
+  .lab{margin:clamp(5rem,10vw,9rem) auto;max-width:1440px;padding:clamp(1.3rem,5vw,5rem);background:#11131a;color:#f5f4f0;position:relative;overflow:hidden}
+  .lab:before{content:"";position:absolute;width:34rem;height:34rem;border:1px solid #6c79ff22;border-radius:50%;right:-16rem;top:-18rem;box-shadow:0 0 0 4rem #6c79ff08,0 0 0 8rem #6c79ff05;pointer-events:none}
+  .lab-heading{display:grid;grid-template-columns:1fr minmax(240px,390px);gap:2rem;align-items:end;position:relative}
+  .lab-kicker{font:600 .68rem 'JetBrains Mono',monospace;letter-spacing:.14em;color:#9da8ff}
+  .lab-heading h2{font:500 clamp(2.7rem,5.5vw,5.2rem)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.045em;margin:1rem 0 0;color:#f5f4f0}
+  .lab-heading h2 em,.config-intro h3{color:#aab1ff;font-style:normal}
+  .lab-heading>p{color:#a5a7b0;font-size:.92rem;line-height:1.8;margin:0 0 .25rem}
+  .lab-tabs{display:flex;gap:.45rem;border-bottom:1px solid #ffffff25;margin:3.5rem 0 0;position:relative}
+  .lab-tab{border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:#9295a1;padding:1rem 1.2rem;font:500 .84rem inherit;cursor:pointer}
+  .lab-tab span{font: .65rem 'JetBrains Mono',monospace;margin-left:.7rem;color:#656a79}
+  .lab-tab.is-active{color:#fff;border-bottom-color:#aab1ff}
+  .lab-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:clamp(1.5rem,4vw,4rem);padding:2rem 0 1rem}
+  .lab-panel[hidden]{display:none}
+  .lab-arch-list{display:grid;gap:.55rem;align-content:start}
+  .lab-node{display:grid;grid-template-columns:2.5rem 1fr auto;gap:.3rem 1rem;align-items:center;text-align:left;padding:1.15rem 1.2rem;border:1px solid #ffffff20;background:#ffffff04;color:#f5f4f0;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+  .lab-node:hover{background:#ffffff0b;transform:translateX(3px)}
+  .lab-node.is-selected{border-color:#9da8ff88;background:linear-gradient(100deg,#6672ff22,#ffffff05)}
+  .lab-node>span{grid-row:span 2;color:#8e97ff;font: .7rem 'JetBrains Mono',monospace}
+  .lab-node b{font-size:.94rem;font-weight:550}
+  .lab-node small{color:#9295a1;font-size:.76rem}
+  .lab-node i{grid-column:3;grid-row:1/3;color:#9da8ff;font-style:normal}
+  .lab-detail{border:1px solid #ffffff22;padding:1.7rem 1.8rem;min-height:320px;background:radial-gradient(ellipse at 80% 10%,#6875ff1c,transparent 55%),#ffffff04;display:flex;flex-direction:column}
+  .lab-detail-top,.lab-detail-foot{display:flex;justify-content:space-between;gap:1rem;align-items:center;color:#818694;font: .63rem 'JetBrains Mono',monospace;letter-spacing:.08em}
+  .lab-live{color:#aab1ff}.lab-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#aab1ff;margin-right:.35rem;box-shadow:0 0 10px #aab1ff}
+  .lab-detail-symbol{margin:2rem 0 1rem;font:500 3.7rem 'Cormorant Garamond',Georgia,serif;color:#b5bcff}
+  .lab-detail-symbol span{font-size:1.3rem;vertical-align:top}
+  .lab-detail h3,.config-intro h3{font:500 2rem 'Cormorant Garamond',Georgia,serif;margin:0;color:#fff}
+  .lab-detail>p{font-size:.85rem;line-height:1.8;color:#a5a7b0;max-width:34rem}
+  .lab-detail-tags{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0 2rem}
+  .lab-detail-tags span{padding:.35rem .6rem;border:1px solid #ffffff20;color:#b9becc;font:.65rem 'JetBrains Mono',monospace}
+  .lab-detail-foot{margin-top:auto;padding-top:1rem;border-top:1px solid #ffffff18;letter-spacing:0}
+  .lab-detail-foot span{color:#aab1ff}
+  .lab-terminal-panel{display:block}
+  .terminal-window{border:1px solid #ffffff26;background:#090b10}
+  .terminal-top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;border-bottom:1px solid #ffffff18;color:#858a99;font:.68rem 'JetBrains Mono',monospace}
+  .terminal-top>div{display:flex;gap:6px}.terminal-top i{width:8px;height:8px;border-radius:50%;background:#666b7a}
+  .terminal-top button,.terminal-commands button{background:transparent;border:1px solid #ffffff26;color:#c6c9d2;padding:.4rem .6rem;font:.65rem 'JetBrains Mono',monospace;cursor:pointer}
+  .terminal-screen{min-height:210px;padding:1.3rem 1.5rem;color:#c9cbd3;font:.78rem/1.9 'JetBrains Mono',monospace}
+  .terminal-screen p{margin:.25rem 0;overflow-wrap:anywhere}.terminal-muted{color:#8e97ff}.terminal-prompt{color:#aab1ff}.terminal-prompt b{color:#fff;font-weight:500}
+  .terminal-commands{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:1rem 1.5rem;border-top:1px solid #ffffff18}
+  .terminal-commands>span{color:#777d8c;font:.62rem 'JetBrains Mono',monospace;margin-right:.4rem}
+  .terminal-commands button:hover,.terminal-top button:hover{border-color:#aab1ff;color:#fff}
+  .lab-note{color:#858a99;font-size:.73rem;line-height:1.6}
+  .lab-config-panel{grid-template-columns:1fr 1fr;align-items:center}
+  .config-intro h3{font-size:2.3rem;margin:.7rem 0}.config-intro p{color:#a5a7b0;font-size:.87rem;line-height:1.7}
+  .config-options{display:grid;gap:.5rem}
+  .config-option{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:1rem;padding:1rem;border:1px solid #ffffff20;cursor:pointer;transition:border-color .2s,background .2s}
+  .config-option.is-picked{border-color:#9da8ff88;background:#6672ff18}
+  .config-option input{position:absolute;opacity:0;pointer-events:none}
+  .config-option-mark{color:#8e97ff;font:.7rem 'JetBrains Mono',monospace}
+  .config-option b,.config-option small{display:block}.config-option b{font-size:.9rem;font-weight:550}.config-option small{margin-top:.25rem;color:#9295a1;font-size:.74rem}
+  .config-option>i{opacity:0;color:#aab1ff;font-style:normal}.config-option.is-picked>i{opacity:1}
+  .config-summary{grid-column:1/-1;border-top:1px solid #ffffff22;padding:1.2rem 0 .3rem;display:grid;gap:.5rem}
+  .config-summary>span:first-child{color:#858a99;font:.63rem 'JetBrains Mono',monospace;letter-spacing:.1em}
+  .config-summary strong{font:500 1.8rem 'Cormorant Garamond',Georgia,serif;color:#fff}
+  .config-summary p{margin:0;color:#a5a7b0;font-size:.83rem;line-height:1.65}
+  .config-summary .config-status{margin-top:.6rem;color:#aab1ff;font:.62rem 'JetBrains Mono',monospace;letter-spacing:.08em}
+  .lab-bottom{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid #ffffff22;padding-top:1.2rem;margin-top:1.5rem;color:#858a99;font:.62rem 'JetBrains Mono',monospace;letter-spacing:.06em}
+  .lab-bottom a{color:#c3c8ff;text-decoration:none}.lab-bottom a:hover{color:#fff}
+  .lab button:focus-visible,.lab a:focus-visible,.lab input:focus-visible{outline:2px solid #b5bcff;outline-offset:3px}
+  @media(max-width:760px){.lab-heading,.lab-panel,.lab-config-panel{grid-template-columns:1fr}.lab-heading{gap:1rem}.lab-tabs{margin-top:2rem}.lab-tab{padding:.9rem .65rem;font-size:.75rem}.lab-panel{gap:1rem}.lab-detail{min-height:0}.config-summary{grid-column:auto}.lab{margin:4rem 0;padding:1.4rem}.lab-bottom{font-size:.57rem}}
+  @media(prefers-reduced-motion:reduce){.lab *{transition:none!important}}
+</style>
+
+<script>
+  const root = document.querySelector('.lab');
+  if (root && !root.dataset.ready) {
+    root.dataset.ready = 'true';
+    const tabs = [...root.querySelectorAll('[data-tab]')];
+    const panels = [...root.querySelectorAll('.lab-panel')];
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => { const active = item === tab; item.classList.toggle('is-active', active); item.setAttribute('aria-selected', String(active)); });
+      panels.forEach((panel) => { const active = panel.id === tab.getAttribute('aria-controls'); panel.hidden = !active; panel.classList.toggle('is-active', active); });
+    }));
+
+    const nodes = {
+      kernel: { index:'COMPONENT / 01', symbol:'L₀', title:'Noyau hybride', copy:'Le noyau concentre les mécanismes fondamentaux : ordonnancement, gestion mémoire, interruptions et communication interprocessus. Le périmètre exact reste à implémenter.', tags:['Rust no_std','IPC','UEFI'] },
+      services: { index:'COMPONENT / 02', symbol:'S₁', title:'Services isolés', copy:'Les fonctions comme le stockage, le réseau ou l’audio sont conçues comme des services séparés. Cette isolation vise à limiter les privilèges et à contenir les défaillances.', tags:['Espace utilisateur','Isolation','IPC'] },
+      graphics: { index:'COMPONENT / 03', symbol:'G₂', title:'Environnement graphique', copy:'La couche graphique doit gérer les fenêtres, les entrées et la composition visuelle dans une expérience cohérente. Elle fait partie de la feuille de route, pas d’une version déjà utilisable.', tags:['Composition','Fenêtres','UI'] },
+      apps: { index:'COMPONENT / 04', symbol:'A₃', title:'Applications', copy:'Les applications s’appuieront sur des API documentées, un SDK et un système de paquets. Le modèle de permissions doit rester explicite et compréhensible.', tags:['SDK','Paquets','Permissions'] }
+    };
+    root.querySelectorAll('[data-node]').forEach((button) => button.addEventListener('click', () => {
+      root.querySelectorAll('[data-node]').forEach((item) => item.classList.toggle('is-selected', item === button));
+      const data = nodes[button.dataset.node];
+      root.querySelector('#lab-detail-index').textContent = data.index;
+      root.querySelector('#lab-detail-symbol').textContent = data.symbol;
+      root.querySelector('#lab-detail-title').textContent = data.title;
+      root.querySelector('#lab-detail-copy').textContent = data.copy;
+      root.querySelector('#lab-detail-tags').replaceChildren(...data.tags.map((tag) => { const el = document.createElement('span'); el.textContent = tag; return el; }));
+    }));
+
+    const responses = {
+      system: ['LUMINA / SYSTEM OVERVIEW','Nom : Lumina OS','Architecture : microkernel hybride (cible)','Boot : UEFI (prévu)','État : fondations en développement'],
+      memory: ['MEMORY / DESIGN','Gestion mémoire : prévue dans le noyau','Isolation : espaces d’adressage séparés (objectif)','Allocateur : à implémenter','Aucune mesure mémoire réelle dans cette démo.'],
+      ipc: ['IPC / DESIGN','Modèle : échanges explicites entre composants','Objectif : interfaces contrôlées et permissions','Transport et ABI : à spécifier puis implémenter'],
+      boot: ['BOOT / SIMULATION','1. Firmware UEFI : étape visée','2. Chargeur Lumina : non disponible','3. Initialisation noyau : non disponible','Résultat : simulation arrêtée. Aucun démarrage réel.'],
+      help: ['COMMANDES','system  Affiche la configuration cible','memory  Décrit la gestion mémoire envisagée','ipc     Décrit la communication interprocessus','boot    Montre les étapes de démarrage prévues']
+    };
+    const output = root.querySelector('#terminal-output');
+    function runCommand(command) {
+      const prompt = document.createElement('p'); prompt.className = 'terminal-prompt'; prompt.textContent = 'lumina@demo:~$ ' + command;
+      output.append(prompt);
+      (responses[command] || ['Commande inconnue. Essayez help.']).forEach((line) => { const p = document.createElement('p'); p.textContent = line; output.append(p); });
+      output.scrollTop = output.scrollHeight;
+    }
+    root.querySelectorAll('[data-command]').forEach((button) => button.addEventListener('click', () => runCommand(button.dataset.command)));
+    root.querySelector('[data-clear]').addEventListener('click', () => { output.replaceChildren(); runCommand('help'); });
+
+    const descriptions = {
+      x86_64: 'Cible prioritaire pour les premières étapes de démarrage UEFI et de développement du noyau.',
+      arm64: 'Architecture prévue après la première cible x86_64. Aucun port ARM64 fonctionnel pour le moment.',
+      riscv: 'Piste multi-architecture à plus long terme. Aucun port RISC-V fonctionnel pour le moment.'
+    };
+    root.querySelectorAll('input[name="platform"]').forEach((input) => input.addEventListener('change', () => {
+      root.querySelectorAll('.config-option').forEach((option) => option.classList.toggle('is-picked', option.contains(input) && input.checked));
+      root.querySelector('#config-result').textContent = 'Lumina · ' + input.value;
+      root.querySelector('#config-description').textContent = descriptions[input.value];
+    }));
+  }
+</script>
