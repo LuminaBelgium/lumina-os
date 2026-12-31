@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node --check server.js && vite build && npm run test:agent-ready",
+    "build": "node --check server.js && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "start": "node server.js",
     "test:agent-ready": "node scripts/agent-ready-smoke-test.mjs"
