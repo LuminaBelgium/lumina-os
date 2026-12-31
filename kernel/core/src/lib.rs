@@ -49,13 +49,21 @@ mod tests {
 
     #[test]
     fn accepts_current_boot_info_version() {
-        let info = BootInfo { version: BOOT_INFO_VERSION, memory_region_count: 0, memory_regions_address: 0 };
+        let info = BootInfo {
+            version: BOOT_INFO_VERSION,
+            memory_region_count: 0,
+            memory_regions_address: 0,
+        };
         assert!(info.has_supported_version());
     }
 
     #[test]
     fn rejects_unknown_boot_info_version() {
-        let info = BootInfo { version: BOOT_INFO_VERSION + 1, memory_region_count: 0, memory_regions_address: 0 };
+        let info = BootInfo {
+            version: BOOT_INFO_VERSION + 1,
+            memory_region_count: 0,
+            memory_regions_address: 0,
+        };
         assert!(!info.has_supported_version());
     }
 }
