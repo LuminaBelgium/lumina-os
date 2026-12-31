@@ -2,7 +2,7 @@
 
 **DRAFT — NOT AN ASSERTION OF REGISTERED TRADEMARK RIGHTS.**
 
-The current project owner has stated that Lumina OS is personally owned by him for now. No Belgian SRL has been incorporated for Lumina. The intended current rights holder for original project branding is therefore the individual project owner, subject to verifying who created or commissioned each asset and the applicable contracts.
+The current project owner has stated that Lumina OS is personally owned by him for now. No Belgian SRL has been incorporated for Lumina. The owner says he made the logo assets. Project history also records an AI-generated initial visual concept followed by logo files prepared for the repository. Before asserting exclusive human authorship or registering the logo, document the human-authored modifications and AI-assisted elements and obtain appropriate advice.
 
 The GitHub organization name, repository name and possession of logo files do not by themselves establish trademark registration or exclusive trademark rights.
 
@@ -10,8 +10,8 @@ The GitHub organization name, repository name and possession of logo files do no
 
 - Search the BOIP Benelux Trademarks Register, EUIPO/TMview and relevant international registers. Search exact, variant, phonetic and logo/device marks, and review the goods/services classes.
 - Assess conflicts with existing software, hardware and technology brands.
-- Confirm who created the logo and whether any designer or other contributor has retained rights.
-- Record who owns the Lumina name, logo source files, website content and domain registrations.
+- Keep source files and dated records showing which elements were independently created, which were AI-assisted and what human modifications were made.
+- Confirm ownership of the Lumina name, logo source files, website content and domain registrations.
 - If a future SRL is intended to own the brand, arrange a written transfer or license from the actual current rights holder after incorporation.
 - Confirm the owner and classes/services for any intended registration.
 - Decide who can authorize use and how misuse is handled.
