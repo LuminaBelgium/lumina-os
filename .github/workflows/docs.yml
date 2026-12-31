@@ -29,45 +29,11 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Report dependency audit summary
         run: |
           npm audit --json > npm-audit.json || true
           node -e "const a=require('./npm-audit.json'); const v=a.metadata?.vulnerabilities||{}; console.log('npm audit summary:', JSON.stringify(v)); for (const [name, item] of Object.entries(a.vulnerabilities||{})) console.log(name + ': ' + item.severity + ', direct=' + item.isDirect + ', fix=' + JSON.stringify(item.fixAvailable) + ', advisories=' + JSON.stringify((item.via||[]).filter(x=>typeof x==='object').map(x=>({title:x.title,range:x.range,url:x.url}))));"
-      - name: Upload dependency audit artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: website-dependency-audit
-          path: |
-            website/package-lock.json
-            website/npm-audit.json
-          if-no-files-found: error
-          retention-days: 1
       - name: Build documentation
         run: npm run build
 
-  generate-lockfile:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'security/upgrade-astro-7' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out the upgrade branch
-        uses: actions/checkout@v4
-        with:
-          ref: security/upgrade-astro-7
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Generate npm lockfile
-        working-directory: website
-        run: npm install --package-lock-only --ignore-scripts
-      - name: Commit lockfile to the upgrade branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add website/package-lock.json
-          git commit -m "chore: add website package lock" || true
-          git push origin HEAD:security/upgrade-astro-7
