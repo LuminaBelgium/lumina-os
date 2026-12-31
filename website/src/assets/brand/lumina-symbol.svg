@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Lumina OS symbol</title>
+  <desc id="desc">A geometric letter L formed by a warm coral ribbon.</desc>
+  <path d="M174 88c0-18 14-32 32-32s32 14 32 32v232h100c18 0 32 14 32 32s-14 32-32 32H206c-18 0-32-14-32-32V88Z" fill="#cc785c"/>
+  <path d="M174 352c0-18 14-32 32-32h132c18 0 32 14 32 32s-14 32-32 32H206c-18 0-32-14-32-32Z" fill="#a9583e"/>
+  <circle cx="350" cy="128" r="30" fill="#cc785c"/>
+</svg>
