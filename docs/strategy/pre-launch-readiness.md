@@ -75,7 +75,7 @@ The browser/web access path available during this review could not open the publ
 - [ ] Test signup, confirmation, login, logout, recovery and row isolation.
 - [ ] Verify MFA, collaborators, integrations, secret scanning and backups.
 
-Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro client expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY. Values are masked and were not copied. Do not expose a service-role or secret key to the browser. See docs/operations/supabase-setup.md. The Hostinger scan result is time-specific and does not replace future dependency monitoring.
+Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro client expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY. Values are masked and were not copied. Do not expose a service-role or secret key to the browser. See docs/operations/supabase-setup.md. The Hostinger scan result is time-specific and does not replace future dependency monitoring. Repository hardening steps for branch rules, collaborators, Actions, Discussions, topics and backups are documented in docs/operations/github-hardening.md.
 
 ## 5. Internal organisation and community
 
