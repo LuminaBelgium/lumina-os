@@ -32,6 +32,7 @@
 - [Design system et composants UI](https://tuned-lavender-manatee-69.hostingersite.com/design-system/)
 - [Explorer le portail](https://tuned-lavender-manatee-69.hostingersite.com/explorer/)
 - [Bibliothèque interactive de composants](https://tuned-lavender-manatee-69.hostingersite.com/components/)
+- [Bibliothèques gratuites et open source](https://tuned-lavender-manatee-69.hostingersite.com/guides/free-libraries/)
 
 ## Documentation complète
 
