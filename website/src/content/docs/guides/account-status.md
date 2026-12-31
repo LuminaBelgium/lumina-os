@@ -13,6 +13,7 @@ L'espace de compte est expérimental. Il ne faut pas le considérer comme un ser
 - Un client navigateur Supabase.
 - Une migration SQL initiale pour les profils et préférences.
 - Des politiques Row Level Security prévues dans cette migration.
+- Une migration complémentaire qui accorde explicitement les droits de lecture/écriture nécessaires au rôle authenticated et retire les droits de table à anon.
 
 ## Ce qui reste à valider
 
