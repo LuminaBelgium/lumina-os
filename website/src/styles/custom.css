@@ -1,0 +1,20 @@
+:root {
+  --sl-color-accent-low: #18244f;
+  --sl-color-accent: #5575ff;
+  --sl-color-accent-high: #c5d0ff;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e8edff;
+  --sl-color-accent: #405fe8;
+  --sl-color-accent-high: #17285f;
+}
+
+.hero .sl-flex a.action.primary {
+  background: linear-gradient(110deg, #35c8ff, #5575ff 55%, #a45bff);
+  border-color: transparent;
+}
+
+.hero .sl-flex a.action.primary:hover {
+  filter: brightness(1.08);
+}
