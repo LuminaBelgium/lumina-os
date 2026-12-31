@@ -10,15 +10,18 @@ Last reviewed: 2026-12-31
 - Current project operator / proposed data controller for the project website: Yanni Krokos (natural person; confirm controller status against the actual processing)
 - Contact email: parlonsystem@gmail.com
 - Legal form: natural person; no Lumina company has been incorporated
-- Postal address: [REQUIRED IF APPLICABLE; VERIFY BEFORE PUBLICATION]
+- Postal address: [NOT PROVIDED — verify whether and how it must be disclosed before publication]
 
-The actual data controller must be confirmed for each service and processing activity. GitHub, website hosting providers and other vendors may act in different roles depending on the service and contract. Do not assume that one person is controller for processing independently carried out by a platform.
+The actual data controller must be confirmed for each service and processing activity. GitHub, Hostinger and other vendors may act in different roles depending on the service, configuration and contract. Do not assume that one person is controller for processing independently carried out by a platform.
 
-## 2. Services covered
+## 2. Services and providers covered
 
 This notice must separately describe the public Lumina website and documentation, Git hosting and community participation, future downloads or update infrastructure, and any future Lumina account, synchronization, backup or cloud service.
 
-Do not imply that planned services are already available.
+- GitHub: repository and community platform. Its independent processing and its role in project-related processing must be distinguished.
+- Hostinger: intended hosting provider. The exact product/plan, contracting entity, data-centre location, processing terms, subprocessors, international transfer safeguards and log retention must be confirmed from the actual Hostinger account and contract before publication.
+
+Do not imply that planned services are already available or that Hostinger is already serving the live site unless deployment is verified.
 
 ## 3. Data categories and purposes
 
@@ -34,7 +37,7 @@ For each actual processing purpose, identify and document the applicable GDPR le
 
 ## 5. Recipients and transfers
 
-List actual hosting, infrastructure, analytics, support and other providers, their roles, locations and applicable transfer safeguards. No provider list can be completed until the deployment architecture is selected.
+List actual hosting, infrastructure, analytics, support and other providers, their roles, locations and applicable transfer safeguards. Hostinger is currently the intended hosting provider, but its precise role, contractual entity, subprocessors, data locations and transfer arrangements must be verified from the selected service and agreement. Do not guess these details.
 
 ## 6. Retention and security
 
@@ -55,9 +58,11 @@ State how material changes will be communicated and provide an effective date on
 ## Publication checklist
 
 - [x] Add the project owner's supplied name and contact email as provisional contact details.
+- [x] Record Hostinger as the intended hosting provider.
 - [ ] Confirm the controller for each actual processing activity.
+- [ ] Verify whether the postal address must be disclosed and how.
+- [ ] Confirm Hostinger's selected product, contracting entity, processing terms, subprocessors, data-centre location and transfer safeguards.
 - [ ] Map every live website and service data flow.
-- [ ] Confirm postal address disclosures where applicable.
 - [ ] Confirm legal bases and retention periods.
 - [ ] Identify processors, subprocessors and international transfers.
 - [ ] Verify cookies, analytics, embeds and logs.
