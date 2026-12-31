@@ -64,7 +64,9 @@ The browser check could not access the public Hostinger URL. Files and SSL statu
 - [x] Supabase migration and browser client source.
 - [ ] Verify the current CI and documentation build on the latest main commit.
 - [ ] Configure branch protection / ruleset; none was found through the available API.
-- [ ] Add npm lockfile and npm Dependabot after that.
+- [x] Commit website/package-lock.json and use npm ci in documentation and Pages workflows.
+- [x] Enable npm Dependabot for the website.
+- [x] Upgrade Astro/Starlight and resolve the npm audit findings in CI (0 findings on the merged PR build).
 - [ ] Verify Supabase migration and RLS in the actual project.
 - [ ] Fix Hostinger environment-variable name mismatch.
 - [ ] Test signup, confirmation, login, logout, recovery and row isolation.
