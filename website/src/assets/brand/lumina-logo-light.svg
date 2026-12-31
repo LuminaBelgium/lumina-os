@@ -1,14 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" role="img" aria-labelledby="title">
   <title id="title">Lumina OS</title>
-  <defs>
-    <linearGradient id="lumina" x1="35" y1="20" x2="190" y2="190" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#159FD8"/><stop offset=".52" stop-color="#405FE8"/><stop offset="1" stop-color="#8744D8"/>
-    </linearGradient>
-  </defs>
   <g transform="translate(8 8)">
-    <path d="M58 24c0-10 8-18 18-18s18 8 18 18v132h58c10 0 18 8 18 18s-8 18-18 18H76c-10 0-18-8-18-18V24Z" fill="url(#lumina)"/>
-    <circle cx="170" cy="48" r="17" fill="#159FD8"/>
+    <path d="M58 24c0-10 8-18 18-18s18 8 18 18v132h58c10 0 18 8 18 18s-8 18-18 18H76c-10 0-18-8-18-18V24Z" fill="#cc785c"/>
+    <circle cx="170" cy="48" r="17" fill="#a9583e"/>
   </g>
-  <text x="235" y="126" fill="#111A32" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="94" font-weight="650" letter-spacing="-3">Lumina</text>
-  <text x="242" y="178" fill="#586783" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="600" letter-spacing="10">OPERATING SYSTEM</text>
+  <text x="235" y="126" fill="#141413" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="94" font-weight="650" letter-spacing="-3">Lumina</text>
+  <text x="242" y="178" fill="#6c6a64" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="600" letter-spacing="10">OPERATING SYSTEM</text>
 </svg>
