@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Lumina OS documentation
-    url: https://luminabelgium.github.io/lumina-os/
-    about: Read the project documentation before opening an issue.
-  - name: Security policy
-    url: https://github.com/LuminaBelgium/lumina-os/blob/main/SECURITY.md
-    about: Report security issues privately. Do not publish exploit details.
+  - name: Lumina documentation
+    url: https://tuned-lavender-manatee-69.hostingersite.com/
+    about: Read the project documentation and current implementation status.
+  - name: Security vulnerability reporting
+    url: https://github.com/LuminaBelgium/lumina-os/security/advisories/new
+    about: Report security vulnerabilities privately. Do not publish exploit details in public issues.
