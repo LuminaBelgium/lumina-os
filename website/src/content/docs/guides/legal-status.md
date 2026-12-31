@@ -15,7 +15,7 @@ Aucune SRL, aucun numéro d'entreprise BCE/KBO et aucun numéro de TVA n'existen
 
 ## Hébergement
 
-Hostinger a été choisi comme hébergeur prévu. Le contrat exact, le plan, l'entité contractante, la région d'hébergement, les sous-traitants et les conditions de traitement des données doivent encore être confirmés. Cette page ne prétend pas que tous ces éléments ont été vérifiés.
+Le site Hostinger est configuré depuis le dépôt GitHub. Les fichiers générés sont présents dans public_html, le site est activé dans le compte et le certificat SSL est actif avec redirection HTTPS. Le dernier enregistrement de build reste toutefois en attente et l'accès HTTP public n'a pas encore pu être vérifié indépendamment. Le site ne doit donc pas être présenté comme pleinement validé tant qu'un test navigateur n'a pas réussi. Le plan Hostinger, l'entité contractante, la région d'hébergement, les sous-traitants et les conditions de traitement des données restent à confirmer.
 
 ## Structure juridique envisagée
 
@@ -26,6 +26,8 @@ La recommandation de travail est d'envisager une **SRL belge** lorsque le projet
 Les documents du dépôt sont des brouillons de préparation. Ils ne doivent pas être considérés comme des politiques ou contrats définitifs avant vérification des informations factuelles et revue juridique.
 
 - [Dossier juridique du projet](https://github.com/LuminaBelgium/lumina-os/tree/main/docs/legal)
+- [Registre de propriété intellectuelle](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/ip-asset-register.md)
+- [Recherche préliminaire sur la marque](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/brand/name-clearance-log.md)
 - [Brouillon de politique de confidentialité](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/privacy-notice-draft.md)
 - [Brouillon des conditions d'utilisation](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/terms-of-use-draft.md)
 - [Brouillon de mentions légales](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/legal-notice-draft.md)
@@ -33,7 +35,7 @@ Les documents du dépôt sont des brouillons de préparation. Ils ne doivent pas
 
 ## Propriété intellectuelle et marque
 
-La disponibilité juridique du nom Lumina et sa protection comme marque n'ont pas encore été confirmées. La provenance des éléments graphiques et des contributions, les licences des dépendances et les droits sur les contenus tiers doivent être vérifiés avant toute revendication d'exclusivité ou commercialisation.
+La disponibilité juridique du nom Lumina et sa protection comme marque n'ont pas encore été confirmées. Une recherche préliminaire a révélé plusieurs projets logiciels utilisant déjà Lumina/LuminaOS, dont un environnement de bureau et un autre OS. Le nom reste provisoire jusqu'à une recherche BOIP/EUIPO complète. Voir le [journal de recherche de marque](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/brand/name-clearance-log.md). La provenance des éléments graphiques et des contributions, les licences des dépendances et les droits sur les contenus tiers doivent être vérifiés avant toute revendication d'exclusivité ou commercialisation.
 
 La licence globale du code du projet reste à décider. Ne suppose pas qu'une autorisation de réutilisation ou de redistribution est accordée.
 
