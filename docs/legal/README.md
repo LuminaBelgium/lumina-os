@@ -59,10 +59,18 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 | [Software licensing](software-licensing.md) | Decide code and documentation licenses | Undecided |
 | [Third-party notices](third-party-notices.md) | Attribute dependencies and assets | Inventory incomplete |
 | [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and provenance review needed |
+| [IP asset register](ip-asset-register.md) | Track ownership, provenance and transfers | Working register; evidence incomplete |
+| [Contributor terms](contributor-terms-draft.md) | Prepare terms for external contributions | Draft; DCO/CLA and licence undecided |
 | [Privacy data inventory](privacy-data-inventory.md) | Record each real processing activity | Incomplete |
 | [Cloud service terms](cloud-service-terms-outline.md) | Prepare future account/cloud obligations | Planning only |
 | [Legal research](legal-research.md) | Official reference sources | Research, not legal advice |
 | [Founders' agreement outline](founders-agreement-outline.md) | Prepare collaboration before incorporation | Outline only |
+
+## Additional preparation records
+
+- [Preliminary name-clearance log](../brand/name-clearance-log.md): identifies software-sector naming conflicts and domain availability snapshot; not legal clearance.
+- [IP asset register](ip-asset-register.md): tracks source code, documentation, logo, third-party assets and future transfer steps.
+- [Contributor terms draft](contributor-terms-draft.md): not signable until the contribution model and legal terms are reviewed.
 
 ## Required facts before publication or incorporation
 
