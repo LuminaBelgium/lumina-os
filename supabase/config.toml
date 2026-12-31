@@ -1,0 +1,3 @@
+# Lumina OS Supabase project configuration.
+# This is a local repository identifier, not a secret or database credential.
+project_id = "lumina-os"
