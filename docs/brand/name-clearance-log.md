@@ -12,10 +12,10 @@ The working name **Lumina OS** presents a material naming risk. The word “Lumi
 | Lumina Desktop Environment | https://lumina-desktop.org/ and https://github.com/lumina-desktop/lumina | Existing software project using Lumina as its product name | Directly adjacent software naming conflict; investigate carefully |
 | LuminaOS hobby operating system | https://github.com/Lumina-hc/LuminaOS | Another OS project using the exact LuminaOS spelling | Search and marketplace confusion risk |
 | Lumina OS / AI product | https://luminaos.fun/ | Current web product using Lumina OS branding | Adjacent digital product naming risk |
-| UK trademark journal entry for “Lumina” | https://www.ipo.gov.uk/types/tm/t-os/t-tmj/tm-journals/2026-026/UK00004370702.html | Published UK mark entry includes computer operating-system software in Class 9 | Potential conflict in UK territory; status and owner rights require official register review |
+| UK trademark journal entry for “Lumina” | https://www.ipo.gov.uk/types/tm/t-os/t-tmj/tm-journals/2026-026/UK00004370702.html | UK00004370702, published in Trade Marks Journal 2026/026 on 26 June 2026; applicant shown as Lemon Inc.; Class 9 includes computer operating-system software and Class 42 includes software development services | Material potential conflict in UK territory; verify current application/registration status, priority, owner and scope in the official register |
 | LUMINAOS US trademark search result | https://trademarks.justia.com/502/17/luminaos-50217308.html | Search result describes an application for software relating to earth-moving machines | Secondary-source lead only; verify in official USPTO records |
 
-These findings do **not** prove that Lumina OS cannot be used in Belgium or the EU. They do show that the name is not obviously unique in the software sector and should not be treated as cleared.
+These findings do **not** prove that Lumina OS cannot be used in Belgium or the EU. The UK journal entry is not itself proof of a Benelux/EU right, but it is a significant warning for UK distribution and global branding. Together with the existing Lumina Desktop Environment and another LuminaOS project, the findings show that the name is not obviously unique in the software sector and should not be treated as cleared.
 
 ## Official checks still required
 
