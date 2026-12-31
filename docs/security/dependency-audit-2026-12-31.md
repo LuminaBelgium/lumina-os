@@ -1,0 +1,57 @@
+# Lumina OS — dependency security snapshot
+
+**Checked:** 2026-12-31  
+**Source:** Hostinger Node.js dependency vulnerability scanner for the website.  
+**Scope:** dependency inventory reported for the Hostinger website build. This is not a penetration test or a proof of exploitability.
+
+## Snapshot
+
+- 43 advisory records returned by the scanner.
+- 0 records marked patchable through the Hostinger automatic patch operation.
+- Astro installed version reported: 5.18.2.
+- sharp installed version reported: 0.34.5.
+- domutils installed version reported: 3.2.2.
+- i18next installed version reported: 23.16.8.
+- zod installed version reported: 3.25.76.
+- esbuild installed versions reported: 0.25.12 and 0.27.7.
+- The application is configured as a statically generated Astro site. Runtime logs returned no entries at the time of review.
+
+The 43 records include multiple advisories for the same package and some findings that require specific code paths. They must not be interpreted as 43 confirmed exploitable vulnerabilities in the public website.
+
+## High-priority advisories
+
+| Package | Installed | Advisory | Severity | Fixed version indicated | Applicability note |
+|---|---:|---|---|---:|---|
+| astro | 5.18.2 | GHSA-26w7-cxv4-gfx2 | Critical | 7.2.8 | AVIF image optimization; requires untrusted AVIF processing |
+| astro | 5.18.2 | GHSA-jhmh-4879-hhgp | Unknown | 7.5.4 | Development server only; do not expose dev server to untrusted networks |
+| sharp | 0.34.5 | GHSA-wq5f-xc86-pv6w | High | 0.35.5 | Depends on affected SVG/librsvg processing and runtime conditions |
+| domutils | 3.2.2 | GHSA-67qx-9g9r-35qr | High | 4.1.0 | Requires use of getFeed() on untrusted nested RSS/Atom input |
+| i18next | 23.16.8 | GHSA-q76c-gcvw-89x9 | High | 27.1.3 | Requires server-side backend connector and attacker-controlled language identifiers |
+
+Other reported records include advisories affecting domutils, css-what, zod, esbuild, i18next, Astro internals and Prism. Review the current Hostinger scanner output and the upstream GitHub advisories before changing transitive dependencies.
+
+## Remediation started
+
+Pull request [#13](https://github.com/LuminaBelgium/lumina-os/pull/13) proposes:
+- Astro ^7.5.4.
+- Starlight ^0.43.4, which supports Astro 7.
+- sharp ^0.35.5.
+
+This upgrade is not merged and has not yet passed the documentation build. It must not be treated as deployed.
+
+## Follow-up
+
+- [ ] Pass the documentation build on PR #13.
+- [ ] Inspect the resolved dependency tree after npm install.
+- [ ] Add and commit package-lock.json so builds are reproducible.
+- [ ] Review remaining transitive advisories, especially domutils, i18next, zod, css-what and esbuild.
+- [ ] Verify the static site does not process user-uploaded AVIF or untrusted feeds.
+- [ ] Re-run the Hostinger scan after deployment.
+- [ ] Keep the Astro development server private and never expose it as a production service.
+
+## Upstream references
+
+- Astro AVIF RCE: https://github.com/advisories/GHSA-26w7-cxv4-gfx2
+- Astro development-server RCE: https://patchstack.com/database/npm/npm/astro/vulnerability/npm-remote-code-execution-in-the-development-server-via-unescaped-astro-module-ids
+- sharp librsvg advisory: https://github.com/advisories/GHSA-wq5f-xc86-pv6w
+- domutils nested feed advisory: https://github.com/advisories/GHSA-67qx-9g9r-35qr
