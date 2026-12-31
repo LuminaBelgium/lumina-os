@@ -39,6 +39,14 @@
 - European Commission, [How to use the EUPL](https://interoperable-europe.ec.europa.eu/collection/eupl/how-use-eupl)
   - Reference for evaluating the European Union Public Licence. It is not a recommendation that Lumina must adopt it.
 
+## Benelux and EU trademark clearance
+
+- BOIP, [Brand check](https://www.boip.int/en/brand-check)
+- BOIP, [Register a Benelux trademark](https://www.boip.int/en/entrepreneurs/trademarks/register-a-benelux-trademark)
+- FPS Economy, [Searching for trademarks in databases](https://economie.fgov.be/en/themes/intellectual-property/trademarks/researching-trademarks)
+
+Search the exact name, spelling variants, similar-sounding names, logo/device marks and relevant goods/services. Search the Benelux register and EU/international databases such as TMview. A basic name checker is only a starting point, not a legal clearance opinion.
+
 ## Application to Lumina
 
 - The legal notice cannot be completed until the actual operator and its registration details are known.
