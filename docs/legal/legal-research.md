@@ -1,27 +1,48 @@
 # Legal research references
 
-This file records primary and official sources used to prepare the Lumina legal-document checklist. It is not a substitute for legal advice and should be rechecked before launch.
+**Research checked:** 2026-12-31  
+**Purpose:** preparation of Lumina's legal-readiness checklist. This is not legal advice. Revalidate legislation and guidance before launch.
 
-## European data protection
+## Belgium — company website information
 
-- GDPR, Regulation (EU) 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
-  - Articles 5 and 6: data-protection principles and lawful bases.
-  - Articles 12–14: transparent information to data subjects.
+- DNS Belgium, [Obligatory information on your company website](https://www.dnsbelgium.be/en/your-domain-name/your-own-website/obligatory-information)
+  - Summarizes company name, legal form, registered office, contact details, enterprise number, VAT number where applicable, and RPR/court details for companies.
+- FPS Economy, [Information obligations in e-commerce](https://economie.fgov.be/sites/default/files/Files/Entreprises/guidelines-informatieverplichtingen-in-het-kader-van-e-commerce.pdf)
+  - Relevant if Lumina concludes distance contracts with consumers, including for digital content or services. Required information must be accessible and presented at the appropriate stage of the purchase process.
+- Confirm the exact obligations for the selected legal form, activity and sales model with Belgian counsel or the competent authority.
+
+## European Union — personal data
+
+- [GDPR, Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
+  - Articles 5–6: principles and lawful bases.
+  - Articles 12–14: transparent information.
   - Articles 15–22: data-subject rights.
-- European Commission, information for individuals: https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en
-- European Data Protection Board, SME guidance: https://www.edpb.europa.eu/sme-be-compliant/respect-individuals-rights_en
+  - Articles 28 and 32: processor contracts and security of processing.
+  - Articles 33–34: personal-data breach notification.
+  - Articles 35–36: data-protection impact assessments and prior consultation, where required.
+- European Commission, [Information for individuals](https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en)
+- European Commission, [Dealing with requests from individuals](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/dealing-requests-individuals_en)
 
-## Belgium: cookies and online publication
+## Belgium — cookies and similar technologies
 
-- Belgian Data Protection Authority, cookies and trackers: https://www.dataprotectionauthority.be/professionnel/themes/internet/cookies
-  - Non-essential cookies and similar trackers generally require prior, valid consent.
-  - Continued browsing is not valid consent.
-  - Cookie information must be accessible and understandable.
-- FPS Economy, information on company websites: https://economie.fgov.be/sites/default/files/Files/Entreprises/Guidelines-professions-liberales.pdf
-- DNS Belgium, obligatory information on a company website: https://www.dnsbelgium.be/en/your-domain-name/your-own-website/obligatory-information
+- Belgian Data Protection Authority, [Cookies and other trackers](https://www.dataprotectionauthority.be/professionnel/themes/internet/cookies)
+  - Non-essential cookies and similar technologies require valid consent before placement or reading where consent is required.
+  - Consent must be prior, freely given, specific, informed, active, unambiguous and withdrawable.
+  - Continued browsing or a pre-ticked box is not valid consent.
+  - The guidance also covers tracking technologies beyond traditional browser cookies.
+
+## Software copyright and licensing
+
+- European Commission IP Helpdesk, [Software protection in Europe](https://intellectual-property-helpdesk.ec.europa.eu/regional-ip-helpdesks/european-ip-helpdesk/europe-frequently-asked-questions_en)
+  - Explains protection of computer programs as copyright and distinguishes source-code expression from functionality, programming languages and data-file formats.
+- EUIPO, [Copyright Knowledge Centre](https://www.euipo.europa.eu/en/copyright-knowledge-centre)
+- European Commission, [How to use the EUPL](https://interoperable-europe.ec.europa.eu/collection/eupl/how-use-eupl)
+  - Reference for evaluating the European Union Public Licence. It is not a recommendation that Lumina must adopt it.
 
 ## Application to Lumina
 
-Before launch, confirm whether the project is operated by a natural person, company or other legal entity, whether the website is used for commercial activity, and which online services are actually offered. The exact publication obligations depend on those facts.
-
-Research checked: 2026-12-31. Revalidate sources and applicable legislation before publication.
+- The legal notice cannot be completed until the actual operator and its registration details are known.
+- The privacy notice cannot be completed until the production website and each service's real data flows have been inventoried. Do not describe hypothetical telemetry or cloud features as current collection.
+- Cookie compliance must be based on a scan of the deployed site and embedded third-party services, not assumptions from the source code alone.
+- Consumer-sales obligations depend on whether Lumina sells or supplies digital content/services to consumers and on the transaction model.
+- The code license, contributor terms, asset licenses and trademark permissions are separate decisions. A software license does not automatically grant rights to the Lumina name or logo.
