@@ -1,49 +1,69 @@
 # Legal documents — preparation area
 
-**Status: internal drafts only. Nothing in this directory is final legal advice, a published privacy notice, or a binding contract.**
+**Status: internal drafts only. Nothing here is final legal advice, a published privacy notice, or a binding contract.**
 
-Lumina is a project intended to operate from Belgium and may eventually distribute software and online services in the European Union. The project is not yet ready to publish legal notices or accept commercial customers. The actual operator, business model, technical data flows and licensing decisions must be confirmed first.
+## Recommended future structure
+
+The current strategic recommendation is a **Belgian SRL (société à responsabilité limitée)** for the future commercial operator of Lumina OS. It suits a small technology company with multiple founders and a growth ambition. It has separate legal personality and, in principle, limits shareholder liability to their contributions.
+
+**The SRL is not incorporated.** Lumina is currently a project/repository, not a company. Do not use “Lumina OS SRL” as an existing legal identity, issue invoices in that name, or imply that a company number or registered office exists.
+
+Belgian SRL rules do not impose a fixed minimum capital amount, but founders must provide sufficient initial assets for the planned activities and prepare a financial plan. Incorporation requires a notarial deed. Founders may face liability if the initial assets were manifestly insufficient for the planned business. A low budget is a reason to postpone incorporation and reduce scope, not to choose a structure with unlimited personal liability.
+
+## Founder arrangements before incorporation
+
+Until the SRL is formed:
+- identify the actual people contributing to the project;
+- sign a written founders' collaboration agreement before substantial joint work;
+- record contributions, responsibilities, decision-making, expenses and exit arrangements;
+- agree how code, documentation, designs, domains and marks are owned or licensed;
+- do not assume that repository access or a GitHub contribution automatically transfers copyright to a future company;
+- obtain written IP assignments or licenses, drafted/reviewed for the applicable law, when the future company is established;
+- do not promise equity percentages before founders have agreed them in writing.
+
+Do not form a société simple, SNC or SComm merely to save incorporation costs without specialist advice: these structures can expose partners to unlimited personal liability.
 
 ## Document map
 
-| Document | Purpose | Publication status |
+| Document | Purpose | Status |
 |---|---|---|
-| [Legal notice](legal-notice-draft.md) | Identify the actual operator and required company details | Blocked: operator details missing |
-| [Privacy notice](privacy-notice-draft.md) | Explain actual personal-data processing | Blocked: data map and controller missing |
-| [Cookies and tracking](cookies-and-tracking-draft.md) | Explain deployed trackers and consent choices | Blocked: production scan required |
-| [Terms of use](terms-of-use-draft.md) | Set fair, service-specific usage conditions | Draft; legal review required |
+| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Blocked: no legal operator |
+| [Privacy notice](privacy-notice-draft.md) | Explain real personal-data processing | Blocked: data map and controller missing |
+| [Cookies and tracking](cookies-and-tracking-draft.md) | Explain deployed trackers and consent | Production scan required |
+| [Terms of use](terms-of-use-draft.md) | Set fair, service-specific conditions | Draft; legal review required |
 | [Software licensing](software-licensing.md) | Decide code and documentation licenses | Undecided |
 | [Third-party notices](third-party-notices.md) | Attribute dependencies and assets | Inventory incomplete |
-| [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Blocked: clearance and owner missing |
+| [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and owner missing |
 | [Privacy data inventory](privacy-data-inventory.md) | Record each real processing activity | Incomplete |
 | [Cloud service terms](cloud-service-terms-outline.md) | Prepare future account/cloud obligations | Planning only |
 | [Legal research](legal-research.md) | Official reference sources | Research, not legal advice |
+| [Founders' agreement outline](founders-agreement-outline.md) | Prepare collaboration before incorporation | Outline only |
 
-## Required facts before publication
+## Required facts before publication or incorporation
 
-Do not invent or publish placeholders as real company information. Confirm:
-
-- Legal operator: individual, company, non-profit or other entity.
-- Exact legal name and legal form.
-- Registered office and any required business address.
-- Belgian enterprise number and VAT number, if applicable.
-- RPR / competent enterprise court details, if applicable.
-- Public contact email and privacy contact.
-- Whether Lumina is currently offered free, paid, to consumers or only to businesses.
-- Website host, DNS, email provider, analytics, embedded services and server logs.
+- Names and roles of the actual founders.
+- Proposed shareholding, voting and decision-making model.
+- Proposed director(s) and signing powers.
+- Legal name and registered office once selected.
+- Initial assets, realistic two-year financial plan and financing sources.
+- Belgian enterprise number, VAT number and RPR details after incorporation, where applicable.
+- Official business and privacy contact details.
+- Actual domain, hosting, email, analytics, embedded services and server logs.
 - Data controller(s), processors, subprocessors, international transfers and retention.
-- Actual software, documentation, logo and third-party asset ownership.
-- Chosen software license and contributor terms.
+- Ownership/provenance of code, documentation, logo, domains and third-party assets.
+- Software license, contribution terms and IP assignment plan.
 
 ## Belgian and EU compliance workstreams
 
-1. **Website publication:** verify operator identity, legal form, address, contact details, enterprise/VAT identifiers and any activity-specific disclosures required for the actual operator.
-2. **Privacy:** map real processing and document purposes, legal bases, recipients, retention, rights and transfers under the GDPR.
-3. **Cookies and trackers:** inspect the deployed site. Non-essential cookies and similar tracking technologies require valid prior consent where applicable. A reject choice must be meaningful.
-4. **Consumer sales:** before selling to consumers, prepare pre-contract information, total pricing, payment/delivery terms, digital-content or service terms, cancellation/withdrawal information where applicable, conformity/guarantee information and complaint handling.
-5. **Intellectual property:** establish ownership and provenance for code, documentation, fonts, icons, images and marks. Choose licenses before accepting substantial external contributions or distributing binaries.
-6. **Cloud services:** complete a separate data-flow and security review before launching accounts, synchronization, backups or file storage.
+1. **Company:** notarial incorporation, sufficient initial assets, financial plan, registration and accounting.
+2. **Founders:** shareholder agreement, governance, vesting/leaver provisions where appropriate, confidentiality and IP ownership.
+3. **Website:** operator identity and activity-specific disclosures.
+4. **Privacy:** real processing map, purposes, legal bases, recipients, retention, rights and transfers under GDPR.
+5. **Cookies:** production audit and valid prior consent for non-essential trackers where required.
+6. **Consumer sales:** pre-contract information, pricing, delivery, withdrawal/cancellation and digital-content/service conformity obligations where applicable.
+7. **IP:** code, documentation, assets, dependencies, trademarks and contributor rights.
+8. **Cloud:** separate data-flow, security and contractual review before launch.
 
 ## Release gate
 
-No legal draft may be labelled final until the factual inputs are verified, the deployed behavior matches the text, and a Belgian/EU-qualified legal professional has reviewed the documents for the intended business model. Recheck official sources at the time of launch.
+No legal draft may be labelled final until factual inputs are verified, deployed behavior matches the text, and a Belgian/EU-qualified professional has reviewed the documents for the intended structure and business model.
