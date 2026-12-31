@@ -97,6 +97,11 @@ async function htmlForPage(pathname) {
   if (pathname !== '/' && pathname !== '/index.html') {
     html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
   }
+  const fallback = '<main class="seo-fallback"><h1>' + title.replace(/[&<>]/g, '') + '</h1><p>' + description.replace(/[&<>]/g, '') + '</p></main>';
+  html = html.replace(/<div id="root">[\\s\\S]*?<\\/div>/, '<div id="root">' + fallback + '</div>');
+  if (pathname !== '/' && pathname !== '/index.html') {
+    html = html.replace(/<script type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/, '');
+  }
   return html;
 }
 
