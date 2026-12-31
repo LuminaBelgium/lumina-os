@@ -4,7 +4,7 @@
 
 ## Current ownership and recommended structure
 
-The project owner has confirmed that **Lumina OS is currently owned by him personally as a natural person**. No company has been incorporated for Lumina OS. The GitHub organization and repository are project infrastructure; they do not, by themselves, create a separate legal person or transfer copyright to an organization.
+The current project owner has confirmed that **Lumina OS is currently owned by him personally as a natural person**. The name supplied for the current operator is **Yanni Krokos** and the supplied project contact email is **parlonsystem@gmail.com**. No company has been incorporated for Lumina OS. The GitHub organization and repository are project infrastructure; they do not, by themselves, create a separate legal person or transfer copyright.
 
 The current working assumption is that the individual project owner holds the rights in the original material he created for Lumina. This must be checked against actual authorship, any employment/client/university obligations, third-party contributions, dependencies, fonts, images and other assets. A person's statement of ownership cannot transfer rights belonging to someone else.
 
@@ -42,8 +42,8 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 | Document | Purpose | Status |
 |---|---|---|
-| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Blocked: personal identity/contact details not supplied |
-| [Privacy notice](privacy-notice-draft.md) | Explain real personal-data processing | Blocked: data map and controller missing |
+| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Partially filled: name and email supplied; address and legal checks missing |
+| [Privacy notice](privacy-notice-draft.md) | Explain real personal-data processing | Partially filled: contact details supplied; data map and controller validation missing |
 | [Cookies and tracking](cookies-and-tracking-draft.md) | Explain deployed trackers and consent | Production scan required |
 | [Terms of use](terms-of-use-draft.md) | Set fair, service-specific conditions | Draft; legal review required |
 | [Software licensing](software-licensing.md) | Decide code and documentation licenses | Undecided |
@@ -56,7 +56,7 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 ## Required facts before publication or incorporation
 
-- Full legal name and contact details of the current individual operator, if published as a legal notice.
+- Confirm the current operator's full legal identity and contact details (name and email supplied; postal address still missing).
 - Confirmation of authorship and ownership of existing code, documentation, logo, domains and assets.
 - Names and roles of any future founders/contributors.
 - Proposed shareholding, voting and decision-making model.
@@ -64,7 +64,6 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 - Legal name and registered office once an SRL is incorporated.
 - Initial assets, realistic two-year financial plan and financing sources.
 - Belgian enterprise number, VAT number and RPR details after incorporation, where applicable.
-- Official business and privacy contact details.
 - Actual domain, hosting, email, analytics, embedded services and server logs.
 - Data controller(s), processors, subprocessors, international transfers and retention.
 - Software license, contribution terms and IP assignment plan.
