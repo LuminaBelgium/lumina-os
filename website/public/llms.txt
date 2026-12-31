@@ -16,7 +16,20 @@
 - [Guide contributeur](https://tuned-lavender-manatee-69.hostingersite.com/guides/getting-started/)
 - [Dépôt GitHub](https://github.com/LuminaBelgium/lumina-os)
 
-## Portail produit\n\n- [Téléchargements](https://tuned-lavender-manatee-69.hostingersite.com/downloads/)\n- [Documentation consultable](https://tuned-lavender-manatee-69.hostingersite.com/docs/)\n- [Roadmap interactive](https://tuned-lavender-manatee-69.hostingersite.com/roadmap/)\n- [Laboratoire interactif](https://tuned-lavender-manatee-69.hostingersite.com/lab/)\n- [Galerie d’interfaces](https://tuned-lavender-manatee-69.hostingersite.com/gallery/)\n- [Compatibilité matérielle](https://tuned-lavender-manatee-69.hostingersite.com/hardware/)\n- [Portail développeur](https://tuned-lavender-manatee-69.hostingersite.com/developers/)\n- [Communauté](https://tuned-lavender-manatee-69.hostingersite.com/community/)\n- [Centre de sécurité](https://tuned-lavender-manatee-69.hostingersite.com/security-center/)\n- [Lumina Cloud](https://tuned-lavender-manatee-69.hostingersite.com/cloud/)\n\n- [Design system et composants UI](https://tuned-lavender-manatee-69.hostingersite.com/design-system/)
+## Portail produit
+
+- [Téléchargements](https://tuned-lavender-manatee-69.hostingersite.com/downloads/)
+- [Documentation consultable](https://tuned-lavender-manatee-69.hostingersite.com/docs/)
+- [Roadmap interactive](https://tuned-lavender-manatee-69.hostingersite.com/roadmap/)
+- [Laboratoire interactif](https://tuned-lavender-manatee-69.hostingersite.com/lab/)
+- [Galerie d’interfaces](https://tuned-lavender-manatee-69.hostingersite.com/gallery/)
+- [Compatibilité matérielle](https://tuned-lavender-manatee-69.hostingersite.com/hardware/)
+- [Portail développeur](https://tuned-lavender-manatee-69.hostingersite.com/developers/)
+- [Communauté](https://tuned-lavender-manatee-69.hostingersite.com/community/)
+- [Centre de sécurité](https://tuned-lavender-manatee-69.hostingersite.com/security-center/)
+- [Lumina Cloud](https://tuned-lavender-manatee-69.hostingersite.com/cloud/)
+
+- [Design system et composants UI](https://tuned-lavender-manatee-69.hostingersite.com/design-system/)
 
 ## Documentation complète
 
