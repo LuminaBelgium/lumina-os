@@ -30,9 +30,12 @@ jobs:
       - name: Install dependencies
         working-directory: website
         run: npm ci
-      - name: Build Astro site
+      - name: Build React site
         working-directory: website
         run: npm run build
+      - name: Run agent-readiness smoke tests
+        working-directory: website
+        run: npm run test:agent-ready
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
