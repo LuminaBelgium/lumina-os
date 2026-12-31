@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         working-directory: website
-        run: npm ci
+        run: npm install
       - name: Build React site
         working-directory: website
         run: npm run build
