@@ -1,0 +1,25 @@
+# Lumina OS
+
+> Lumina OS est un projet indépendant open source qui développe un système d’exploitation modulaire. Le projet est en phase de fondations : le noyau n’est pas encore amorçable et aucune ISO publique n’est disponible.
+
+## Pages principales
+
+- [Accueil](https://tuned-lavender-manatee-69.hostingersite.com/)
+- [À propos](https://tuned-lavender-manatee-69.hostingersite.com/guides/about/)
+- [Contact](https://tuned-lavender-manatee-69.hostingersite.com/guides/contact/)
+- [Informations légales](https://tuned-lavender-manatee-69.hostingersite.com/guides/legal-status/)
+- [Vision du projet](https://tuned-lavender-manatee-69.hostingersite.com/guides/vision/)
+- [Architecture](https://tuned-lavender-manatee-69.hostingersite.com/guides/architecture/)
+- [Sécurité](https://tuned-lavender-manatee-69.hostingersite.com/guides/security/)
+- [Feuille de route](https://tuned-lavender-manatee-69.hostingersite.com/guides/roadmap/)
+- [État des fonctionnalités](https://tuned-lavender-manatee-69.hostingersite.com/guides/feature-status/)
+- [Guide contributeur](https://tuned-lavender-manatee-69.hostingersite.com/guides/getting-started/)
+- [Dépôt GitHub](https://github.com/LuminaBelgium/lumina-os)
+
+## Documentation complète
+
+La documentation technique, les décisions, les informations de sécurité et les notes de préparation sont publiées dans le [dépôt du projet](https://github.com/LuminaBelgium/lumina-os/tree/main/website/src/content/docs/guides).
+
+## Contact
+
+- [Signaler un problème ou contacter le projet](https://github.com/LuminaBelgium/lumina-os/issues)
