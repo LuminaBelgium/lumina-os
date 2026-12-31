@@ -69,7 +69,7 @@ The browser check could not access the public Hostinger URL. Files and SSL statu
 - [ ] Test signup, confirmation, login, logout, recovery and row isolation.
 - [ ] Verify MFA, collaborators, integrations, secret scanning and backups.
 
-Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro client expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY. Values are masked and were not copied. Do not expose a service-role or secret key to the browser. See docs/operations/supabase-setup.md.
+Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro client expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY. Values are masked and were not copied. Do not expose a service-role or secret key to the browser. See docs/operations/supabase-setup.md. The dependency scan is documented in docs/security/dependency-audit-2026-12-31.md; the upgrade PR is https://github.com/LuminaBelgium/lumina-os/pull/13.
 
 ## 5. Internal organisation and community
 
