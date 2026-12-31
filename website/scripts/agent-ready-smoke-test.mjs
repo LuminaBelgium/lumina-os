@@ -70,7 +70,7 @@ try {
   assert.match(llmsText, /\[[^\]]+\]\(https:\/\//);
 
   const sitemap = await (await request('/sitemap.xml')).text();
-  const sitemapPaths = [...sitemap.matchAll(/<loc>https:\/\/tuned-lavender-manatee-69\\.hostingersite\\.com([^<]*)<\\/loc>/g)].map((match) => match[1]);
+  const sitemapPaths = [...sitemap.matchAll(/<loc>https:\/\/tuned-lavender-manatee-69\.hostingersite\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
   assert.ok(sitemapPaths.length >= 30, 'Sitemap should list all published pages');
   for (const path of sitemapPaths) {
     const response = await request(path);
