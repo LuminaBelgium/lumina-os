@@ -30,16 +30,18 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Upload generated dependency lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: website-package-lock
-          path: website/package-lock.json
-          if-no-files-found: error
-          retention-days: 1
       - name: Report dependency audit summary
         run: |
           npm audit --json > npm-audit.json || true
           node -e "const a=require('./npm-audit.json'); const v=a.metadata?.vulnerabilities||{}; console.log('npm audit summary:', JSON.stringify(v)); for (const [name, item] of Object.entries(a.vulnerabilities||{})) console.log(name + ': ' + item.severity + ', direct=' + item.isDirect + ', fix=' + JSON.stringify(item.fixAvailable) + ', advisories=' + JSON.stringify((item.via||[]).filter(x=>typeof x==='object').map(x=>({title:x.title,range:x.range,url:x.url}))));"
+      - name: Upload dependency audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-dependency-audit
+          path: |
+            website/package-lock.json
+            website/npm-audit.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Build documentation
         run: npm run build
