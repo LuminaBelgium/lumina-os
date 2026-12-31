@@ -12,4 +12,4 @@ We want participation in Lumina to be respectful, constructive, and welcoming to
 ## Unacceptable behavior
 Harassment, threats, discrimination, doxxing, personal attacks, and sustained disruptive conduct are not acceptable.
 
-Report concerns privately to repository maintainers. Maintainers may edit or remove content and restrict participation when necessary.
+Report concerns privately to the project maintainers at parlonsystem@gmail.com. Maintainers may edit or remove content and restrict participation when necessary.
