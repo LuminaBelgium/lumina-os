@@ -15,4 +15,4 @@ Before opening a request, search existing issues and read the project documentat
 
 Provide the relevant commit or version, host operating system, architecture, exact commands, expected behavior, actual behavior, and sanitized logs. Never include passwords, tokens, private keys, or personal data.
 
-There is currently no paid support or response-time guarantee.
+General project contact: parlonsystem@gmail.com. There is currently no paid support or response-time guarantee.
