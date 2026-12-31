@@ -2,24 +2,39 @@
 
 **Status: internal drafts only. Nothing here is final legal advice, a published privacy notice, or a binding contract.**
 
-## Recommended future structure
+## Current ownership and recommended structure
 
-The current strategic recommendation is a **Belgian SRL (société à responsabilité limitée)** for the future commercial operator of Lumina OS. It suits a small technology company with multiple founders and a growth ambition. It has separate legal personality and, in principle, limits shareholder liability to their contributions.
+The project owner has confirmed that **Lumina OS is currently owned by him personally as a natural person**. No company has been incorporated for Lumina OS. The GitHub organization and repository are project infrastructure; they do not, by themselves, create a separate legal person or transfer copyright to an organization.
 
-**The SRL is not incorporated.** Lumina is currently a project/repository, not a company. Do not use “Lumina OS SRL” as an existing legal identity, issue invoices in that name, or imply that a company number or registered office exists.
+The current working assumption is that the individual project owner holds the rights in the original material he created for Lumina. This must be checked against actual authorship, any employment/client/university obligations, third-party contributions, dependencies, fonts, images and other assets. A person's statement of ownership cannot transfer rights belonging to someone else.
+
+**Recommended future structure: a Belgian SRL (société à responsabilité limitée)** when the project is ready for commercial activity and has a credible financing plan. An SRL can have one founder, so it can initially be incorporated by the current owner alone and admit partners later. This avoids creating a partnership with personal unlimited liability merely to accommodate possible future co-founders.
 
 Belgian SRL rules do not impose a fixed minimum capital amount, but founders must provide sufficient initial assets for the planned activities and prepare a financial plan. Incorporation requires a notarial deed. Founders may face liability if the initial assets were manifestly insufficient for the planned business. A low budget is a reason to postpone incorporation and reduce scope, not to choose a structure with unlimited personal liability.
 
-## Founder arrangements before incorporation
+## Ownership before incorporation
 
-Until the SRL is formed:
-- identify the actual people contributing to the project;
-- sign a written founders' collaboration agreement before substantial joint work;
-- record contributions, responsibilities, decision-making, expenses and exit arrangements;
-- agree how code, documentation, designs, domains and marks are owned or licensed;
-- do not assume that repository access or a GitHub contribution automatically transfers copyright to a future company;
-- obtain written IP assignments or licenses, drafted/reviewed for the applicable law, when the future company is established;
-- do not promise equity percentages before founders have agreed them in writing.
+Until a company is incorporated:
+- the current individual project owner remains the declared owner of Lumina OS project materials he has personally created, subject to verification of authorship and third-party rights;
+- do not describe the GitHub organization, repository or project as a legal company;
+- do not use “Lumina OS SRL” as an existing legal identity, issue invoices in that name, or imply that a company number or registered office exists;
+- identify and document any future contributor's authorship and rights before accepting substantial contributions;
+- use written contribution terms before collaborators contribute code, documentation, designs or other protected material;
+- keep a provenance inventory for third-party code, fonts, icons, images and dependencies;
+- do not promise equity or co-ownership to future partners before agreeing written terms.
+
+## Future partners and future SRL
+
+The current owner intends to be able to welcome partners in a future company. Until then, prospective partners do not automatically become shareholders or co-owners merely by discussing the project or receiving repository access.
+
+Before substantial joint work, sign a written collaboration agreement covering roles, contributions, expenses, confidentiality, decision-making, exit arrangements and intellectual property. It should state whether each contribution is assigned or licensed and to whom.
+
+When the SRL is incorporated:
+- decide the shareholding, voting rights, governance and director appointments in writing;
+- have a Belgian notary and qualified legal adviser prepare/review the articles and shareholders' agreement;
+- arrange a separate written transfer or licence from the actual current rights holder to the SRL for the pre-existing code, documentation, designs, logo, domains and other assets;
+- document new contributions from founders, employees and contractors with suitable written IP terms;
+- do not assume that incorporating the SRL automatically transfers assets from the individual to the company.
 
 Do not form a société simple, SNC or SComm merely to save incorporation costs without specialist advice: these structures can expose partners to unlimited personal liability.
 
@@ -27,13 +42,13 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 | Document | Purpose | Status |
 |---|---|---|
-| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Blocked: no legal operator |
+| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Blocked: personal identity/contact details not supplied |
 | [Privacy notice](privacy-notice-draft.md) | Explain real personal-data processing | Blocked: data map and controller missing |
 | [Cookies and tracking](cookies-and-tracking-draft.md) | Explain deployed trackers and consent | Production scan required |
 | [Terms of use](terms-of-use-draft.md) | Set fair, service-specific conditions | Draft; legal review required |
 | [Software licensing](software-licensing.md) | Decide code and documentation licenses | Undecided |
 | [Third-party notices](third-party-notices.md) | Attribute dependencies and assets | Inventory incomplete |
-| [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and owner missing |
+| [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and owner verification missing |
 | [Privacy data inventory](privacy-data-inventory.md) | Record each real processing activity | Incomplete |
 | [Cloud service terms](cloud-service-terms-outline.md) | Prepare future account/cloud obligations | Planning only |
 | [Legal research](legal-research.md) | Official reference sources | Research, not legal advice |
@@ -41,16 +56,17 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 ## Required facts before publication or incorporation
 
-- Names and roles of the actual founders.
+- Full legal name and contact details of the current individual operator, if published as a legal notice.
+- Confirmation of authorship and ownership of existing code, documentation, logo, domains and assets.
+- Names and roles of any future founders/contributors.
 - Proposed shareholding, voting and decision-making model.
 - Proposed director(s) and signing powers.
-- Legal name and registered office once selected.
+- Legal name and registered office once an SRL is incorporated.
 - Initial assets, realistic two-year financial plan and financing sources.
 - Belgian enterprise number, VAT number and RPR details after incorporation, where applicable.
 - Official business and privacy contact details.
 - Actual domain, hosting, email, analytics, embedded services and server logs.
 - Data controller(s), processors, subprocessors, international transfers and retention.
-- Ownership/provenance of code, documentation, logo, domains and third-party assets.
 - Software license, contribution terms and IP assignment plan.
 
 ## Belgian and EU compliance workstreams
