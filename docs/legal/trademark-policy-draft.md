@@ -6,7 +6,7 @@ The project has not yet confirmed the legal owner of the Lumina name, logo or re
 
 ## Before adoption
 
-- Search relevant Belgian, Benelux, EU and international trademark registers.
+- Search the BOIP Benelux Trademarks Register, EUIPO/TMview and relevant international registers. Search exact, variant, phonetic and logo/device marks, and review the goods/services classes.
 - Assess conflicts with existing software, hardware and technology brands.
 - Confirm the owner and the classes/services for any intended registration.
 - Decide who can authorize use and how misuse is handled.
@@ -20,4 +20,4 @@ The project has not yet confirmed the legal owner of the Lumina name, logo or re
 - Modified logos should not be presented as official project marks.
 - Redistribution rights for software do not automatically grant trademark rights.
 
-Obtain professional trademark advice before commercial launch or registration.
+Do not infer availability from a quick exact-name search. BOIP notes that its name-check tool is not a full search or legal advice and that registers change daily. Record the date, queries, classes, results and any professional review. Obtain trademark-agent/legal advice before commercial launch or registration.
