@@ -2,15 +2,14 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://luminabelgium.github.io',
-  base: '/lumina-os',
+  site: 'https://tuned-lavender-manatee-69.hostingersite.com',
   integrations: [
     starlight({
       title: 'Lumina OS',
       description: 'Documentation for the Lumina operating system project.',
       logo: {
-        light: '/lumina-os/assets/brand/lumina-logo-light.svg',
-        dark: '/lumina-os/assets/brand/lumina-logo-dark.svg',
+        light: '/assets/brand/lumina-logo-light.svg',
+        dark: '/assets/brand/lumina-logo-dark.svg',
         alt: 'Lumina OS'
       },
       customCss: ['./src/styles/custom.css'],
