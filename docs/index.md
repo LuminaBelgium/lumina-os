@@ -20,3 +20,4 @@
 - [Brand clearance log](brand/name-clearance-log.md)
 - [Access and backup policy](operations/access-and-backup-policy.md)
 - [Pre-launch readiness status](strategy/pre-launch-readiness.md)
+- [Dependency security snapshot](security/dependency-audit-2026-12-31.md)
