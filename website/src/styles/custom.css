@@ -176,7 +176,7 @@ starlight-aside.note { --sl-color-asides-text-accent:var(--lumina-coral); }
 starlight-aside.tip { --sl-color-asides-text-accent:#398f7d; }
 .pagination-links a { border:1px solid var(--lumina-line); border-radius:10px; background:var(--lumina-soft); }
 .pagination-links a:hover { border-color:var(--lumina-coral); }
-footer { border-top:1px solid var(--lumina-line); }
+footer:not(.home-footer) { background:var(--lumina-dark); color:#a09d96; border-top:0; padding-block:2rem; }\nfooter:not(.home-footer) a { color:#e4a58c; }\nfooter:not(.home-footer) a:hover { color:#faf9f5; }
 
 /* Responsive */
 @media(max-width:900px) {
