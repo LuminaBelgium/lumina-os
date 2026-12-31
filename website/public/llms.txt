@@ -29,7 +29,9 @@
 - [Centre de sécurité](https://tuned-lavender-manatee-69.hostingersite.com/security-center/)
 - [Lumina Cloud](https://tuned-lavender-manatee-69.hostingersite.com/cloud/)
 
-- [Design system et composants UI](https://tuned-lavender-manatee-69.hostingersite.com/design-system/)\n- [Explorer le portail](https://tuned-lavender-manatee-69.hostingersite.com/explorer/)
+- [Design system et composants UI](https://tuned-lavender-manatee-69.hostingersite.com/design-system/)
+- [Explorer le portail](https://tuned-lavender-manatee-69.hostingersite.com/explorer/)
+- [Bibliothèque interactive de composants](https://tuned-lavender-manatee-69.hostingersite.com/components/)
 
 ## Documentation complète
 
