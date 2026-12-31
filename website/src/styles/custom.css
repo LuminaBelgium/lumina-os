@@ -137,3 +137,11 @@ body:has(.lumina-home) .content{max-width:none;padding-inline:0}
 .footer-links details>a:hover{color:#8adcf6}
 @media(max-width:850px){.editorial-nav{grid-template-columns:1fr auto}.nav-center{grid-column:1;grid-row:1}.nav-left{grid-column:1/3;grid-row:2;flex-wrap:wrap}.nav-right{grid-column:2;grid-row:1}.nav-right>a:not(.nav-menu){display:none}.editorial-intro,.news-section,.editorial-footer{grid-template-columns:1fr}.principles-grid{grid-template-columns:1fr}.news-list{grid-template-columns:1fr 1fr}.footer-links{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){header.header{height:4rem}.hero{padding-block:2.7rem 2rem!important}.hero h1{font-size:clamp(2.8rem,13vw,4.4rem)!important}.editorial-nav{padding-block:1rem}.nav-left{gap:.7rem 1rem}.nav-left a{font-size:.7rem}.editorial-statement{padding-block:2.5rem}.editorial-statement p{font-size:2rem}.feature-stage{min-height:540px}.stage-content h2{font-size:4rem}.stage-caption{font-size:.55rem}.editorial-intro{padding-block:4rem;gap:1.5rem}.editorial-intro h2,.news-heading h2,.status-band h2{font-size:3rem}.news-list{grid-template-columns:1fr}.news-item:first-child{grid-column:auto}.news-item:first-child .news-art{height:200px}.status-facts{grid-template-columns:repeat(2,1fr)}.footer-links{grid-template-columns:1fr 1fr}.footer-brand small{margin-top:2rem}}
+
+/* Homepage: use the editorial navigation instead of Starlight's duplicate header. */
+body:has(.lumina-home) header.header{display:none}
+body:has(.lumina-home) .main-frame{padding-top:0}
+body:has(.lumina-home) .editorial-nav{border-top:0}
+@media(min-width:851px){
+  body:has(.lumina-home) .editorial-nav{min-height:76px}
+}
