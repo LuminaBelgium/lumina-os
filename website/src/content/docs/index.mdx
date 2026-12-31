@@ -1,64 +1,88 @@
 ---
 title: Lumina OS
-description: Un système d’exploitation indépendant, conçu pour des fondations ouvertes, sûres et durables.
+description: Un système d’exploitation indépendant, modulaire et ouvert, construit publiquement.
 template: splash
 ---
 
-<div class="lumina-home">
+<div class="lumina-home premium-home">
   <nav class="editorial-nav" aria-label="Navigation principale">
-    <div class="nav-left"><a href="/guides/news/">Actualités</a><a href="/guides/architecture/">Recherche & développement</a><a href="/guides/security/">Sécurité</a><a href="/guides/roadmap/">Feuille de route</a></div>
-    <a class="nav-center" href="/">LUMINA</a>
-    <div class="nav-right"><a href="/guides/community/">Communauté</a><a href="/guides/getting-started/">Contribuer ↗</a><a class="nav-menu" href="/guides/">Documentation</a></div>
+    <a class="nav-center" href="/" aria-label="Lumina OS, accueil">LUMINA<span class="brand-period">.</span></a>
+    <div class="nav-left"><a href="/guides/vision/">Vision</a><a href="/guides/architecture/">Architecture</a><a href="/guides/security/">Sécurité</a><a href="/guides/roadmap/">Roadmap</a></div>
+    <div class="nav-right"><a href="/guides/news/">Journal</a><a href="/guides/community/">Communauté</a><a class="nav-menu" href="https://github.com/LuminaBelgium/lumina-os">Explorer GitHub <span>↗</span></a></div>
   </nav>
 
-  <div class="editorial-statement">
-    <p><strong>Un OS indépendant, conçu pour durer.</strong> Lumina OS est un projet de système d’exploitation développé from scratch. Notre ambition : rendre l’informatique plus modulaire, plus sûre et plus compréhensible, en construisant publiquement chaque étape.</p>
-  </div>
-
-  <section class="feature-stage" aria-labelledby="feature-title">
-    <div class="stage-orbit stage-orbit-one"></div><div class="stage-orbit stage-orbit-two"></div><div class="stage-glow"></div>
-    <div class="stage-content">
-      <span class="stage-kicker">LUMINA OS · PROJET INDÉPENDANT</span>
-      <h2 id="feature-title">Built from<br/>the ground up.</h2>
-      <p>Une nouvelle base pour le quotidien, les développeurs et les usages professionnels.</p>
-      <div class="stage-actions"><a href="/guides/vision/">Explorer la vision <span>↗</span></a><a href="https://github.com/LuminaBelgium/lumina-os">Voir le développement public <span>↗</span></a></div>
+  <header class="premium-hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="live-dot"></span> UN SYSTÈME EN CONSTRUCTION · OPEN SOURCE</div>
+      <h1>Repenser les<br/><em>fondations.</em></h1>
+      <p class="hero-lede">Un système d’exploitation indépendant, conçu pour être modulaire, sûr et durable. Construit depuis zéro. Développé au grand jour.</p>
+      <div class="hero-buttons"><a class="button-primary" href="/guides/vision/">Découvrir Lumina <span>↗</span></a><a class="button-quiet" href="https://github.com/LuminaBelgium/lumina-os">Voir le code source <span>↗</span></a></div>
+      <div class="hero-proof"><span>01 / PROJET INDÉPENDANT</span><span>UEFI · x86_64 · RUST</span></div>
     </div>
-    <div class="stage-caption"><span>01 — FONDATIONS</span><span>x86_64 · UEFI · RUST</span></div>
+    <div class="hero-art" aria-label="Visualisation abstraite du symbole Lumina">
+      <div class="art-grid"></div><div class="art-halo"></div><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-orbit orbit-c"></div>
+      <div class="lumina-mark"><span></span><i></i></div>
+      <div class="art-coordinate coordinate-top">L / 001<br/>SYSTEM CORE</div><div class="art-coordinate coordinate-bottom">MODULAR BY DESIGN<br/>BUILDING IN PUBLIC</div>
+      <div class="art-index">LUMINA<br/><b>OS</b></div>
+    </div>
+    <div class="hero-bottomline"><span>UNE NOUVELLE BASE POUR L’INFORMATIQUE</span><span>FAIT POUR ÉVOLUER <b>↓</b></span></div>
+  </header>
+
+  <section class="manifesto">
+    <div class="section-label"><span>01</span> / LE MANIFESTE</div>
+    <div class="manifesto-body"><h2>Le système d’exploitation est la base de tout. <em>Il mérite mieux qu’une boîte noire.</em></h2><p>Lumina explore une autre voie : des composants clairement séparés, des permissions explicites et une architecture que l’on peut examiner. Pas de promesses magiques. Des fondations solides, documentées et construites étape après étape.</p><a class="inline-link" href="/guides/vision/">Lire notre vision <span>↗</span></a></div>
   </section>
 
-  <section class="editorial-intro">
-    <div class="section-label">01 / NOTRE APPROCHE</div>
-    <div><h2>La technologie mérite des fondations que l’on peut comprendre.</h2><p>Nous pensons qu’un système d’exploitation doit être lisible dans sa conception, explicite dans ses permissions et honnête sur ses limites. Lumina commence par les mécanismes essentiels, puis construit progressivement les services et l’expérience qui viendront au-dessus.</p><a class="text-link" href="/guides/architecture/">Lire les principes d’architecture ↗</a></div>
-  </section>
-
-  <section class="principles-grid">
-    <article><span>01</span><h3>Architecture modulaire</h3><p>Un noyau hybride à microkernel, des services isolés et des interfaces explicites entre composants.</p><a href="/guides/architecture/">Explorer ↗</a></article>
-    <article><span>02</span><h3>Sécurité vérifiable</h3><p>Moindre privilège, isolation, permissions explicites et mises à jour signées comme objectifs de conception.</p><a href="/guides/security/">Notre approche ↗</a></article>
-    <article><span>03</span><h3>Une expérience cohérente</h3><p>Un environnement pensé pour le quotidien, la création, le développement et les usages professionnels.</p><a href="/guides/product/">Vision produit ↗</a></article>
-  </section>
-
-  <section class="news-section">
-    <div class="news-heading"><div class="section-label">02 / JOURNAL DU PROJET</div><h2>Construire, documenter,<br/>progresser.</h2><p>Suivez les décisions, les étapes de développement et les sujets ouverts de Lumina OS.</p><a class="text-link" href="/guides/news/">Toutes les actualités ↗</a></div>
-    <div class="news-list">
-      <a class="news-item" href="/guides/preparation-status/"><div class="news-art art-foundation"><span>L</span><i></i></div><div class="news-meta">ÉTAT DU PROJET · 2026</div><h3>Les fondations du projet Lumina</h3><p>Documentation, architecture, gouvernance et préparation du développement.</p><span class="news-arrow">↗</span></a>
-      <a class="news-item" href="/guides/architecture/"><div class="news-art art-architecture"><div class="arch-cube"></div><div class="arch-line"></div></div><div class="news-meta">RECHERCHE & DÉVELOPPEMENT</div><h3>Une architecture modulaire, par conception</h3><p>Les frontières entre noyau, services et applications.</p><span class="news-arrow">↗</span></a>
-      <a class="news-item" href="/guides/security/"><div class="news-art art-security"><div class="security-ring"></div><div class="security-core"></div></div><div class="news-meta">SÉCURITÉ</div><h3>La sécurité comme propriété du système</h3><p>Principes de moindre privilège et isolation des composants.</p><span class="news-arrow">↗</span></a>
+  <section class="architecture-section">
+    <div class="architecture-heading"><div class="section-label"><span>02</span> / SOUS LE CAPOT</div><div><h2>La modularité<br/>au cœur du système.</h2><p>Une architecture hybride inspirée des microkernels : garder le noyau concentré, isoler les services et rendre les échanges explicites.</p><a class="inline-link" href="/guides/architecture/">Explorer l’architecture <span>↗</span></a></div></div>
+    <div class="architecture-visual">
+      <div class="arch-topline"><span>VUE CONCEPTUELLE · LUMINA OS</span><span>01 — 04</span></div>
+      <div class="arch-layer arch-apps"><span class="layer-number">04</span><div class="layer-title">APPLICATIONS</div><div class="layer-items"><i>Apps</i><i>SDK</i><i>Package manager</i></div></div>
+      <div class="arch-connector"><span></span><small>API / PERMISSIONS</small><span></span></div>
+      <div class="arch-layer arch-services"><span class="layer-number">03</span><div class="layer-title">SERVICES UTILISATEUR</div><div class="layer-items"><i>Fichiers</i><i>Réseau</i><i>Graphique</i><i>Audio</i></div></div>
+      <div class="arch-connector"><span></span><small>IPC / ISOLATION</small><span></span></div>
+      <div class="arch-layer arch-kernel"><span class="layer-number">02</span><div class="layer-title">NOYAU HYBRIDE</div><div class="layer-items"><i>Ordonnancement</i><i>Mémoire</i><i>IPC</i><i>Interruptions</i></div></div>
+      <div class="arch-connector"><span></span><small>MATÉRIEL</small><span></span></div>
+      <div class="arch-layer arch-hardware"><span class="layer-number">01</span><div class="layer-title">PLATEFORME</div><div class="layer-items"><i>UEFI</i><i>x86_64</i><i>ARM64 ensuite</i></div></div>
+      <div class="arch-footnote">Schéma cible. Les composants sont en cours de conception et de réalisation.</div>
     </div>
   </section>
 
-  <section class="status-band">
-    <div class="section-label">03 / ÉTAT ACTUEL</div><h2>Un projet au début de son parcours.</h2><p>Le dépôt contient la documentation et un premier socle Rust. Le noyau n’est pas encore amorçable, aucune image ISO publique n’est disponible et les services cloud ne sont pas encore opérationnels. Nous préférons être précis plutôt que promettre l’impossible.</p><div class="status-facts"><div><strong>x86_64</strong><span>Première cible</span></div><div><strong>UEFI</strong><span>Démarrage prévu</span></div><div><strong>Rust</strong><span>Noyau no_std</span></div><div><strong>Open source</strong><span>Développement public</span></div></div><a class="text-link" href="/guides/feature-status/">Consulter l’état détaillé ↗</a>
+  <section class="principles-section">
+    <div class="section-label"><span>03</span> / PRINCIPES</div>
+    <div class="principles-heading"><h2>Conçu avec intention.<br/><em>Pas par habitude.</em></h2><p>Chaque choix doit servir la clarté, la sécurité et la liberté d’évolution.</p></div>
+    <div class="principles-grid premium-principles">
+      <article><span class="principle-index">01 — ARCHITECTURE</span><div class="principle-icon icon-modules"><i></i><i></i><i></i></div><h3>Des frontières nettes.</h3><p>Des services isolés, une communication interprocessus définie et un noyau qui reste aussi petit que raisonnable.</p><a href="/guides/architecture/">Nos choix techniques ↗</a></article>
+      <article><span class="principle-index">02 — SÉCURITÉ</span><div class="principle-icon icon-shield"><i></i></div><h3>La sécurité par défaut.</h3><p>Moindre privilège, isolation et mises à jour vérifiées comme objectifs dès la conception.</p><a href="/guides/security/">Nos principes de sécurité ↗</a></article>
+      <article><span class="principle-index">03 — OUVERTURE</span><div class="principle-icon icon-open"><i></i><i></i></div><h3>Ouvert à l’examen.</h3><p>Code, décisions et documentation accessibles. La confiance se construit avec des preuves, pas des slogans.</p><a href="https://github.com/LuminaBelgium/lumina-os">Suivre le développement ↗</a></article>
+    </div>
   </section>
 
-  <section class="closing-cta"><div class="section-label">FAÇONNER LA SUITE</div><h2>Les bonnes fondations<br/>se construisent ensemble.</h2><p>Parcourez le code, examinez les décisions techniques et participez aux prochaines étapes.</p><div><a class="closing-primary" href="/guides/getting-started/">Contribuer au projet ↗</a><a class="closing-secondary" href="https://github.com/LuminaBelgium/lumina-os">GitHub Lumina OS</a></div></section>
+  <section class="journal-section">
+    <div class="journal-top"><div><div class="section-label"><span>04</span> / CARNET DE BORD</div><h2>Le travail,<br/><em>sans le rideau.</em></h2></div><div class="journal-aside"><p>Les étapes importantes, les décisions techniques et les sujets encore ouverts. Le projet se construit publiquement.</p><a class="inline-link" href="/guides/news/">Tout le journal <span>↗</span></a></div></div>
+    <div class="journal-grid">
+      <a class="journal-card journal-feature" href="/guides/preparation-status/"><div class="journal-image journal-image-one"><span class="journal-bigmark">L.</span><div class="journal-scan"></div><small>FOUNDATIONS / 001</small></div><div class="journal-meta"><span>ÉTAT DU PROJET</span><span>01</span></div><h3>Poser les fondations de Lumina</h3><p>Architecture, documentation, outils et organisation du développement.</p><span class="journal-arrow">↗</span></a>
+      <a class="journal-card" href="/guides/architecture/"><div class="journal-image journal-image-two"><div class="journal-cubes"><i></i><i></i><i></i></div><small>ARCHITECTURE / 002</small></div><div class="journal-meta"><span>INGÉNIERIE</span><span>02</span></div><h3>Penser en composants</h3><p>Pourquoi séparer le noyau, les services et les applications.</p><span class="journal-arrow">↗</span></a>
+      <a class="journal-card" href="/guides/security/"><div class="journal-image journal-image-three"><div class="journal-lock"><i></i></div><small>SECURITY / 003</small></div><div class="journal-meta"><span>SÉCURITÉ</span><span>03</span></div><h3>La confiance se construit à la base</h3><p>Les principes qui guideront l’isolation et les permissions.</p><span class="journal-arrow">↗</span></a>
+    </div>
+  </section>
 
-  <footer class="editorial-footer">
-    <div class="footer-brand"><a href="/">LUMINA</a><p>Un système d’exploitation indépendant, développé publiquement.</p><small>© {new Date().getFullYear()} Lumina OS. Projet indépendant.</small></div>
+  <section class="roadmap-strip">
+    <div class="section-label"><span>05</span> / TRAJECTOIRE</div><h2>Un pas après<br/>l’autre.</h2><p>Un système complet ne se construit pas en une nuit. Voici la progression visée, avec des étapes vérifiables.</p>
+    <div class="roadmap-steps"><div class="roadmap-step is-current"><span>01</span><b>Fondations</b><small>En cours</small></div><div class="roadmap-step"><span>02</span><b>Boot UEFI</b><small>À venir</small></div><div class="roadmap-step"><span>03</span><b>Noyau minimal</b><small>À venir</small></div><div class="roadmap-step"><span>04</span><b>Services & UI</b><small>À venir</small></div></div><a class="inline-link" href="/guides/roadmap/">Voir la feuille de route complète <span>↗</span></a>
+  </section>
+
+  <section class="reality-section"><div class="reality-copy"><div class="section-label"><span>06</span> / TRANSPARENCE</div><h2>Ambitieux sur la vision. <em>Honnêtes sur l’état.</em></h2><p>Lumina est encore au stade des fondations. Le dépôt contient la documentation et un premier socle Rust testable. Le noyau n’est pas encore amorçable, aucune ISO publique n’est disponible et les services cloud ne sont pas opérationnels.</p><a class="inline-link" href="/guides/feature-status/">Consulter l’état réel du projet <span>↗</span></a></div><div class="reality-card"><div class="reality-card-head"><span>PROJECT STATUS</span><span class="status-pill"><i></i> EARLY DEVELOPMENT</span></div><div class="reality-row"><span>Socle documentaire</span><b>Disponible</b></div><div class="reality-row"><span>Core Rust</span><b>Prototype</b></div><div class="reality-row"><span>Boot UEFI</span><b>Non commencé</b></div><div class="reality-row"><span>Image système</span><b>Non disponible</b></div><div class="reality-card-foot">Mis à jour selon l’état documenté du dépôt.</div></div></section>
+
+  <section class="closing-cta premium-cta"><div class="cta-orb"></div><div class="section-label"><span>07</span> / LA SUITE S’ÉCRIT ENSEMBLE</div><h2>Les fondations<br/><em>commencent ici.</em></h2><p>Explorez le projet, lisez les décisions et aidez-nous à construire quelque chose qui mérite d’exister.</p><div class="cta-buttons"><a class="button-primary" href="https://github.com/LuminaBelgium/lumina-os">Rejoindre sur GitHub <span>↗</span></a><a class="button-quiet" href="/guides/getting-started/">Lire le guide contributeur <span>↗</span></a></div></section>
+
+  <footer class="editorial-footer premium-footer">
+    <div class="footer-brand"><a href="/">LUMINA<span class="brand-period">.</span></a><p>Un système d’exploitation indépendant. Construit publiquement, depuis les fondations.</p><small>© {new Date().getFullYear()} Lumina OS · Projet indépendant</small></div>
     <div class="footer-links">
-      <details open><summary>Découvrir</summary><a href="/guides/vision/">Notre vision</a><a href="/guides/product/">Vision produit</a><a href="/guides/roadmap/">Feuille de route</a><a href="/guides/news/">Actualités</a></details>
-      <details><summary>Développement</summary><a href="/guides/architecture/">Architecture</a><a href="/guides/security/">Sécurité</a><a href="/guides/getting-started/">Contribuer</a><a href="https://github.com/LuminaBelgium/lumina-os">GitHub</a></details>
+      <details open><summary>Explorer</summary><a href="/guides/vision/">Notre vision</a><a href="/guides/architecture/">Architecture</a><a href="/guides/roadmap/">Feuille de route</a><a href="/guides/news/">Journal</a></details>
+      <details><summary>Construire</summary><a href="/guides/getting-started/">Contribuer</a><a href="https://github.com/LuminaBelgium/lumina-os">GitHub</a><a href="/guides/security/">Sécurité</a><a href="/guides/feature-status/">État du projet</a></details>
       <details><summary>Communauté</summary><a href="/guides/community/">Communauté</a><a href="/guides/faq/">FAQ</a><a href="/account/">Compte Lumina</a></details>
-      <details><summary>Informations</summary><a href="/guides/legal-status/">Informations légales</a><a href="/guides/brand-status/">Marque et identité</a><a href="/guides/security-reporting/">Sécurité</a></details>
+      <details><summary>Informations</summary><a href="/guides/legal-status/">Informations légales</a><a href="/guides/brand-status/">Marque et identité</a><a href="/guides/security-reporting/">Signaler un problème</a></details>
     </div>
   </footer>
 </div>
