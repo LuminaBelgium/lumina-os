@@ -27,29 +27,35 @@ export default defineConfig({
           items: [
             { label: 'Accueil', link: '/' },
             { label: 'Vision du projet', link: '/guides/vision/' },
+            { label: 'Questions fréquentes', link: '/guides/faq/' },
             { label: 'Fonctionnalités', link: '/guides/features/' },
             { label: 'Produit', link: '/guides/product/' },
-            { label: 'Feuille de route', link: '/guides/roadmap/' }
+            { label: 'Feuille de route', link: '/guides/roadmap/' },
+            { label: 'Vision produit', link: '/guides/product/' }
           ]
         },
         {
           label: 'Technique',
           items: [
             { label: 'Architecture', link: '/guides/architecture/' },
+            { label: 'Décisions techniques', link: '/guides/decisions/' },
             { label: 'Sécurité', link: '/guides/security/' },
             { label: 'Matériel', link: '/guides/hardware/' },
-            { label: 'Tests', link: '/guides/testing/' },
+            { label: 'Tests et qualité', link: '/guides/testing/' },
+            { label: 'Signaler un problème de sécurité', link: '/guides/security-reporting/' },
             { label: 'État des fonctionnalités', link: '/guides/feature-status/' }
           ]
         },
         {
           label: 'Participer',
           items: [
+            { label: 'Bien démarrer', link: '/guides/getting-started/' },
             { label: 'Contribuer', link: '/guides/contributing/' },
             { label: 'Communauté', link: '/guides/community/' },
             { label: 'Gouvernance', link: '/guides/governance/' },
             { label: 'Actualités', link: '/guides/news/' },
-            { label: 'Téléchargements', link: '/guides/downloads/' }
+            { label: 'Téléchargements', link: '/guides/downloads/' },
+            { label: 'Versions et publications', link: '/guides/release-policy/' }
           ]
         },
         {
