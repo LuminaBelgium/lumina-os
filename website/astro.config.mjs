@@ -38,6 +38,7 @@ export default defineConfig({
             { label: 'Fonctionnalités', link: '/guides/features/' },
             { label: 'Feuille de route', link: '/guides/roadmap/' },
             { label: 'Vision produit', link: '/guides/product/' },
+            { label: 'État de préparation', link: '/guides/preparation-status/' },
             { label: 'Préparation commerciale', link: '/guides/business-preparation/' },
             { label: 'Marque et identité', link: '/guides/brand-status/' },
             { label: 'Modèle commercial', link: '/guides/commercial-model/' },
