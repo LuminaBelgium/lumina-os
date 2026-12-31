@@ -61,6 +61,7 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 | [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and provenance review needed |
 | [IP asset register](ip-asset-register.md) | Track ownership, provenance and transfers | Working register; evidence incomplete |
 | [Contributor terms](contributor-terms-draft.md) | Prepare terms for external contributions | Draft; DCO/CLA and licence undecided |
+| [Licence decision](licensing-decision.md) | Compare software/documentation licences and contribution models | Recommendation only; owner approval required |
 | [Privacy data inventory](privacy-data-inventory.md) | Record each real processing activity | Incomplete |
 | [Cloud service terms](cloud-service-terms-outline.md) | Prepare future account/cloud obligations | Planning only |
 | [Legal research](legal-research.md) | Official reference sources | Research, not legal advice |
@@ -71,6 +72,7 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 - [Preliminary name-clearance log](../brand/name-clearance-log.md): identifies software-sector naming conflicts and domain availability snapshot; not legal clearance.
 - [IP asset register](ip-asset-register.md): tracks source code, documentation, logo, third-party assets and future transfer steps.
 - [Contributor terms draft](contributor-terms-draft.md): not signable until the contribution model and legal terms are reviewed.
+- [Licence decision guide](licensing-decision.md): recommends Apache-2.0 for original software and CC BY 4.0 for documentation, but no licence has been applied.
 
 ## Required facts before publication or incorporation
 
