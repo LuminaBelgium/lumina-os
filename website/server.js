@@ -22,9 +22,13 @@ const linkHeader = '</llms.txt>; rel="describedby"; type="text/plain", </markdow
 const pageTitles = {
   about: 'À propos de Lumina OS', contact: 'Contact',
   vision: 'Vision du projet', architecture: 'Architecture',
-  security: 'Sécurité', roadmap: 'Feuille de route',
-  'feature-status': 'État des fonctionnalités', downloads: 'Téléchargements Lumina OS', docs: 'Documentation Lumina OS', roadmap: 'Feuille de route Lumina OS', lab: 'Laboratoire interactif Lumina', gallery: 'Galerie des interfaces Lumina', hardware: 'Compatibilité matérielle Lumina', developers: 'Portail développeur Lumina', community: 'Communauté Lumina OS', 'security-center': 'Centre de sécurité Lumina', cloud: 'Lumina Cloud',
-  downloads: 'Téléchargements Lumina OS', docs: 'Documentation Lumina OS', roadmap: 'Feuille de route Lumina OS', lab: 'Laboratoire interactif Lumina', gallery: 'Galerie des interfaces Lumina', hardware: 'Compatibilité matérielle Lumina', developers: 'Portail développeur Lumina', community: 'Communauté Lumina OS', 'security-center': 'Centre de sécurité Lumina', cloud: 'Lumina Cloud',
+  security: 'Sécurité', roadmap: 'Feuille de route Lumina OS',
+  'feature-status': 'État des fonctionnalités',
+  downloads: 'Téléchargements Lumina OS', docs: 'Documentation Lumina OS',
+  lab: 'Laboratoire interactif Lumina', gallery: 'Galerie des interfaces Lumina',
+  hardware: 'Compatibilité matérielle Lumina', developers: 'Portail développeur Lumina',
+  community: 'Communauté Lumina OS', 'security-center': 'Centre de sécurité Lumina',
+  cloud: 'Lumina Cloud', 'design-system': 'Design system Lumina OS',
   'getting-started': 'Bien démarrer', 'legal-status': 'Informations légales',
 };
 const documentation = [
