@@ -265,3 +265,7 @@
 @keyframes command-pop{from{opacity:0;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.command-trigger{right:14px;bottom:14px}.command-trigger span{display:none}.command-overlay{padding:10vh 12px 20px}.command-dialog footer{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.command-overlay,.command-dialog{animation:none}.command-trigger{transition:none}}
+
+/* Performance: keep off-screen portal chunks out of the initial render and reduce mobile GPU work. */
+.route-loading{min-height:60vh;display:grid;place-items:center;color:var(--muted);font:11px var(--mono);letter-spacing:.12em}
+@media(max-width:850px){.header{backdrop-filter:none}.hero:before{filter:none;animation:none}.orbit,.core{animation:none}}
