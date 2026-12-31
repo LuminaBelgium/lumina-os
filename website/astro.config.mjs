@@ -2,16 +2,15 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  // Replace this placeholder after the canonical domain and Pages strategy
-  // have been selected.
-  site: 'https://luminaos.example',
+  site: 'https://luminabelgium.github.io',
+  base: '/lumina-os',
   integrations: [
     starlight({
       title: 'Lumina OS',
       description: 'Documentation for the Lumina operating system project.',
       logo: {
-        light: '/assets/brand/lumina-logo-light.svg',
-        dark: '/assets/brand/lumina-logo-dark.svg',
+        light: '/lumina-os/assets/brand/lumina-logo-light.svg',
+        dark: '/lumina-os/assets/brand/lumina-logo-dark.svg',
         alt: 'Lumina OS'
       },
       customCss: ['./src/styles/custom.css'],
