@@ -37,7 +37,10 @@ export default defineConfig({
             { label: 'Questions fréquentes', link: '/guides/faq/' },
             { label: 'Fonctionnalités', link: '/guides/features/' },
             { label: 'Feuille de route', link: '/guides/roadmap/' },
-            { label: 'Vision produit', link: '/guides/product/' }
+            { label: 'Vision produit', link: '/guides/product/' },
+            { label: 'Préparation commerciale', link: '/guides/business-preparation/' },
+            { label: 'Validation du marché', link: '/guides/market-validation/' },
+            { label: 'Checklist pré-développement', link: '/guides/preparation-checklist/' }
           ]
         },
         {
@@ -59,6 +62,7 @@ export default defineConfig({
             { label: 'Contribuer', link: '/guides/contributing/' },
             { label: 'Communauté', link: '/guides/community/' },
             { label: 'Gouvernance', link: '/guides/governance/' },
+            { label: 'Organisation du projet', link: '/guides/project-organization/' },
             { label: 'Actualités', link: '/guides/news/' },
             { label: 'Téléchargements', link: '/guides/downloads/' },
             { label: 'Versions et publications', link: '/guides/release-policy/' }
