@@ -7,58 +7,60 @@ description: Legal preparation status for the Lumina OS project.
 
 Lumina is preparing its legal framework for a potential Belgian and EU launch. **This page is a project-status summary, not a privacy notice, contract or legal advice.**
 
+## Current ownership
+
+The current project owner has confirmed that **Lumina OS is personally owned by him as a natural person for now**. No company has been incorporated for Lumina. The GitHub organization and repository are project infrastructure, not a separate legal person and not proof of copyright ownership.
+
+The working assumption is that the current owner holds rights in original materials he personally created, subject to checking authorship, employment/client/university obligations, third-party contributions, dependencies, fonts, images and other assets. The owner cannot transfer rights belonging to someone else.
+
 ## Planned company structure
 
-The current recommendation is to create a Belgian **SRL (société à responsabilité limitée)** when the founders are ready to fund and operate the business. The SRL has separate legal personality and, in principle, limits shareholder liability to their contributions.
+The recommendation is to create a Belgian **SRL (société à responsabilité limitée)** when the project is ready for commercial activity and has a credible financing plan. An SRL can have one founder, so the current owner could incorporate alone and admit partners later. This is preferable to creating a partnership with potential unlimited personal liability simply to accommodate future collaborators.
 
-**No Lumina SRL has been incorporated.** Lumina is currently a development project and public repository. Do not treat a proposed company name, address, enterprise number or VAT number as existing legal details.
+Belgian law does not set a fixed minimum capital for an SRL, but the founder(s) must provide sufficient initial assets for the planned activities and prepare a financial plan. Incorporation requires a notarial deed. Founders may face liability if the initial assets were manifestly insufficient for the planned business.
 
-Belgian law does not set a fixed minimum capital for an SRL, but the founders must provide sufficient initial assets for the planned activities and prepare a financial plan. Incorporation requires a notarial deed. The financial plan and initial funding must be realistic.
+**No Lumina SRL has been incorporated.** Do not use a proposed company name, address, enterprise number or VAT number as existing legal details.
 
-## Founder preparation
+## Future partners
 
-Before substantial joint development, the founders should agree in writing on:
-- roles, responsibilities and time commitments;
-- contributions, expenses and funding;
-- shareholding principles, voting and reserved decisions for the future SRL;
-- departure, incapacity, deadlock and dispute procedures;
-- confidentiality and conflicts of interest;
-- ownership or licensing of code, documentation, designs, domain names and marks;
-- written transfer or licensing of project IP to the future SRL after it exists.
+The ambition is to welcome partners in a future company. Until then, prospective partners do not automatically become shareholders or co-owners merely by discussing the project or receiving repository access.
 
-No equity split or transfer of intellectual property is implied by this page or by GitHub repository access.
+Before substantial joint development, use a written collaboration agreement covering roles, contributions, expenses, confidentiality, decision-making, exit arrangements and intellectual property. When the SRL exists, document the shareholding and arrange a separate written transfer or licence from the actual current rights holder for pre-existing project IP.
 
 ## Current legal-document status
 
-- Legal notice: draft only. No legal operator or registration details confirmed.
+- Legal notice: draft only. Individual identity and contact details are not supplied for publication.
 - Privacy notice: draft only. The production data inventory, controller, processors, retention and transfers must be verified.
 - Cookies: implementation checklist prepared. The deployed site must be audited before making claims or enabling non-essential tracking.
 - Terms of use: draft only. Consumer-facing and service-specific terms require legal review.
 - Software license: undecided. No project-wide open-source license is granted yet.
 - Third-party notices: inventory incomplete.
-- Lumina name and logo: trademark clearance and ownership confirmation pending.
+- Lumina name and logo: trademark clearance and ownership provenance pending.
 - Cloud services: planning only. No Lumina account or cloud service is currently offered.
 
 ## Before public commercial launch
 
-1. Agree on founders and sign a reviewed founders' agreement.
-2. Prepare a realistic financial plan and sufficient initial assets for the SRL.
-3. Incorporate through a Belgian notary and complete required registrations.
-4. Confirm the legal operator, registered office, BCE/KBO and VAT details where applicable.
-5. Confirm domain, hosting, contact channels and actual services.
-6. Map all personal-data processing and complete the privacy notice.
-7. Audit cookies and similar tracking technologies and implement consent where required.
-8. Review consumer information, digital-content/service terms, pricing, withdrawal and conformity obligations for the intended sales model.
-9. Decide software, documentation and contribution licenses separately.
-10. Complete third-party asset and dependency notices.
-11. Conduct Benelux/EU trademark clearance for the name and logo.
-12. Obtain Belgian/EU legal review and record effective dates.
+1. Confirm the current owner's legal identity and the ownership/provenance of existing assets.
+2. Agree on future founders and sign a reviewed collaboration/shareholders' agreement.
+3. Prepare a realistic financial plan and sufficient initial assets for the SRL.
+4. Incorporate through a Belgian notary and complete required registrations.
+5. Confirm the legal operator, registered office, BCE/KBO and VAT details where applicable.
+6. Confirm domain, hosting, contact channels and actual services.
+7. Map all personal-data processing and complete the privacy notice.
+8. Audit cookies and similar tracking technologies and implement consent where required.
+9. Review consumer information, digital-content/service terms, pricing, withdrawal and conformity obligations for the intended sales model.
+10. Decide software, documentation and contribution licenses separately.
+11. Complete third-party asset and dependency notices.
+12. Conduct Benelux/EU trademark clearance for the name and logo.
+13. Obtain Belgian/EU legal review and record effective dates.
 
 ## Official references
 
 - [FPS Economy — forms of companies](https://economie.fgov.be/en/themes/enterprises/starting-business/steps-starting-business/forms-companies)
 - [Belgian business portal — choose a legal form](https://business.belgium.be/fr/creer-votre-entreprise/avant-de-commencer/choisir-la-forme-juridique-de-votre-entreprise)
 - [Belgian business portal — create a company and financial plan](https://business.belgium.be/fr/creer-votre-entreprise/creer-votre-societe)
+- [FPS Economy — who holds copyright in software?](https://economie.fgov.be/en/themes/intellectual-property/intellectual-property-rights/copyright-and-related-rights/copyright/intellectual-property-software/creation-computer-program/who-holds-copyright-software)
+- [FPS Economy — transferring software rights](https://economie.fgov.be/en/themes/intellectual-property/intellectual-property-rights/copyright-and-related-rights/copyright/intellectual-property-software/creation-computer-program/can-author-software-transfer)
 - [GDPR — EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
 - [Belgian Data Protection Authority — cookies](https://www.dataprotectionauthority.be/professionnel/themes/internet/cookies)
 - [BOIP — trademark check](https://www.boip.int/en/brand-check)
