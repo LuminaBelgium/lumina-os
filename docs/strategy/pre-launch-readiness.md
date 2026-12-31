@@ -6,18 +6,17 @@
 
 ## 1. Identity, domain and brand
 
-**Status: blocked on name clearance and paid domain decision.**
+**Status: working identity chosen; legal clearance and domain decision remain open.**
 
-- [x] Working name and initial visual identity exist.
+- [x] Working name Lumina OS retained by the project owner.
 - [x] Logo variants and brand guide are in the repository.
 - [x] Hostinger domain availability was checked.
 - [x] A preliminary naming-risk log was recorded.
 - [ ] Complete BOIP and EUIPO/TMview similarity searches.
-- [ ] Decide whether to retain or replace Lumina.
 - [ ] Confirm logo provenance and rights.
-- [ ] Purchase and connect a custom domain after the name is cleared.
+- [ ] Purchase and connect a custom domain after clearance.
 
-Domain snapshot from 2026-12-31: luminaos.be, .org and .dev were reported available; .com, .net and .io unavailable; .eu available with eligibility restrictions. No domain was bought or reserved. See docs/brand/name-clearance-log.md.
+Domain snapshot from 2026-12-31: luminaos.be, .org and .dev were reported available; .com, .net and .io unavailable; .eu available with eligibility restrictions. No domain was bought or reserved. See docs/brand/name-clearance-log.md. The project owner's decision to retain Lumina as the working name does not establish trademark availability.
 
 ## 2. Legal dossier and intellectual property
 
@@ -29,7 +28,7 @@ Domain snapshot from 2026-12-31: luminaos.be, .org and .dev were reported availa
 - [x] Third-party notices and data inventory.
 - [ ] Verify the actual legal operator disclosure requirements and address.
 - [ ] Complete third-party asset and dependency licence inventory.
-- [ ] Decide software and documentation licences.
+- [ ] Approve and publish software and documentation licences.
 - [ ] Choose DCO or CLA and publish approved contribution terms.
 - [ ] Complete logo provenance and name clearance.
 - [ ] Have Belgian counsel review publication and future company documents.
@@ -39,44 +38,48 @@ No SRL exists. No trademark is registered by the project. The project-wide softw
 
 ## 3. Website and digital services
 
-**Status: source and files prepared; production verification incomplete.**
+**Status: Hostinger build and publication succeeded; live browser and account-flow validation remain open.**
 
 - [x] Astro/Starlight site and documentation.
 - [x] Hostinger Git deployment configuration.
-- [x] Generated files including index.html present in public_html.
-- [x] Hostinger site is enabled; SSL active; HTTPS redirect enabled.
-- [ ] Confirm latest Hostinger build completes (latest build record was pending).
-- [ ] Verify homepage and subpages in a normal browser.
+- [x] Hostinger build completed successfully on 2026-12-31 from main commit cfd458c24dd9ef44aded8c06f8f5a21d9a0fdb2c.
+- [x] Build generated 33 static pages, including the account page and all current guide routes.
+- [x] Hostinger published the generated output to public_html and restarted the application.
+- [x] Hostinger dependency scan after the deployment returned an empty findings list.
+- [x] Hostinger site is enabled; SSL active and HTTPS redirection enabled in the last account inspection.
+- [ ] Verify homepage, documentation routes and account page in a normal browser.
 - [ ] Verify mobile layout, forms, links, metadata and accessibility.
-- [ ] Publish the latest pages: Hostinger public_html currently lacks account-status, brand-status, commercial-model and preparation-status routes.
 - [ ] Confirm the actual Hostinger plan, contract, processing terms and data location.
 - [ ] Verify contact mailbox and custom domain after purchase.
 
-The browser check could not access the public Hostinger URL. Files and SSL status alone do not prove that HTTP delivery works.
+The browser/web access path available during this review could not open the public Hostinger URL. A successful build and publication are confirmed, but an external HTTP/browser smoke test is not.
 
 ## 4. GitHub, Supabase and account security
 
-**Status: repository controls improved; account backend still needs validation.**
+**Status: CI and dependency controls are in place; repository administration and Supabase validation remain open.**
 
 - [x] Public repository, CI and documentation workflows.
-- [x] Dependabot configuration for Cargo and GitHub Actions.
+- [x] Rust CI and documentation build were previously verified green on the latest recorded main commit.
+- [x] Dependabot configuration for Cargo, npm and GitHub Actions.
+- [x] Website lockfile committed; CI and documentation/Pages workflows use npm ci.
+- [x] Astro/Starlight dependency upgrade merged; CI npm audit reported zero findings.
+- [x] Hostinger build completed and its post-deploy dependency scan returned no findings.
 - [x] Security reporting and contribution guidance.
 - [x] Supabase migration and browser client source.
-- [ ] Verify the current CI and documentation build on the latest main commit.
-- [ ] Configure branch protection / ruleset; none was found through the available API.
-- [x] Commit website/package-lock.json and use npm ci in documentation and Pages workflows.
-- [x] Enable npm Dependabot for the website.
-- [x] Upgrade Astro/Starlight and resolve the npm audit findings in CI (0 findings on the merged PR build).
+- [ ] Configure branch protection / ruleset; no ruleset was found and branch protection could not be inspected with the available integration permissions.
+- [ ] Enable GitHub Discussions if the project wants a public community forum.
+- [ ] Add repository topics for discoverability.
+- [ ] Decide and publish a project-wide software licence; GitHub currently reports no detected licence.
 - [ ] Verify Supabase migration and RLS in the actual project.
 - [ ] Fix Hostinger environment-variable name mismatch.
 - [ ] Test signup, confirmation, login, logout, recovery and row isolation.
 - [ ] Verify MFA, collaborators, integrations, secret scanning and backups.
 
-Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro client expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY. Values are masked and were not copied. Do not expose a service-role or secret key to the browser. See docs/operations/supabase-setup.md. The original dependency scan is documented in docs/security/dependency-audit-2026-12-31.md; upgrade PR #13 is merged. Hostinger's post-deploy scan remains pending.
+Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro client expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY. Values are masked and were not copied. Do not expose a service-role or secret key to the browser. See docs/operations/supabase-setup.md. The Hostinger scan result is time-specific and does not replace future dependency monitoring.
 
 ## 5. Internal organisation and community
 
-**Status: core documentation prepared; operational controls still need evidence.**
+**Status: policies and onboarding instructions prepared; platform controls and staffing remain open.**
 
 - [x] Code of Conduct.
 - [x] Contribution guide and pull request template.
@@ -84,21 +87,25 @@ Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY, while the Astro cli
 - [x] Security disclosure instructions.
 - [x] Project operating model.
 - [x] Access and backup policy.
-- [ ] Verify GitHub Discussions availability and enable only if desired.
+- [x] Maintainer onboarding and offboarding checklist added in docs/governance/maintainer-onboarding.md.
 - [ ] Review collaborator and app permissions.
 - [ ] Configure branch protection.
+- [ ] Decide whether to enable GitHub Discussions.
 - [ ] Test repository and service restore procedures.
-- [ ] Assign and document a monitored security contact process.
+- [ ] Confirm that the security contact mailbox is monitored.
 - [ ] Recruit and formally onboard any future contributors.
+
+The project currently has one owner. Additional maintainers, moderators and security responders are not staffed positions.
 
 ## 6. Business plan and commercial model
 
-**Status: strategic draft prepared; market and financial evidence not yet collected.**
+**Status: business preparation documents are in place; market and financial evidence has not yet been collected.**
 
 - [x] Business plan draft.
 - [x] Market validation plan and interview questions.
 - [x] Commercial model hypotheses for Home, Professional and Server.
 - [x] Blank 24-month financial model template.
+- [x] Commercial validation register added in docs/strategy/commercial-validation-register.md.
 - [ ] Conduct 10–15 user interviews.
 - [ ] Validate a first target segment and application/hardware requirements.
 - [ ] Collect actual hosting, legal, accounting, hardware and support cost quotes.
