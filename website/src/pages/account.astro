@@ -8,54 +8,85 @@ const siteTitle = 'Compte Lumina';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Créer un compte Lumina ou se connecter." />
+    <meta name="theme-color" content="#faf9f5" />
     <title>{siteTitle} | Lumina OS</title>
     <style>
-      :global(body){margin:0;background:#0b1020;color:#eef2ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
-      main{min-height:100vh;display:grid;place-items:center;padding:2rem 1rem}
-      .panel{width:min(100%,440px);padding:2rem;border:1px solid #293454;border-radius:22px;background:#111a32;box-shadow:0 24px 80px #0006}
-      .brand{font-weight:800;letter-spacing:.04em;font-size:1.15rem;background:linear-gradient(90deg,#35c8ff,#a45bff);color:transparent;background-clip:text}
-      h1{font-size:2rem;margin:.7rem 0 .4rem}
-      p{color:#aab6d3;line-height:1.55}
-      label{display:block;margin:1rem 0 .4rem;color:#dce5ff;font-size:.92rem}
-      input{width:100%;box-sizing:border-box;padding:.85rem 1rem;border-radius:10px;border:1px solid #394765;background:#0b1020;color:white;font:inherit}
-      button{width:100%;margin-top:1.2rem;padding:.9rem;border:0;border-radius:10px;background:linear-gradient(100deg,#35c8ff,#5575ff 55%,#a45bff);color:white;font-weight:700;font-size:1rem;cursor:pointer}
+      :global(body){margin:0;background:#faf9f5;color:#141413;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      .account-shell{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+      .account-nav{height:72px;padding:0 clamp(1.25rem,5vw,4rem);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e6dfd8}
+      .brand{display:flex;align-items:center;gap:.7rem;color:#141413;text-decoration:none;font-weight:650;letter-spacing:-.04em}
+      .brand img{width:34px;height:34px}
+      .nav-link{color:#6c6a64;text-decoration:none;font-size:.88rem}
+      .nav-link:hover{color:#cc785c}
+      main{display:grid;place-items:center;padding:4rem 1.25rem}
+      .layout{width:min(100%,980px);display:grid;grid-template-columns:1fr 420px;gap:4rem;align-items:center}
+      .intro .eyebrow{font:600 .72rem 'JetBrains Mono',monospace;letter-spacing:.12em;color:#cc785c}
+      h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(3rem,6vw,4.6rem);line-height:.98;letter-spacing:-.045em;margin:1rem 0;color:#141413}
+      .intro p{max-width:440px;color:#6c6a64;line-height:1.8}
+      .intro-note{margin-top:2rem;padding-left:1rem;border-left:2px solid #cc785c;color:#6c6a64;font-size:.9rem;line-height:1.7}
+      .panel{padding:2rem;border:1px solid #e6dfd8;border-radius:14px;background:#fffdfa}
+      .panel h2{margin:0 0 .4rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;font-weight:500;color:#141413}
+      .panel>p{margin:.2rem 0 1.5rem;color:#6c6a64;font-size:.9rem;line-height:1.65}
+      .switch{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.3rem;margin-bottom:1.5rem;border-radius:8px;background:#f5f0e8}
+      .switch button{padding:.7rem .5rem;border:0;border-radius:6px;background:transparent;color:#6c6a64;font:600 .84rem Inter,sans-serif;cursor:pointer}
+      .switch button[aria-pressed=true]{background:#fffdfa;color:#141413;box-shadow:0 1px 3px #14141312}
+      label{display:block;margin:1rem 0 .45rem;color:#252523;font-size:.84rem;font-weight:600}
+      input{width:100%;height:44px;box-sizing:border-box;padding:.7rem .85rem;border:1px solid #e6dfd8;border-radius:8px;background:#faf9f5;color:#141413;font:400 .95rem Inter,sans-serif;outline:none}
+      input:focus{border-color:#cc785c;box-shadow:0 0 0 3px #cc785c22}
+      button:focus-visible,a:focus-visible{outline:3px solid #cc785c66;outline-offset:3px}
+      .submit{width:100%;margin-top:1.3rem;min-height:44px;padding:.8rem 1rem;border:1px solid #cc785c;border-radius:8px;background:#cc785c;color:#fff;font:600 .9rem Inter,sans-serif;cursor:pointer}
+      .submit:hover{background:#a9583e;border-color:#a9583e}
       button:disabled{opacity:.6;cursor:wait}
-      .switch{display:flex;gap:.5rem;margin-top:1rem}
-      .switch button{margin:0;background:#202c49;border:1px solid #394765}
-      .switch button[aria-pressed=true]{background:#344a7a}
-      .muted{font-size:.85rem}
-      #status{min-height:1.5rem;margin-top:1rem;color:#b9d8ff}
-      a{color:#75d8ff}
-      .back{display:inline-block;margin-top:1.5rem}
+      .reset{display:block;margin:1rem auto 0;border:0;background:transparent;color:#cc785c;font:600 .84rem Inter,sans-serif;cursor:pointer}
+      #status{min-height:1.5rem;margin:1rem 0 0;color:#6c6a64;font-size:.84rem;line-height:1.55}
+      .fineprint{margin-top:1.2rem;padding-top:1rem;border-top:1px solid #ebe6df;color:#8e8b82;font-size:.75rem;line-height:1.6}
+      .account-footer{display:flex;justify-content:space-between;gap:1rem;padding:1.5rem clamp(1.25rem,5vw,4rem);border-top:1px solid #e6dfd8;color:#8e8b82;font-size:.76rem}
+      .account-footer a{color:#6c6a64;text-decoration:none}
+      @media(max-width:760px){.layout{grid-template-columns:1fr;gap:2rem;max-width:480px}.intro h1{font-size:3.3rem}.intro-note{display:none}main{padding:2.5rem 1.25rem}.panel{padding:1.4rem}.account-footer{flex-direction:column}}
     </style>
   </head>
   <body>
-    <main>
-      <section class="panel" aria-labelledby="heading">
-        <div class="brand">LUMINA OS</div>
-        <h1 id="heading">Ton compte Lumina</h1>
-        <p>Un compte facultatif pour préparer les services et préférences Lumina.</p>
-        <div class="switch" aria-label="Mode de compte">
-          <button type="button" id="login-mode" aria-pressed="true">Connexion</button>
-          <button type="button" id="signup-mode" aria-pressed="false">Créer un compte</button>
+    <div class="account-shell">
+      <header class="account-nav">
+        <a class="brand" href="/"><img src="/assets/brand/lumina-symbol.svg" alt="" /><span>Lumina OS</span></a>
+        <a class="nav-link" href="/">Retour au site ↗</a>
+      </header>
+      <main>
+        <div class="layout">
+          <section class="intro">
+            <span class="eyebrow">ESPACE LUMINA</span>
+            <h1>Un compte.<br />À ton rythme.</h1>
+            <p>Le compte Lumina est prévu pour les services facultatifs du projet : préférences, synchronisation et services associés lorsqu’ils seront disponibles.</p>
+            <div class="intro-note">Le compte est facultatif. Lumina OS est conçu pour rester utilisable sans dépendre d’un compte en ligne.</div>
+          </section>
+          <section class="panel" aria-labelledby="heading">
+            <h2 id="heading">Bienvenue</h2>
+            <p>Connecte-toi ou crée ton compte Lumina.</p>
+            <div class="switch" aria-label="Mode de compte">
+              <button type="button" id="login-mode" aria-pressed="true">Connexion</button>
+              <button type="button" id="signup-mode" aria-pressed="false">Créer un compte</button>
+            </div>
+            <form id="auth-form">
+              <label for="email">Adresse e-mail</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="nom@exemple.com" required />
+              <label for="password">Mot de passe</label>
+              <input id="password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="8 caractères minimum" required />
+              <button class="submit" id="submit" type="submit">Se connecter</button>
+            </form>
+            <button type="button" class="reset" id="reset">Mot de passe oublié ?</button>
+            <p id="status" role="status" aria-live="polite"></p>
+            <div class="fineprint">Service expérimental. Ne stocke pas d’informations sensibles dans ce compte. Les fonctions de synchronisation et de cloud ne sont pas encore disponibles.</div>
+          </section>
         </div>
-        <form id="auth-form">
-          <label for="email">Adresse e-mail</label>
-          <input id="email" name="email" type="email" autocomplete="email" required />
-          <label for="password">Mot de passe</label>
-          <input id="password" name="password" type="password" minlength="8" autocomplete="current-password" required />
-          <button id="submit" type="submit">Se connecter</button>
-        </form>
-        <button type="button" id="reset" style="background:transparent;border:1px solid #394765">Réinitialiser mon mot de passe</button>
-        <p id="status" role="status" aria-live="polite"></p>
-        <p class="muted">Les données de compte sont protégées par les règles de sécurité de la base. N'utilise pas ce compte pour des données sensibles pendant la phase expérimentale.</p>
-        <a class="back" href="/">← Retour au site Lumina</a>
-      </section>
-    </main>
+      </main>
+      <footer class="account-footer">
+        <span>© {new Date().getFullYear()} Lumina OS · Projet indépendant</span>
+        <span><a href="/guides/legal-status/">Informations légales</a> · <a href="https://github.com/LuminaBelgium/lumina-os">GitHub</a></span>
+      </footer>
+    </div>
     <script>
       import { createLuminaSupabaseClient } from '../lib/supabase.js';
 
-      const supabase = createLuminaSupabaseClient();
       const form = document.querySelector('#auth-form');
       const email = document.querySelector('#email');
       const password = document.querySelector('#password');
@@ -64,7 +95,16 @@ const siteTitle = 'Compte Lumina';
       const loginMode = document.querySelector('#login-mode');
       const signupMode = document.querySelector('#signup-mode');
       const reset = document.querySelector('#reset');
+      let supabase;
       let mode = 'login';
+
+      try {
+        supabase = createLuminaSupabaseClient();
+      } catch {
+        status.textContent = 'Le service de compte n’est pas encore configuré. Tu peux consulter les informations du projet, mais la connexion est temporairement indisponible.';
+        submit.disabled = true;
+        reset.disabled = true;
+      }
 
       function setMode(next) {
         mode = next;
@@ -81,19 +121,19 @@ const siteTitle = 'Compte Lumina';
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (!supabase) return;
         submit.disabled = true;
         status.textContent = 'Traitement en cours…';
         try {
           const credentials = { email: email.value.trim(), password: password.value };
           const result = mode === 'signup'
-            ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: window.location.origin + '/account' } })
+            ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: window.location.origin + '/account/' } })
             : await supabase.auth.signInWithPassword(credentials);
-
           if (result.error) throw result.error;
           if (mode === 'signup' && !result.data.session) {
             status.textContent = 'Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse avant de te connecter.';
           } else {
-            status.textContent = 'Connexion réussie. Ton compte Lumina est prêt.';
+            status.textContent = 'Connexion réussie.';
             form.reset();
           }
         } catch (error) {
@@ -104,6 +144,7 @@ const siteTitle = 'Compte Lumina';
       });
 
       reset.addEventListener('click', async () => {
+        if (!supabase) return;
         if (!email.value.trim()) {
           status.textContent = 'Saisis ton adresse e-mail avant de demander une réinitialisation.';
           return;
@@ -111,7 +152,7 @@ const siteTitle = 'Compte Lumina';
         reset.disabled = true;
         try {
           const { error } = await supabase.auth.resetPasswordForEmail(email.value.trim(), {
-            redirectTo: window.location.origin + '/account'
+            redirectTo: window.location.origin + '/account/'
           });
           if (error) throw error;
           status.textContent = 'Si cette adresse correspond à un compte, un e-mail de réinitialisation va être envoyé.';
