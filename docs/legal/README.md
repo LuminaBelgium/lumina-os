@@ -12,9 +12,9 @@ The owner says he made the logo assets. Project history also records an AI-gener
 
 ## Website hosting
 
-The owner has selected **Hostinger** as the intended hosting provider. This does not yet establish that the public website has been deployed there. The exact Hostinger product/plan, contracting entity, account holder, hosting location, data-centre region, processing terms, subprocessors and retention settings must be confirmed from the actual account and contract. Do not claim that Hostinger is already hosting the live website until deployment is verified.
+The owner has selected **Hostinger** as the intended hosting provider. The Hostinger website is configured to build the Astro site from the GitHub repository. The account currently lists the site as enabled, the generated files (including index.html) are present in public_html, SSL is active and HTTPS redirection is enabled. However, the latest Hostinger build record remains pending and the public URL could not be verified through the available browser check. Therefore, deployment files and SSL configuration are verified, but successful public HTTP delivery is not yet confirmed. The exact Hostinger product/plan, contracting entity, account holder, hosting location, data-centre region, processing terms, subprocessors and retention settings must still be confirmed from the actual account and contract.
 
-The current public documentation site is configured for GitHub Pages. If the site is moved to Hostinger, update the deployment architecture, domain/DNS, security and privacy documentation and verify the live deployment. Avoid treating GitHub Pages and Hostinger as simultaneous active hosts unless both are actually used.
+A GitHub Pages deployment workflow also exists in the repository. Treat Hostinger as the intended primary website host; verify whether GitHub Pages remains publicly enabled before describing it as a second active host.
 
 ## Recommended future structure
 
