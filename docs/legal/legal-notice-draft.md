@@ -1,23 +1,45 @@
 # Legal notice — working draft
 
-**DRAFT — NOT FOR PUBLICATION.**
+<aside>
+**DRAFT — NOT FOR PUBLICATION.** This template is incomplete. Replace every field only with verified information about the actual operator. The required disclosures depend on the operator's legal form and activities.
+</aside>
 
-The final legal notice must be completed using verified information about the actual operator and the services offered.
+## Website operator
 
-## Operator identity
-- Legal name: [REQUIRED]
+- Trading/project name: Lumina OS
+- Legal name of operator: [REQUIRED]
 - Legal form: [REQUIRED]
-- Registered office: [REQUIRED]
-- Enterprise number: [IF APPLICABLE]
+- Registered office / legally required address: [REQUIRED]
+- Enterprise number (BCE/KBO): [IF APPLICABLE]
 - VAT number: [IF APPLICABLE]
-- Publication/contact email: [REQUIRED]
+- RPR and competent enterprise court: [IF APPLICABLE]
+- Effective contact email: [REQUIRED]
+- Telephone or other direct contact channel: [CONFIRM REQUIREMENTS FOR THE ACTIVITY]
 
-## Publication and hosting
-- Website domain: [TO BE CONFIRMED]
-- Hosting provider: [TO BE CONFIRMED]
-- Publication director or other required role: [LEGAL REVIEW REQUIRED]
+## Website and hosting
+
+- Official domain: [CONFIRM]
+- Hosting provider and relevant contact: [CONFIRM]
+- Publication director or other role: [ASSESS WHETHER REQUIRED]
+- Supervisory authority / regulated-profession details: [ONLY IF APPLICABLE]
 
 ## Intellectual property
-The final notice must identify the applicable rights and distinguish software licensing from documentation, visual assets, logos and trademarks. The Lumina software license has not yet been selected.
 
-Do not publish this template as the legal notice. Confirm all mandatory Belgian publication details with a qualified professional before the website is made public.
+The final notice must identify the actual rights holder(s) and distinguish:
+- software source code and binaries;
+- documentation and website content;
+- visual assets, fonts and other third-party materials;
+- the Lumina name, logo and other trademarks.
+
+The software license and trademark permissions are currently undecided. Do not claim that all repository content is open source or freely reusable.
+
+## Publication checklist
+
+- [ ] Verify legal operator and legal form.
+- [ ] Verify registered office and publication address requirements.
+- [ ] Verify BCE/KBO, VAT and RPR details where applicable.
+- [ ] Provide a working contact channel.
+- [ ] Confirm domain and hosting details.
+- [ ] Check activity-specific and consumer-facing disclosure requirements.
+- [ ] Confirm IP ownership and third-party notices.
+- [ ] Obtain Belgian legal review and record the effective date.
