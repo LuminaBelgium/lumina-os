@@ -17,7 +17,7 @@ Lumina is an independent operating-system project focused on security, modularit
 
 ## Current status
 
-Lumina is not production-ready and must not be used as a host operating system. The repository currently contains project documentation and development scaffolding. Milestones will be marked complete only when their implementation and tests exist.
+Lumina is not production-ready and must not be used as a host operating system. The repository currently contains project documentation, CI configuration, and a minimal compile-checked Rust kernel-core crate. Milestones will be marked complete only when their implementation and tests exist.
 
 See [the roadmap](docs/roadmap/0.1.0.md) for the initial milestones and [the architecture overview](docs/architecture/overview.md) for the proposed design.
 
@@ -28,10 +28,10 @@ See [the roadmap](docs/roadmap/0.1.0.md) for the initial milestones and [the arc
 ├── docs/                 # Project, architecture, security and development docs
 ├── kernel/               # Kernel implementation (planned)
 ├── boot/                 # UEFI boot components (planned)
-├── crates/               # Shared Rust crates (planned)
+├── kernel/core/          # Architecture-independent no_std kernel foundations
 ├── tools/                # Developer tools and scripts
 ├── .github/              # Contribution templates and CI
-├── Cargo.toml            # Rust workspace (added when implementation starts)
+├── Cargo.toml            # Rust workspace
 └── README.md
 ```
 
@@ -49,7 +49,7 @@ No kernel build is available yet. Do not expect `cargo build` to produce a boota
 
 ## Contributing
 
-Contributions are welcome once the project contribution process is in place. Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) and open an issue before starting large changes.
+Contributions are welcome. Please read the contribution guide before opening a pull request. Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) and open an issue before starting large changes.
 
 ## Security
 
