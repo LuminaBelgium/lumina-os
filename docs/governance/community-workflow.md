@@ -26,6 +26,8 @@ Use the bug report template for defects and the feature request template for pro
 
 The repository owner currently acts as the initial project maintainer. Additional maintainers and review responsibilities must be explicitly appointed and documented. No team or reviewer availability is implied by these policies.
 
+See [maintainer onboarding](maintainer-onboarding.md) for appointment, least-privilege access, review, security escalation, periodic access review and offboarding checklists.
+
 ## Licensing
 
 The project license and external contribution terms remain undecided. Until they are published, do not assume that source code or contributions are licensed for reuse or redistribution. This policy must be resolved before accepting substantial third-party code.
