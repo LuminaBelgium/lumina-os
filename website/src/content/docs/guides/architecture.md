@@ -1,28 +1,52 @@
 ---
 title: Architecture
-description: The intended technical architecture of Lumina.
+description: Les principes techniques et les frontières prévues dans l'architecture de Lumina OS.
 ---
 
-# Architecture overview
+# Architecture de Lumina OS
 
-**This describes the intended architecture, not a completed implementation.**
+**Cette page décrit l'architecture visée, pas une implémentation complète.**
 
-## Kernel model
+## Modèle de noyau
 
-Lumina targets a hybrid microkernel design. The kernel should retain only mechanisms requiring privileged execution; policy-heavy services should run in isolated user space.
+Lumina vise un noyau hybride inspiré des microkernels. Le noyau doit conserver les mécanismes qui nécessitent un privilège élevé, tandis que les services qui peuvent être isolés doivent fonctionner en espace utilisateur.
 
-Expected kernel responsibilities include address-space and memory-management primitives, thread scheduling, interrupt handling, capability enforcement, IPC primitives and controlled device access.
+Les responsabilités envisagées du noyau comprennent :
 
-Expected user-space services include drivers where practical, filesystem and storage, networking, service supervision, configuration and updates.
+- les primitives de mémoire et d'espaces d'adressage ;
+- la gestion des threads et l'ordonnancement ;
+- les interruptions et exceptions ;
+- les primitives IPC ;
+- le contrôle des capacités et des accès privilégiés ;
+- l'accès matériel strictement nécessaire.
 
-## Boot
+Les services prévus en espace utilisateur comprennent notamment les pilotes lorsque cela est possible, le stockage, les systèmes de fichiers, le réseau, la supervision des services, la configuration et les mises à jour.
 
-UEFI is the initial boot path. The first milestone targets x86_64. Boot code must validate and pass a versioned boot-information structure to the kernel.
+## Démarrage
 
-## IPC and security
+UEFI est le chemin de démarrage initial. Le premier jalon cible x86_64. Le chargeur devra vérifier l'environnement, préparer les informations nécessaires et transmettre au noyau une structure BootInfo versionnée.
 
-Prefer explicit typed message contracts and capability-mediated access. Define ownership, lifetime, cancellation and failure behavior before stabilizing an IPC ABI.
+Le contrat entre le chargeur et le noyau doit définir précisément les adresses, alignements, plages mémoire, versions et règles de propriété des données.
+
+## Communication inter-processus
+
+L'IPC est une frontière de sécurité centrale. Les messages devront avoir des contrats typés et documentés. Les capacités limiteront les ressources accessibles à chaque service.
+
+Avant de stabiliser une ABI IPC, il faudra définir la propriété des buffers, leur durée de vie, l'annulation, les erreurs, les limites de taille et le comportement en cas de panne d'un service.
 
 ## Multi-architecture
 
-Keep architecture-specific code behind narrow interfaces. Do not claim ARM64 or RISC-V support until each target has independent builds and tests.
+Le code spécifique à une architecture doit rester derrière des interfaces étroites. Les abstractions communes ne doivent pas masquer les différences matérielles importantes.
+
+ARM64 et RISC-V ne seront annoncés comme pris en charge qu'après des builds et tests indépendants sur chaque cible.
+
+## Objectifs de conception
+
+- Réduire la surface de code privilégié.
+- Garder des interfaces explicites et versionnées.
+- Prévoir les défaillances des services.
+- Mesurer les coûts IPC et les chemins critiques.
+- Documenter chaque bloc de code `unsafe`.
+- Ne pas confondre architecture prévue et code fonctionnel.
+
+Consulte aussi les [décisions techniques](/guides/decisions/) et la [feuille de route](/guides/roadmap/).
