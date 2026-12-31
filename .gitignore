@@ -1,0 +1,14 @@
+/target/
+/build/
+/dist/
+*.iso
+*.img
+*.bin
+*.efi
+*.elf
+*.map
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
