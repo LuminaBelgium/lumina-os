@@ -2,13 +2,16 @@
 
 **DRAFT — NOT AN ASSERTION OF REGISTERED TRADEMARK RIGHTS.**
 
-The project has not yet confirmed the legal owner of the Lumina name, logo or related marks. No Belgian SRL has yet been incorporated for Lumina. This document does not grant trademark rights or authorize commercial use.
+The current project owner has stated that Lumina OS is personally owned by him for now. No Belgian SRL has been incorporated for Lumina. The intended current rights holder for original project branding is therefore the individual project owner, subject to verifying who created or commissioned each asset and the applicable contracts.
+
+The GitHub organization name, repository name and possession of logo files do not by themselves establish trademark registration or exclusive trademark rights.
 
 ## Before adoption
 
 - Search the BOIP Benelux Trademarks Register, EUIPO/TMview and relevant international registers. Search exact, variant, phonetic and logo/device marks, and review the goods/services classes.
 - Assess conflicts with existing software, hardware and technology brands.
-- Decide who currently owns the name, logo, source design files and domain registrations.
+- Confirm who created the logo and whether any designer or other contributor has retained rights.
+- Record who owns the Lumina name, logo source files, website content and domain registrations.
 - If a future SRL is intended to own the brand, arrange a written transfer or license from the actual current rights holder after incorporation.
 - Confirm the owner and classes/services for any intended registration.
 - Decide who can authorize use and how misuse is handled.
