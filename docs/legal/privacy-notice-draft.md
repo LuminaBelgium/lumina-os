@@ -19,17 +19,18 @@ The actual data controller must be confirmed for each service and processing act
 This notice must separately describe the public Lumina website and documentation, Git hosting and community participation, future downloads or update infrastructure, and any future Lumina account, synchronization, backup or cloud service.
 
 - GitHub: repository and community platform. Its independent processing and its role in project-related processing must be distinguished.
-- Hostinger: intended hosting provider. The exact product/plan, contracting entity, data-centre location, processing terms, subprocessors, international transfer safeguards and log retention must be confirmed from the actual Hostinger account and contract before publication.
+- Hostinger: configured hosting provider. The site files are present in public_html and SSL is active, but the latest build remains pending and successful public HTTP delivery is not independently verified. The exact product/plan, contracting entity, data-centre location, processing terms, subprocessors, international transfer safeguards and log retention must be confirmed from the actual Hostinger account and contract before publication.
+- Supabase: project and experimental account code exist. The website code expects PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY, while Hostinger currently lists SUPABASE_URL and SUPABASE_API_KEY. The values are masked and key type has not been verified. Do not treat account processing as operational until the configuration, database migrations, RLS and account flows are tested.
 
-Do not imply that planned services are already available or that Hostinger is already serving the live site unless deployment is verified.
+Do not imply that planned services are available or that the Hostinger site is fully operational unless deployment is verified.
 
 ## 3. Data categories and purposes
 
 A data inventory is required before publication. For each data category, document its source, purpose, legal basis, recipients, retention period and whether provision is required.
 
-Potential categories to assess include website request and security logs; messages sent to published contact addresses; public contributions, issues and pull requests hosted by GitHub; account identifiers and authentication records if accounts are introduced; device, diagnostic or crash data if collection is implemented; and files and metadata processed by any future cloud service.
+Potential categories to assess include website request and security logs; messages sent to the published contact address; public contributions, issues and pull requests hosted by GitHub; and, only if the experimental account becomes operational, email/authentication records handled by Supabase, profile display name/avatar URL, locale and theme preferences, and browser-persisted session tokens. Files and metadata for cloud storage are future-only because the cloud service is not launched. No project analytics or telemetry implementation was identified in the reviewed website source.
 
-This list is not a statement that Lumina currently collects these categories.
+This list distinguishes code and planned processing from verified live processing. See the [privacy data inventory](privacy-data-inventory.md) for the current status.
 
 ## 4. Legal bases
 
@@ -58,7 +59,8 @@ State how material changes will be communicated and provide an effective date on
 ## Publication checklist
 
 - [x] Add the project owner's supplied name and contact email as provisional contact details.
-- [x] Record Hostinger as the intended hosting provider.
+- [x] Record Hostinger as the hosting provider configured in the project.
+- [x] Record Supabase as an experimental account provider with a known environment-variable mismatch.
 - [ ] Confirm the controller for each actual processing activity.
 - [ ] Verify whether the postal address must be disclosed and how.
 - [ ] Confirm Hostinger's selected product, contracting entity, processing terms, subprocessors, data-centre location and transfer safeguards.
