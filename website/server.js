@@ -79,7 +79,8 @@ async function htmlForPage(pathname) {
   let description = 'Lumina OS : un système d’exploitation indépendant, modulaire et ouvert, construit publiquement.';
   const guideMatch = pathname.match(/^\/guides\/([a-z0-9-]+)\/?$/);
   const portalDescriptions = { downloads: 'Téléchargements et publications officielles de Lumina OS. Aucune ISO publique n’est disponible.', docs: 'Documentation technique et guides du projet Lumina OS.', roadmap: 'Progression publique et jalons du développement Lumina OS.', lab: 'Démonstrations pédagogiques des concepts de Lumina OS.', gallery: 'Maquettes et concepts de l’interface Lumina OS.', hardware: 'Cibles architecturales et état de compatibilité matérielle de Lumina OS.', developers: 'Ressources pour contribuer au développement de Lumina OS.', community: 'Canaux publics et participation à la communauté Lumina OS.', 'security-center': 'Politique de sécurité et divulgation responsable pour Lumina OS.', cloud: 'Vision des services cloud facultatifs de Lumina OS, non encore opérationnels.' };
-  if (portalDescriptions[pathname.replaceAll('/', '')]) { description = portalDescriptions[pathname.replaceAll('/', '')]; title = pageTitles[pathname.replaceAll('/', '')] || title; }\n  if (guideMatch) {
+  if (portalDescriptions[pathname.replaceAll('/', '')]) { description = portalDescriptions[pathname.replaceAll('/', '')]; title = pageTitles[pathname.replaceAll('/', '')] || title; }
+  if (guideMatch) {
     const slug = guideMatch[1];
     const source = await readFile(path.join(guidesDir, slug + '.md'), 'utf8');
     const titleMatch = source.match(/^title:\s*["']?(.+?)["']?\s*$/m);
