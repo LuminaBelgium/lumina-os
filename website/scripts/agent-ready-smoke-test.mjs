@@ -19,7 +19,8 @@ async function request(path, options) {
 async function waitForServer() {
   for (let attempt = 0; attempt < 50; attempt += 1) {
     if (server.exitCode !== null) throw new Error('Server exited early: ' + logs);
-    try { await request('/robots.txt'); return; } catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
+    if (logs.includes('Lumina website listening on ')) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error('Server did not start: ' + logs);
 }
