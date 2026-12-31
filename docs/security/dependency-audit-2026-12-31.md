@@ -33,11 +33,17 @@ Other reported records include advisories affecting domutils, css-what, zod, esb
 ## Remediation started
 
 Pull request [#13](https://github.com/LuminaBelgium/lumina-os/pull/13) proposes:
-- Astro ^7.5.4.
-- Starlight ^0.43.4, which supports Astro 7.
-- sharp ^0.35.5.
+- Astro ^7.5.4 (resolved by npm to 7.5.6 in the CI build).
+- Starlight ^0.43.4.
+- sharp ^0.35.5 (resolved to 0.35.6).
+- Removal of the duplicate custom 404 route.
+- An npm audit summary in CI.
 
-This upgrade is not merged and has not yet passed the documentation build. It must not be treated as deployed.
+The PR documentation build passed after these changes. The duplicate 404 route warning is gone. However, npm audit still reports 7 findings: 2 high and 5 moderate, with no critical findings in that CI run. The two high findings are in css-select and domutils; the moderate findings include @astrojs/mdx, @astrojs/starlight, astro, css-what and svgo.
+
+The npm audit output indicates that resolving the remaining findings may require major dependency changes. Do not force major overrides without compatibility testing. Some advisories require untrusted selectors, nested DOM/feed input or other specific code paths that the current static docs site does not expose, but this is not a reason to ignore them.
+
+The PR is still open and not deployed. The generated package-lock.json is available as a short-lived CI artifact but has not yet been committed to the repository.
 
 ## Follow-up
 
