@@ -8,8 +8,8 @@ export default defineConfig({
       title: 'Lumina OS',
       description: 'Documentation for the Lumina operating system project.',
       logo: {
-        light: '/assets/brand/lumina-logo-light.svg',
-        dark: '/assets/brand/lumina-logo-dark.svg',
+        light: './src/assets/brand/lumina-logo-light.svg',
+        dark: './src/assets/brand/lumina-logo-dark.svg',
         alt: 'Lumina OS'
       },
       customCss: ['./src/styles/custom.css'],
