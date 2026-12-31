@@ -19,3 +19,4 @@
 - [Contributor terms draft](legal/contributor-terms-draft.md)
 - [Brand clearance log](brand/name-clearance-log.md)
 - [Access and backup policy](operations/access-and-backup-policy.md)
+- [Pre-launch readiness status](strategy/pre-launch-readiness.md)
