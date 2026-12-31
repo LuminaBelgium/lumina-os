@@ -1,7 +1,7 @@
 # Legal notice — working draft
 
 <aside>
-**DRAFT — NOT FOR PUBLICATION.** This template is incomplete. Lumina OS is currently a personally owned project operated by an individual, not an incorporated company. The identity and email below were supplied by the project owner. The required disclosures depend on the operator's legal status and activities.
+**DRAFT — NOT FOR PUBLICATION.** Lumina OS is currently a personally owned project operated by an individual, not an incorporated company. The operator name and email below were supplied by the project owner. The address is not being supplied and must not be invented. The required disclosures depend on the operator's legal status and activities.
 </aside>
 
 ## Website operator
@@ -10,7 +10,7 @@
 - Current operator: Yanni Krokos
 - Current status: natural person; no Lumina company has been incorporated
 - Legal form: individual acting in a personal capacity [VERIFY WHETHER THE ACTIVITY CONSTITUTES A REGULATED/REGISTERED BUSINESS]
-- Address required for publication: [VERIFY APPLICABLE REQUIREMENTS BEFORE PUBLICATION]
+- Address required for publication: [NOT PROVIDED — VERIFY LEGAL REQUIREMENTS; DO NOT PUBLISH UNTIL RESOLVED]
 - Enterprise number (BCE/KBO): [NOT APPLICABLE UNLESS/UNTIL REGISTERED]
 - VAT number: [ONLY IF/WHEN APPLICABLE]
 - RPR and competent enterprise court: [NOT APPLICABLE UNLESS/UNTIL A COMPANY IS REGISTERED]
@@ -19,14 +19,15 @@
 
 ## Website and hosting
 
-- Official domain: [CONFIRM]
-- Hosting provider and relevant contact: [CONFIRM]
+- Current project website: GitHub Pages at [https://luminabelgium.github.io/lumina-os/](https://luminabelgium.github.io/lumina-os/) (publication status must be verified before treating this as the live official website)
+- Intended hosting provider: Hostinger
+- Hostinger product/plan, account holder, hosting location, contractual entity and service status: [VERIFY]
 - Publication director or other role: [ASSESS WHETHER REQUIRED]
 - Supervisory authority / regulated-profession details: [ONLY IF APPLICABLE]
 
 ## Intellectual property and project ownership
 
-The current project owner has stated that Lumina OS is personally owned by him at this stage. This is a project ownership statement, not proof that every item in the repository is exclusively owned by that person.
+The current project owner has stated that Lumina OS is personally owned by him at this stage. He has also indicated that he made the logo assets. The project history includes an AI-generated initial visual concept followed by logo files prepared for the repository. Before asserting exclusive human authorship or registering the logo as a mark, record the precise human contributions and AI-assisted elements and obtain appropriate advice.
 
 Before publication, verify the rights holder and provenance separately for:
 - original software source code, object code and preparatory materials;
@@ -46,9 +47,10 @@ No SRL currently operates or owns Lumina OS. If a Belgian SRL is incorporated la
 
 - [x] Add the individual operator name supplied by the owner.
 - [x] Add the contact email supplied by the owner.
-- [ ] Verify the applicable operator-disclosure rules and address publication requirements.
+- [x] Record Hostinger as the intended hosting provider, without claiming deployment or a particular service plan.
+- [ ] Resolve the applicable operator-disclosure rules and address publication requirements.
 - [ ] Confirm whether the activity requires BCE/KBO registration or VAT identification.
-- [ ] Confirm domain and hosting details.
+- [ ] Verify the live domain, hosting product, contractual provider and hosting location.
 - [ ] Check activity-specific and consumer-facing disclosure requirements.
-- [ ] Confirm IP ownership and third-party notices.
+- [ ] Confirm IP ownership, logo provenance and third-party notices.
 - [ ] Obtain Belgian legal review and record the effective date.
