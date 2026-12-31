@@ -18,6 +18,13 @@ export default defineConfig({
         dark: './src/assets/brand/lumina-logo-dark.svg',
         alt: 'Lumina OS'
       },
+      head: [
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#faf9f5' } },
+        { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+        { tag: 'meta', attrs: { property: 'og:site_name', content: 'Lumina OS' } },
+        { tag: 'meta', attrs: { property: 'og:locale', content: 'fr_BE' } },
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary' } }
+      ],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/LuminaBelgium/lumina-os' }
       ],
@@ -29,7 +36,6 @@ export default defineConfig({
             { label: 'Vision du projet', link: '/guides/vision/' },
             { label: 'Questions fréquentes', link: '/guides/faq/' },
             { label: 'Fonctionnalités', link: '/guides/features/' },
-            { label: 'Produit', link: '/guides/product/' },
             { label: 'Feuille de route', link: '/guides/roadmap/' },
             { label: 'Vision produit', link: '/guides/product/' }
           ]
