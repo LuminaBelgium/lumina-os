@@ -1,0 +1,126 @@
+---
+import '../styles/custom.css';
+const siteTitle = 'Compte Lumina';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Créer un compte Lumina ou se connecter." />
+    <title>{siteTitle} | Lumina OS</title>
+    <style>
+      :global(body){margin:0;background:#0b1020;color:#eef2ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+      main{min-height:100vh;display:grid;place-items:center;padding:2rem 1rem}
+      .panel{width:min(100%,440px);padding:2rem;border:1px solid #293454;border-radius:22px;background:#111a32;box-shadow:0 24px 80px #0006}
+      .brand{font-weight:800;letter-spacing:.04em;font-size:1.15rem;background:linear-gradient(90deg,#35c8ff,#a45bff);color:transparent;background-clip:text}
+      h1{font-size:2rem;margin:.7rem 0 .4rem}
+      p{color:#aab6d3;line-height:1.55}
+      label{display:block;margin:1rem 0 .4rem;color:#dce5ff;font-size:.92rem}
+      input{width:100%;box-sizing:border-box;padding:.85rem 1rem;border-radius:10px;border:1px solid #394765;background:#0b1020;color:white;font:inherit}
+      button{width:100%;margin-top:1.2rem;padding:.9rem;border:0;border-radius:10px;background:linear-gradient(100deg,#35c8ff,#5575ff 55%,#a45bff);color:white;font-weight:700;font-size:1rem;cursor:pointer}
+      button:disabled{opacity:.6;cursor:wait}
+      .switch{display:flex;gap:.5rem;margin-top:1rem}
+      .switch button{margin:0;background:#202c49;border:1px solid #394765}
+      .switch button[aria-pressed=true]{background:#344a7a}
+      .muted{font-size:.85rem}
+      #status{min-height:1.5rem;margin-top:1rem;color:#b9d8ff}
+      a{color:#75d8ff}
+      .back{display:inline-block;margin-top:1.5rem}
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel" aria-labelledby="heading">
+        <div class="brand">LUMINA OS</div>
+        <h1 id="heading">Ton compte Lumina</h1>
+        <p>Un compte facultatif pour préparer les services et préférences Lumina.</p>
+        <div class="switch" aria-label="Mode de compte">
+          <button type="button" id="login-mode" aria-pressed="true">Connexion</button>
+          <button type="button" id="signup-mode" aria-pressed="false">Créer un compte</button>
+        </div>
+        <form id="auth-form">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" minlength="8" autocomplete="current-password" required />
+          <button id="submit" type="submit">Se connecter</button>
+        </form>
+        <button type="button" id="reset" style="background:transparent;border:1px solid #394765">Réinitialiser mon mot de passe</button>
+        <p id="status" role="status" aria-live="polite"></p>
+        <p class="muted">Les données de compte sont protégées par les règles de sécurité de la base. N'utilise pas ce compte pour des données sensibles pendant la phase expérimentale.</p>
+        <a class="back" href="/">← Retour au site Lumina</a>
+      </section>
+    </main>
+    <script>
+      import { createLuminaSupabaseClient } from '../lib/supabase.js';
+
+      const supabase = createLuminaSupabaseClient();
+      const form = document.querySelector('#auth-form');
+      const email = document.querySelector('#email');
+      const password = document.querySelector('#password');
+      const status = document.querySelector('#status');
+      const submit = document.querySelector('#submit');
+      const loginMode = document.querySelector('#login-mode');
+      const signupMode = document.querySelector('#signup-mode');
+      const reset = document.querySelector('#reset');
+      let mode = 'login';
+
+      function setMode(next) {
+        mode = next;
+        const signup = mode === 'signup';
+        loginMode.setAttribute('aria-pressed', String(!signup));
+        signupMode.setAttribute('aria-pressed', String(signup));
+        submit.textContent = signup ? 'Créer mon compte' : 'Se connecter';
+        password.autocomplete = signup ? 'new-password' : 'current-password';
+        status.textContent = '';
+      }
+
+      loginMode.addEventListener('click', () => setMode('login'));
+      signupMode.addEventListener('click', () => setMode('signup'));
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        status.textContent = 'Traitement en cours…';
+        try {
+          const credentials = { email: email.value.trim(), password: password.value };
+          const result = mode === 'signup'
+            ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: window.location.origin + '/account' } })
+            : await supabase.auth.signInWithPassword(credentials);
+
+          if (result.error) throw result.error;
+          if (mode === 'signup' && !result.data.session) {
+            status.textContent = 'Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse avant de te connecter.';
+          } else {
+            status.textContent = 'Connexion réussie. Ton compte Lumina est prêt.';
+            form.reset();
+          }
+        } catch (error) {
+          status.textContent = error.message || 'Une erreur est survenue.';
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      reset.addEventListener('click', async () => {
+        if (!email.value.trim()) {
+          status.textContent = 'Saisis ton adresse e-mail avant de demander une réinitialisation.';
+          return;
+        }
+        reset.disabled = true;
+        try {
+          const { error } = await supabase.auth.resetPasswordForEmail(email.value.trim(), {
+            redirectTo: window.location.origin + '/account'
+          });
+          if (error) throw error;
+          status.textContent = 'Si cette adresse correspond à un compte, un e-mail de réinitialisation va être envoyé.';
+        } catch (error) {
+          status.textContent = error.message || 'Impossible d’envoyer le lien.';
+        } finally {
+          reset.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
