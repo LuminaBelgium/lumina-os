@@ -2,7 +2,6 @@
 name = "lumina-kernel-core"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 repository.workspace = true
 description = "Architecture-independent foundations for the Lumina kernel"
 
