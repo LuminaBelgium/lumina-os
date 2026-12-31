@@ -3,15 +3,63 @@ import starlight from '@astrojs/starlight';
 
 export default defineConfig({
   site: 'https://tuned-lavender-manatee-69.hostingersite.com',
+  output: 'static',
+  trailingSlash: 'always',
   integrations: [
     starlight({
       title: 'Lumina OS',
-      description: 'Documentation for the Lumina operating system project.',
+      description: 'Un système d’exploitation conçu pour la sécurité, la modularité et une expérience cohérente.',
+      defaultLocale: 'fr',
+      locales: {
+        root: { label: 'Français', lang: 'fr' }
+      },
       logo: {
         light: './src/assets/brand/lumina-logo-light.svg',
         dark: './src/assets/brand/lumina-logo-dark.svg',
         alt: 'Lumina OS'
       },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/LuminaBelgium/lumina-os' }
+      ],
+      sidebar: [
+        {
+          label: 'Découvrir Lumina',
+          items: [
+            { label: 'Accueil', link: '/' },
+            { label: 'Vision du projet', link: '/guides/vision/' },
+            { label: 'Fonctionnalités', link: '/guides/features/' },
+            { label: 'Produit', link: '/guides/product/' },
+            { label: 'Feuille de route', link: '/guides/roadmap/' }
+          ]
+        },
+        {
+          label: 'Technique',
+          items: [
+            { label: 'Architecture', link: '/guides/architecture/' },
+            { label: 'Sécurité', link: '/guides/security/' },
+            { label: 'Matériel', link: '/guides/hardware/' },
+            { label: 'Tests', link: '/guides/testing/' },
+            { label: 'État des fonctionnalités', link: '/guides/feature-status/' }
+          ]
+        },
+        {
+          label: 'Participer',
+          items: [
+            { label: 'Contribuer', link: '/guides/contributing/' },
+            { label: 'Communauté', link: '/guides/community/' },
+            { label: 'Gouvernance', link: '/guides/governance/' },
+            { label: 'Actualités', link: '/guides/news/' },
+            { label: 'Téléchargements', link: '/guides/downloads/' }
+          ]
+        },
+        {
+          label: 'Informations',
+          items: [
+            { label: 'Informations légales', link: '/guides/legal-status/' },
+            { label: 'Compte Lumina', link: '/account/' }
+          ]
+        }
+      ],
       customCss: ['./src/styles/custom.css']
     })
   ]
