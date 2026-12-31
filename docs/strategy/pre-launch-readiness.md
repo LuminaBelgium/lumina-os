@@ -48,6 +48,7 @@ No SRL exists. No trademark is registered by the project. The project-wide softw
 - [ ] Confirm latest Hostinger build completes (latest build record was pending).
 - [ ] Verify homepage and subpages in a normal browser.
 - [ ] Verify mobile layout, forms, links, metadata and accessibility.
+- [ ] Publish the latest pages: Hostinger public_html currently lacks account-status, brand-status, commercial-model and preparation-status routes.
 - [ ] Confirm the actual Hostinger plan, contract, processing terms and data location.
 - [ ] Verify contact mailbox and custom domain after purchase.
 
