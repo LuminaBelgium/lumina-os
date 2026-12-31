@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import {AnimatePresence,motion,useReducedMotion} from 'framer-motion';
-import {ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,Layers3,ShieldCheck,Network,LockKeyhole,Menu,X,Terminal,Github,Cpu,Activity,Sparkles,Bot,Workflow,Command,ChartNoAxesCombined,CheckCircle2,Clock3} from 'lucide-react';
+import {ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,Layers3,ShieldCheck,Network,LockKeyhole,Menu,X,Terminal,Github,Cpu,Activity,Sparkles,Bot,Workflow,Command,ChartNoAxesCombined,CheckCircle2,Clock3,Search} from 'lucide-react';
 import {createClient} from '@supabase/supabase-js';
 import {DownloadsPage,DocsPage,RoadmapPage,LabPage,GalleryPage,HardwarePage,DeveloperPage,CommunityPage,SecurityPage,CloudPage} from './Portal.jsx';
 
