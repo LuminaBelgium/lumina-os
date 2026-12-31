@@ -9,7 +9,7 @@ Lumina is preparing its legal framework for a potential Belgian and EU launch. *
 
 ## Current ownership
 
-The current project owner has confirmed that **Lumina OS is personally owned by him as a natural person for now**. No company has been incorporated for Lumina. The GitHub organization and repository are project infrastructure, not a separate legal person and not proof of copyright ownership.
+The current project owner has confirmed that **Lumina OS is personally owned by him as a natural person for now**. The current operator name supplied for the draft legal file is **Yanni Krokos** and the project contact email supplied is **parlonsystem@gmail.com**. No company has been incorporated for Lumina. The GitHub organization and repository are project infrastructure, not a separate legal person and not proof of copyright ownership.
 
 The working assumption is that the current owner holds rights in original materials he personally created, subject to checking authorship, employment/client/university obligations, third-party contributions, dependencies, fonts, images and other assets. The owner cannot transfer rights belonging to someone else.
 
@@ -29,8 +29,8 @@ Before substantial joint development, use a written collaboration agreement cove
 
 ## Current legal-document status
 
-- Legal notice: draft only. Individual identity and contact details are not supplied for publication.
-- Privacy notice: draft only. The production data inventory, controller, processors, retention and transfers must be verified.
+- Legal notice: draft only. The operator name and email have been supplied; address, legal status checks and other required details remain incomplete.
+- Privacy notice: draft only. The operator contact details have been supplied; the production data inventory, controller, processors, retention and transfers must be verified.
 - Cookies: implementation checklist prepared. The deployed site must be audited before making claims or enabling non-essential tracking.
 - Terms of use: draft only. Consumer-facing and service-specific terms require legal review.
 - Software license: undecided. No project-wide open-source license is granted yet.
