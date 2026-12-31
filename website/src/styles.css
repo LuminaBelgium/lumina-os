@@ -241,3 +241,27 @@
 .portal-launch-grid>a small{font-size:10px;color:var(--muted)}
 .portal-launch-grid>a svg{position:absolute;right:18px;top:20px;color:var(--accent)}
 @media(max-width:700px){.portal-launch-head{grid-template-columns:1fr}.portal-launch-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Keyboard-first quick navigation */
+.command-trigger{position:fixed;z-index:30;right:24px;bottom:22px;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #6b6d5f88;border-radius:6px;background:#171914ed;color:#e8e2d6;box-shadow:0 10px 35px #0004;backdrop-filter:blur(14px);font:10px var(--mono);cursor:pointer;transition:transform .2s,border-color .2s}
+.command-trigger:hover{transform:translateY(-2px);border-color:var(--accent)}
+.command-trigger>svg{color:var(--accent);width:14px;height:14px}
+.command-trigger kbd,.command-input kbd,.command-results kbd,.command-dialog footer kbd{padding:3px 6px;border:1px solid #45473c;border-radius:3px;color:#a6a69a;font:8px var(--mono)}
+.command-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:start center;padding:15vh 20px 30px;background:#090a08b8;backdrop-filter:blur(9px);animation:command-fade .16s ease-out}
+.command-dialog{width:min(590px,100%);overflow:hidden;border:1px solid #55574a;border-radius:8px;background:#171914;box-shadow:0 30px 100px #0009;animation:command-pop .2s cubic-bezier(.2,.8,.2,1)}
+.command-input{display:flex;align-items:center;gap:12px;padding:17px 18px;border-bottom:1px solid #37392f;color:var(--accent)}
+.command-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eee9df;font:13px var(--sans)}
+.command-input input::placeholder{color:#77796f}
+.command-results{max-height:min(420px,55vh);overflow:auto;padding:7px}
+.command-results button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px;border:1px solid transparent;border-radius:4px;background:transparent;color:#e8e2d6;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.command-results button:hover,.command-results button:focus-visible{outline:0;background:#292b23;border-color:#494b3e}
+.command-results button span{display:flex;flex-direction:column;gap:4px}
+.command-results button b{font:500 13px var(--serif)}
+.command-results button small{font-size:10px;color:#92948a}
+.command-results>p{padding:18px;color:#92948a;font-size:12px;text-align:center}
+.command-dialog footer{display:flex;justify-content:space-between;gap:12px;padding:11px 15px;border-top:1px solid #37392f;color:#77796f;font:8px var(--mono)}
+@keyframes command-fade{from{opacity:0}to{opacity:1}}
+@keyframes command-pop{from{opacity:0;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.command-trigger{right:14px;bottom:14px}.command-trigger span{display:none}.command-overlay{padding:10vh 12px 20px}.command-dialog footer{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.command-overlay,.command-dialog{animation:none}.command-trigger{transition:none}}
