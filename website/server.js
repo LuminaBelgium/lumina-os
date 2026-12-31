@@ -8,6 +8,8 @@ const dist = path.join(root, 'dist');
 const guidesDir = path.join(root, 'src', 'content', 'docs', 'guides');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
+const baseUrl = 'https://tuned-lavender-manatee-69.hostingersite.com';
+const protocolVersion = '2025-06-18';
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -16,7 +18,6 @@ const mime = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
 };
-const baseUrl = 'https://tuned-lavender-manatee-69.hostingersite.com';
 const linkHeader = '</llms.txt>; rel="describedby"; type="text/plain", </markdown/home.md>; rel="alternate"; type="text/markdown"';
 const pageTitles = {
   about: 'À propos de Lumina OS', contact: 'Contact',
@@ -24,6 +25,50 @@ const pageTitles = {
   security: 'Sécurité', roadmap: 'Feuille de route',
   'feature-status': 'État des fonctionnalités',
   'getting-started': 'Bien démarrer', 'legal-status': 'Informations légales',
+};
+const documentation = [
+  { title: 'À propos', url: '/guides/about/' },
+  { title: 'Contact', url: '/guides/contact/' },
+  { title: 'Vision', url: '/guides/vision/' },
+  { title: 'Architecture', url: '/guides/architecture/' },
+  { title: 'Sécurité', url: '/guides/security/' },
+  { title: 'Feuille de route', url: '/guides/roadmap/' },
+  { title: 'État des fonctionnalités', url: '/guides/feature-status/' },
+  { title: 'Guide contributeur', url: '/guides/getting-started/' },
+  { title: 'Informations légales', url: '/guides/legal-status/' },
+];
+const toolDefinitions = [
+  {
+    name: 'get_lumina_project_overview',
+    description: 'Returns verified public information about the Lumina OS project and its current development status.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
+  {
+    name: 'list_lumina_documentation',
+    description: 'Lists public Lumina OS documentation pages and their canonical site paths.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
+];
+const serverCard = {
+  $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+  name: 'be.lumina/website',
+  version: '0.1.0',
+  title: 'Lumina OS Website Tools',
+  description: 'Read-only project status and documentation discovery for Lumina OS.',
+  websiteUrl: baseUrl,
+  repository: { url: 'https://github.com/LuminaBelgium/lumina-os', source: 'github', subfolder: 'website' },
+  icons: [{ src: baseUrl + '/assets/brand/lumina-symbol.svg', mimeType: 'image/svg+xml', sizes: ['any'], theme: 'dark' }],
+  remotes: [{ type: 'streamable-http', url: baseUrl + '/mcp', supportedProtocolVersions: [protocolVersion] }],
+};
+const aiCatalog = {
+  specVersion: '1.0',
+  entries: [{
+    identifier: 'urn:air:tuned-lavender-manatee-69.hostingersite.com:mcp:lumina-website',
+    type: 'application/mcp-server-card+json',
+    url: baseUrl + '/mcp/server-card',
+  }],
 };
 
 async function htmlForPage(pathname) {
@@ -59,16 +104,141 @@ const send = (res, status, body, type, extra = {}) => {
   res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
 };
+const jsonResponse = (res, status, body, extra = {}) =>
+  send(res, status, JSON.stringify(body), 'application/json; charset=utf-8', extra);
+
+function projectOverview() {
+  return {
+    name: 'Lumina OS',
+    description: 'Independent open-source operating system project.',
+    repository: 'https://github.com/LuminaBelgium/lumina-os',
+    architecture: 'Hybrid microkernel design target',
+    firstTarget: 'x86_64 with UEFI',
+    status: {
+      documentation: 'available',
+      rustKernelFoundation: 'prototype in development',
+      uefiBoot: 'not implemented',
+      bootableKernel: false,
+      publicIso: false,
+      cloudServices: 'not operational',
+    },
+    contact: 'https://github.com/LuminaBelgium/lumina-os/issues',
+  };
+}
+
+async function readJsonBody(req) {
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 1024 * 1024) throw new Error('Request body too large');
+  }
+  return JSON.parse(body || '{}');
+}
+
+async function handleMcp(req, res) {
+  if (req.method !== 'POST') {
+    return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', { Allow: 'POST, OPTIONS' });
+  }
+  let message;
+  try { message = await readJsonBody(req); }
+  catch { return jsonResponse(res, 400, { jsonrpc: '2.0', error: { code: -32700, message: 'Parse error' }, id: null }); }
+
+  if (!message || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
+    return jsonResponse(res, 400, { jsonrpc: '2.0', error: { code: -32600, message: 'Invalid Request' }, id: message?.id ?? null });
+  }
+  if (message.method === 'notifications/initialized' || message.method === 'notifications/cancelled') {
+    res.writeHead(202, { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+  const id = message.id ?? null;
+  let result;
+  if (message.method === 'initialize') {
+    result = {
+      protocolVersion,
+      capabilities: { tools: { listChanged: false } },
+      serverInfo: { name: 'be.lumina/website', title: 'Lumina OS Website Tools', version: '0.1.0' },
+      instructions: 'Read-only public information about the Lumina OS project. The project is in early development; its kernel is not bootable and no public ISO exists.',
+    };
+  } else if (message.method === 'ping') {
+    result = {};
+  } else if (message.method === 'tools/list') {
+    result = { tools: toolDefinitions };
+  } else if (message.method === 'tools/call') {
+    const name = message.params?.name;
+    if (name === 'get_lumina_project_overview') {
+      const structuredContent = projectOverview();
+      result = { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: false };
+    } else if (name === 'list_lumina_documentation') {
+      const structuredContent = { pages: documentation };
+      result = { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: false };
+    } else {
+      result = { content: [{ type: 'text', text: 'Unknown tool: ' + String(name) }], isError: true };
+    }
+  } else {
+    return jsonResponse(res, 200, { jsonrpc: '2.0', error: { code: -32601, message: 'Method not found' }, id });
+  }
+  if (id === null) {
+    res.writeHead(202, { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+  return jsonResponse(res, 200, { jsonrpc: '2.0', result, id }, {
+    'Access-Control-Allow-Origin': '*',
+    'Cache-Control': 'no-store',
+  });
+}
 
 async function handle(req, res) {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+  catch { return send(res, 400, 'Bad Request', 'text/plain; charset=utf-8'); }
+
+  if (req.method === 'OPTIONS' && (pathname === '/mcp' || pathname.includes('server-card'))) {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, If-None-Match',
+      'Access-Control-Expose-Headers': 'ETag',
+    });
+    return res.end();
+  }
+
+  if (pathname === '/mcp') {
+    return handleMcp(req, res);
+  }
+
+  if (pathname === '/mcp/server-card' || pathname === '/.well-known/mcp/server-card.json') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD, OPTIONS' });
+    }
+    const etag = '"lumina-server-card-0.1.0"';
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, { ETag: etag, 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' });
+      return res.end();
+    }
+    const legacy = pathname.startsWith('/.well-known/');
+    return jsonResponse(res, 200, serverCard, {
+      'Content-Type': legacy ? 'application/json; charset=utf-8' : 'application/mcp-server-card+json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'Content-Type, If-None-Match',
+      'Access-Control-Expose-Headers': 'ETag',
+      'Cache-Control': 'public, max-age=3600',
+      ETag: etag,
+    });
+  }
+
+  if (pathname === '/.well-known/ai-catalog.json') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD, OPTIONS' });
+    }
+    return jsonResponse(res, 200, aiCatalog, {
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'public, max-age=3600',
+    });
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD' });
-  }
-  let pathname;
-  try {
-    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  } catch {
-    return send(res, 400, 'Bad Request', 'text/plain; charset=utf-8');
   }
 
   if (pathname === '/' || pathname === '/index.html' || pathname === '/account' || pathname === '/account/') {
