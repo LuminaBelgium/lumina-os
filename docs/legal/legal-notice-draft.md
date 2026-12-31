@@ -19,9 +19,11 @@
 
 ## Website and hosting
 
-- Current project website: GitHub Pages at [https://luminabelgium.github.io/lumina-os/](https://luminabelgium.github.io/lumina-os/) (publication status must be verified before treating this as the live official website)
-- Intended hosting provider: Hostinger
-- Hostinger product/plan, account holder, hosting location, contractual entity and service status: [VERIFY]
+- Intended primary project website: [https://tuned-lavender-manatee-69.hostingersite.com/](https://tuned-lavender-manatee-69.hostingersite.com/)
+- Hostinger account lists the site as enabled; generated site files are present in public_html; SSL is active and HTTPS redirect is enabled.
+- Latest Hostinger build record remains pending and public HTTP delivery has not been independently verified. Do not describe the site as fully operational until a browser test succeeds.
+- GitHub Pages deployment workflow exists; whether it remains publicly enabled must be confirmed.
+- Hostinger product/plan, account holder, hosting location, contractual entity, subprocessors and processing terms: [VERIFY]
 - Publication director or other role: [ASSESS WHETHER REQUIRED]
 - Supervisory authority / regulated-profession details: [ONLY IF APPLICABLE]
 
