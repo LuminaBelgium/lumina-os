@@ -43,7 +43,7 @@ The PR documentation build passed after these changes. The duplicate 404 route w
 
 The npm audit output indicates that resolving the remaining findings may require major dependency changes. Do not force major overrides without compatibility testing. Some advisories require untrusted selectors, nested DOM/feed input or other specific code paths that the current static docs site does not expose, but this is not a reason to ignore them.
 
-The PR is still open and not deployed. The generated package-lock.json is available as a short-lived CI artifact but has not yet been committed to the repository.
+The security upgrade PR was merged into main as commit b0f828b29b67187b23df212e95f902221cdc1561. The package-lock.json is now committed, both documentation and GitHub Pages workflows use npm ci, and Dependabot is configured for npm. The latest pre-merge CI run reported 0 npm audit findings and the static build passed. Hostinger has not yet been verified on the upgraded dependency tree; rerun its scan after the automatic deployment completes.
 
 ## Follow-up
 
