@@ -17,6 +17,39 @@ const mime = {
   '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
 };
 const linkHeader = '</llms.txt>; rel="describedby"; type="text/plain", </markdown/home.md>; rel="alternate"; type="text/markdown"';
+const pageTitles = {
+  about: 'À propos de Lumina OS', contact: 'Contact',
+  vision: 'Vision du projet', architecture: 'Architecture',
+  security: 'Sécurité', roadmap: 'Feuille de route',
+  'feature-status': 'État des fonctionnalités',
+  'getting-started': 'Bien démarrer', 'legal-status': 'Informations légales',
+};
+async function htmlForPage(pathname) {
+  let html = await readFile(path.join(dist, 'index.html'), 'utf8');
+  const canonical = 'https://tuned-lavender-manatee-69.hostingersite.com' + pathname;
+  let title = 'Lumina OS — Repenser les fondations';
+  let description = 'Lumina OS : un système d’exploitation indépendant, modulaire et ouvert, construit publiquement.';
+  const guideMatch = pathname.match(/^\\/guides\\/([a-z0-9-]+)\\/?$/);
+  if (guideMatch) {
+    const slug = guideMatch[1];
+    const source = await readFile(path.join(guidesDir, slug + '.md'), 'utf8');
+    const titleMatch = source.match(/^title:\\s*["']?(.+?)["']?\\s*$/m);
+    const descriptionMatch = source.match(/^description:\\s*["']?(.+?)["']?\\s*$/m);
+    title = titleMatch?.[1] || pageTitles[slug] || slug.replaceAll('-', ' ');
+    description = descriptionMatch?.[1] || 'Documentation officielle de Lumina OS.';
+  } else if (pathname.startsWith('/account')) {
+    title = 'Compte Lumina OS';
+    description = 'Espace de compte facultatif du projet Lumina OS.';
+  }
+  html = html.replace(/<title>[^<]*<\\/title>/, '<title>' + title.replace(/[&<>]/g, '') + '</title>');
+  html = html.replace(/(<meta name="description" content=")[^"]*(")/, '$1' + description.replace(/["&<>]/g, '') + '$2');
+  html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, '$1' + title.replace(/["&<>]/g, '') + '$2');
+  html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, '$1' + description.replace(/["&<>]/g, '') + '$2');
+  html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, '$1' + canonical + '$2');
+  html = html.replace(/(<meta property="og:url" content=")[^"]*(")/, '$1' + canonical + '$2');
+  if (pathname !== '/') html = html.replace(/<script type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/, '');
+  return html;
+}
 const send = (res, status, body, type, extra = {}) => {
   res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
@@ -35,7 +68,7 @@ async function handle(req, res) {
         : '# Compte Lumina OS\n\nL’espace de compte est expérimental. La création de compte est facultative et les services cloud ne sont pas encore opérationnels.\n';
       return send(res, 200, req.method === 'HEAD' ? '' : markdown, 'text/markdown; charset=utf-8', { Link: linkHeader, 'Cache-Control': 'public, max-age=300' });
     }
-    const html = await readFile(path.join(dist, 'index.html'));
+    const html = await htmlForPage(pathname);
     return send(res, 200, req.method === 'HEAD' ? '' : html, 'text/html; charset=utf-8', { Link: linkHeader });
   }
 
@@ -48,7 +81,7 @@ async function handle(req, res) {
         const markdown = await readFile(path.join(guidesDir, slug + '.md'), 'utf8');
         return send(res, 200, req.method === 'HEAD' ? '' : markdown, 'text/markdown; charset=utf-8', { Link: linkHeader });
       }
-      const html = await readFile(path.join(dist, 'index.html'));
+      const html = await htmlForPage(pathname);
       return send(res, 200, req.method === 'HEAD' ? '' : html, 'text/html; charset=utf-8', { Link: linkHeader });
     } catch { /* Unknown guide: return a genuine HTTP 404 below. */ }
   }
