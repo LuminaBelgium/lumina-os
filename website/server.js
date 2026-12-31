@@ -20,7 +20,7 @@ const mime = {
 };
 const linkHeader = '</llms.txt>; rel="describedby"; type="text/plain", </markdown/home.md>; rel="alternate"; type="text/markdown"';
 const pageTitles = {
-  about: 'À propos de Lumina OS', contact: 'Contact', explorer: 'Explorer le portail Lumina',
+  about: 'À propos de Lumina OS', contact: 'Contact', explorer: 'Explorer le portail Lumina', components: 'Bibliothèque de composants Lumina',
   vision: 'Vision du projet', architecture: 'Architecture',
   security: 'Sécurité', roadmap: 'Feuille de route Lumina OS',
   'feature-status': 'État des fonctionnalités',
@@ -82,7 +82,7 @@ async function htmlForPage(pathname) {
   let title = 'Lumina OS — Repenser les fondations';
   let description = 'Lumina OS : un système d’exploitation indépendant, modulaire et ouvert, construit publiquement.';
   const guideMatch = pathname.match(/^\/guides\/([a-z0-9-]+)\/?$/);
-  const portalDescriptions = { downloads: 'Téléchargements et publications officielles de Lumina OS. Aucune ISO publique n’est disponible.', docs: 'Documentation technique et guides du projet Lumina OS.', roadmap: 'Progression publique et jalons du développement Lumina OS.', lab: 'Démonstrations pédagogiques des concepts de Lumina OS.', gallery: 'Maquettes et concepts de l’interface Lumina OS.', hardware: 'Cibles architecturales et état de compatibilité matérielle de Lumina OS.', developers: 'Ressources pour contribuer au développement de Lumina OS.', community: 'Canaux publics et participation à la communauté Lumina OS.', 'security-center': 'Politique de sécurité et divulgation responsable pour Lumina OS.', cloud: 'Vision des services cloud facultatifs de Lumina OS, non encore opérationnels.', 'design-system': 'Bibliothèque de composants et interactions originales du site Lumina OS, inspirées des références UI.', explorer: 'Portail organisé de Lumina OS : vision, développement, expérience produit, communauté et sécurité.' };
+  const portalDescriptions = { downloads: 'Téléchargements et publications officielles de Lumina OS. Aucune ISO publique n’est disponible.', docs: 'Documentation technique et guides du projet Lumina OS.', roadmap: 'Progression publique et jalons du développement Lumina OS.', lab: 'Démonstrations pédagogiques des concepts de Lumina OS.', gallery: 'Maquettes et concepts de l’interface Lumina OS.', hardware: 'Cibles architecturales et état de compatibilité matérielle de Lumina OS.', developers: 'Ressources pour contribuer au développement de Lumina OS.', community: 'Canaux publics et participation à la communauté Lumina OS.', 'security-center': 'Politique de sécurité et divulgation responsable pour Lumina OS.', cloud: 'Vision des services cloud facultatifs de Lumina OS, non encore opérationnels.', 'design-system': 'Bibliothèque de composants et interactions originales du site Lumina OS, inspirées des références UI.', explorer: 'Portail organisé de Lumina OS : vision, développement, expérience produit, communauté et sécurité.', components: 'Bibliothèque interactive de composants React Lumina : primitives, formulaires, navigation, feedback, visualisations, agent UI, motion et application UI.' };
   if (portalDescriptions[pathname.replaceAll('/', '')]) { description = portalDescriptions[pathname.replaceAll('/', '')]; title = pageTitles[pathname.replaceAll('/', '')] || title; }
   if (guideMatch) {
     const slug = guideMatch[1];
@@ -250,7 +250,7 @@ async function handle(req, res) {
     return send(res, 405, 'Method Not Allowed', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD' });
   }
 
-  if (pathname === '/' || pathname === '/index.html' || pathname === '/account' || pathname === '/account/' || ['/downloads/','/docs/','/roadmap/','/lab/','/gallery/','/hardware/','/developers/','/community/','/security-center/','/cloud/','/design-system/','/explorer/'].includes(pathname)) {
+  if (pathname === '/' || pathname === '/index.html' || pathname === '/account' || pathname === '/account/' || ['/downloads/','/docs/','/roadmap/','/lab/','/gallery/','/hardware/','/developers/','/community/','/security-center/','/cloud/','/design-system/','/explorer/','/components/'].includes(pathname)) {
     if (req.headers.accept?.includes('text/markdown')) {
       const markdown = pathname === '/' || pathname === '/index.html'
         ? await readFile(path.join(root, 'public', 'markdown', 'home.md'), 'utf8')
