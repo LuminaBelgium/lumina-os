@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Lumina OS documentation
+    url: https://luminabelgium.github.io/lumina-os/
+    about: Read the project documentation before opening an issue.
+  - name: Security policy
+    url: https://github.com/LuminaBelgium/lumina-os/blob/main/SECURITY.md
+    about: Report security issues privately. Do not publish exploit details.
