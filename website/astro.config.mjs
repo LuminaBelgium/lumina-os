@@ -39,6 +39,8 @@ export default defineConfig({
             { label: 'Feuille de route', link: '/guides/roadmap/' },
             { label: 'Vision produit', link: '/guides/product/' },
             { label: 'Préparation commerciale', link: '/guides/business-preparation/' },
+            { label: 'Marque et identité', link: '/guides/brand-status/' },
+            { label: 'Modèle commercial', link: '/guides/commercial-model/' },
             { label: 'Validation du marché', link: '/guides/market-validation/' },
             { label: 'Checklist pré-développement', link: '/guides/preparation-checklist/' }
           ]
