@@ -1,23 +1,31 @@
 ---
-title: Project vision
-description: The goals and principles behind Lumina OS.
+title: Vision du projet
+description: Les objectifs, les principes et la stratégie de plateforme de Lumina OS.
 ---
 
-# Project vision
+# Vision du projet
 
-Lumina aims to become a modern, secure, modular and commercially viable general-purpose operating system developed from scratch.
+Lumina ambitionne de devenir un système d'exploitation généraliste, moderne, modulaire et commercialisable, développé from scratch avec une démarche d'ingénierie ouverte.
 
-## Principles
+## Principes
 
-- Security and stability before feature count.
-- Least privilege and isolation by default.
-- Clear interfaces between kernel, services, drivers and applications.
-- Open development and transparent engineering decisions.
-- A polished, accessible and configurable user experience.
-- No claim of support until it is implemented and tested.
+- La sécurité et la stabilité avant la quantité de fonctionnalités.
+- Le moindre privilège et l'isolation comme principes de base.
+- Des interfaces claires entre noyau, services, pilotes et applications.
+- Un développement public et des décisions techniques transparentes.
+- Une expérience soignée, accessible et personnalisable.
+- Aucune revendication de compatibilité sans implémentation et tests.
 
-## Platform strategy
+## Stratégie de plateforme
 
-The first implementation target is x86_64 with UEFI. ARM64 and RISC-V are planned architecture targets. Emulator testing should precede physical-hardware experiments.
+La première cible est x86_64 avec UEFI. ARM64 est prévu dans la stratégie multi-architecture et RISC-V reste une cible à plus long terme. Les tests en émulation devront précéder les expérimentations sur matériel physique.
 
-Home, Professional and Server editions are possible future product directions. Pricing, support commitments, trademark policy and distribution details remain undecided.
+## Public visé
+
+Le projet vise les utilisateurs du quotidien, les développeurs, les postes de travail professionnels et les serveurs. Des éditions Home, Professional et Server sont envisagées, sans périmètre, tarif ni engagement de support défini à ce stade.
+
+## Un projet construit par étapes
+
+La première priorité est un démarrage minimal reproductible, puis les primitives du noyau et les services essentiels. L'interface graphique, l'écosystème applicatif et les services cloud viendront lorsque les fondations seront suffisamment solides.
+
+Consulte la [vision produit](/guides/product/), les [décisions techniques](/guides/decisions/) et la [feuille de route](/guides/roadmap/).
