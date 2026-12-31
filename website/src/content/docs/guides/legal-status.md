@@ -27,6 +27,7 @@ Les documents du dépôt sont des brouillons de préparation. Ils ne doivent pas
 
 - [Dossier juridique du projet](https://github.com/LuminaBelgium/lumina-os/tree/main/docs/legal)
 - [Registre de propriété intellectuelle](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/ip-asset-register.md)
+- [Guide de décision sur les licences](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/licensing-decision.md)
 - [Recherche préliminaire sur la marque](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/brand/name-clearance-log.md)
 - [Brouillon de politique de confidentialité](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/privacy-notice-draft.md)
 - [Brouillon des conditions d'utilisation](https://github.com/LuminaBelgium/lumina-os/blob/main/docs/legal/terms-of-use-draft.md)
