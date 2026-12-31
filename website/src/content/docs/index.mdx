@@ -1,25 +1,53 @@
 ---
-title: Welcome to Lumina OS
-description: The official project documentation for Lumina OS.
+title: Lumina OS
+description: A modern, secure and modular operating system developed from scratch.
+template: splash
+hero:
+  title: Lumina OS
+  tagline: Plus qu’un système, une expérience.
+  image:
+    alt: Lumina OS symbol
+    file: ../../../../public/assets/brand/lumina-symbol.svg
+  actions:
+    - text: Découvrir le projet
+      link: /guides/vision/
+      icon: right-arrow
+      variant: primary
+    - text: Voir le code source
+      link: https://github.com/LuminaBelgium/lumina-os
+      icon: external
+      variant: minimal
 ---
 
-# Lumina OS
+Lumina est un projet de système d’exploitation moderne, sécurisé et modulaire, développé from scratch.
 
-A modern, secure and modular operating system, developed from scratch.
+## Un projet ambitieux, construit ouvertement
 
-Lumina is an early-stage operating-system project. The public repository contains design documentation and a small Rust foundation. **There is no bootable public release yet.**
+Lumina vise une expérience cohérente sur plusieurs architectures, avec une base technique conçue pour la sécurité, la modularité et la maintenabilité.
 
-## Explore the project
+<Cards>
+  <Card title="Architecture modulaire" icon="puzzle">
+    Un noyau hybride à microkernel, des services isolés et une communication inter-processus pensée dès le départ.
+  </Card>
+  <Card title="Sécurité au cœur du système" icon="shield-check">
+    Principe du moindre privilège, isolation, mises à jour signées et transparence sur les choix de sécurité.
+  </Card>
+  <Card title="Multi-architecture" icon="cpu">
+    x86_64 avec UEFI en première cible, puis ARM64 et RISC-V.
+  </Card>
+</Cards>
 
-- [Project vision](/guides/vision/)
-- [Product overview](/guides/product/)
+## État du projet
+
+Lumina est en phase initiale. Le dépôt public contient la documentation du projet et une première fondation Rust. **Aucune version publique amorçable n’est disponible pour le moment.** Les fonctionnalités décrites sont des objectifs, sauf indication explicite contraire.
+
+## Explorer
+
+- [Vision du projet](/guides/vision/)
+- [Présentation du produit](/guides/product/)
 - [Architecture](/guides/architecture/)
-- [Security model](/guides/security/)
-- [Roadmap](/guides/roadmap/)
-- [Contributing](/guides/contributing/)
+- [Modèle de sécurité](/guides/security/)
+- [Feuille de route](/guides/roadmap/)
+- [Contribuer](/guides/contributing/)
 
-## Project status
-
-The first implementation target is x86_64 with UEFI. ARM64 and RISC-V are planned targets. All feature descriptions are design goals unless explicitly marked as implemented.
-
-Source code and project discussions: [LuminaBelgium/lumina-os](https://github.com/LuminaBelgium/lumina-os).
+Code source : [LuminaBelgium/lumina-os](https://github.com/LuminaBelgium/lumina-os).
