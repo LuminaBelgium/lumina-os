@@ -28,7 +28,16 @@ Evaluate licenses against:
 
 Potential candidates to evaluate include permissive licenses (MIT, BSD-2-Clause, Apache-2.0), reciprocal licenses (GPLv2/v3, LGPL where technically appropriate) and the EUPL. This list is not a recommendation or a decision. Kernel architecture and linking model matter when evaluating compatibility.
 
-## Contributions
+## Founder and company ownership
+
+Before substantial joint contributions:
+- identify every contributor and the rights they hold in existing code, documentation, designs and assets;
+- record whether each contribution is assigned, licensed or retained by its author;
+- do not assume that the GitHub organization, repository owner or project name automatically owns copyright;
+- if a future SRL is to own project IP, obtain written assignments or licenses from the actual rights holders after incorporation, with clear scope, territory, duration and consideration where legally required;
+- review any pre-existing employer, client, university or third-party obligations before contributing work.
+
+## External contributions
 
 Before accepting substantial third-party code:
 - choose and publish the project license;
