@@ -45,3 +45,29 @@ jobs:
           retention-days: 1
       - name: Build documentation
         run: npm run build
+
+  generate-lockfile:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'security/upgrade-astro-7' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the upgrade branch
+        uses: actions/checkout@v4
+        with:
+          ref: security/upgrade-astro-7
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate npm lockfile
+        working-directory: website
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Commit lockfile to the upgrade branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/package-lock.json
+          git commit -m "chore: add website package lock" || true
+          git push origin HEAD:security/upgrade-astro-7
