@@ -1,18 +1,18 @@
 ---
 title: Lumina OS
-description: A modern, secure and modular operating system developed from scratch.
+description: Un système d’exploitation librement conçu, sécurisé et modulaire. Découvrez le projet Lumina.
 template: splash
 hero:
-  title: Lumina OS
-  tagline: Plus qu’un système, une expérience.
+  title: "L’informatique mérite un nouveau départ."
+  tagline: "Lumina OS est un projet de système d’exploitation conçu pour réunir sécurité, modularité et une expérience cohérente. Construit ouvertement, depuis les fondations."
   actions:
-    - text: Découvrir le projet
+    - text: Explorer le projet
       link: /guides/vision/
       icon: right-arrow
       variant: primary
-    - text: Mon compte Lumina
-      link: /account/
-      icon: right-arrow
+    - text: Lire la documentation
+      link: /guides/architecture/
+      icon: open-book
       variant: minimal
     - text: Voir le code source
       link: https://github.com/LuminaBelgium/lumina-os
@@ -20,35 +20,90 @@ hero:
       variant: minimal
 ---
 
-Lumina est un projet de système d’exploitation moderne, sécurisé et modulaire, développé from scratch.
+<div class="home-kicker"><span class="status-dot"></span> PROJET EN DÉVELOPPEMENT · PHASE INITIALE</div>
 
-## Un projet ambitieux, construit ouvertement
+<div class="home-intro">
+  <p class="home-lead">Un système pensé pour durer. Une architecture pensée pour évoluer. Une communauté qui peut suivre chaque étape.</p>
+  <p>Lumina part d’une idée simple : le système d’exploitation ne devrait pas être une boîte noire. Ses fondations, ses choix de sécurité et son évolution doivent pouvoir être compris, discutés et améliorés.</p>
+</div>
 
-Lumina vise une expérience cohérente sur plusieurs architectures, avec une base technique conçue pour la sécurité, la modularité et la maintenabilité.
+<div class="home-stats">
+  <div><strong>x86_64</strong><span>Première cible matérielle</span></div>
+  <div><strong>UEFI</strong><span>Stratégie de démarrage</span></div>
+  <div><strong>Rust</strong><span>Langage principal du noyau</span></div>
+  <div><strong>Open</strong><span>Développement public</span></div>
+</div>
 
-<Cards>
-  <Card title="Architecture modulaire" icon="puzzle">
-    Un noyau hybride à microkernel, des services isolés et une communication inter-processus pensée dès le départ.
-  </Card>
-  <Card title="Sécurité au cœur du système" icon="shield-check">
-    Principe du moindre privilège, isolation, mises à jour signées et transparence sur les choix de sécurité.
-  </Card>
-  <Card title="Multi-architecture" icon="cpu">
-    x86_64 avec UEFI en première cible, puis ARM64 et RISC-V.
-  </Card>
-</Cards>
+## Une base solide, pas des promesses en l’air
 
-## État du projet
+Lumina est conçu autour de trois priorités : garder le système compréhensible, isoler les composants qui ne doivent pas se faire confiance et construire une expérience utilisateur cohérente.
 
-Lumina est en phase initiale. Le dépôt public contient la documentation du projet et une première fondation Rust. **Aucune version publique amorçable n’est disponible pour le moment.** Les fonctionnalités décrites sont des objectifs, sauf indication explicite contraire.
+<div class="home-grid">
+  <a class="home-card" href="/guides/architecture/">
+    <span class="card-index">01 / ARCHITECTURE</span>
+    <span class="card-icon">⌘</span>
+    <h3>Modulaire par conception</h3>
+    <p>Un noyau hybride à microkernel, des services isolés et des interfaces explicites entre les composants.</p>
+    <span class="card-link">Comprendre l’architecture ↗</span>
+  </a>
+  <a class="home-card" href="/guides/security/">
+    <span class="card-index">02 / SÉCURITÉ</span>
+    <span class="card-icon">◇</span>
+    <h3>La sécurité dès les fondations</h3>
+    <p>Moindre privilège, isolation, mises à jour signées et transparence sur les limites connues.</p>
+    <span class="card-link">Lire le modèle de sécurité ↗</span>
+  </a>
+  <a class="home-card" href="/guides/product/">
+    <span class="card-index">03 / EXPÉRIENCE</span>
+    <span class="card-icon">✳</span>
+    <h3>Une expérience cohérente</h3>
+    <p>Un environnement pensé pour le quotidien, les développeurs et les usages professionnels.</p>
+    <span class="card-link">Découvrir la vision produit ↗</span>
+  </a>
+</div>
 
-## Explorer
+## Une architecture qui assume sa complexité
 
-- [Vision du projet](/guides/vision/)
-- [Présentation du produit](/guides/product/)
-- [Architecture](/guides/architecture/)
-- [Modèle de sécurité](/guides/security/)
-- [Feuille de route](/guides/roadmap/)
-- [Contribuer](/guides/contributing/)
+<div class="architecture-panel">
+  <div class="architecture-copy">
+    <span class="eyebrow">SOUS LE CAPOT</span>
+    <h3>Des frontières claires. Des composants remplaçables.</h3>
+    <p>Le noyau fournit les mécanismes essentiels. Les services et, autant que possible, les pilotes vivent en espace utilisateur. L’IPC définit comment ils coopèrent sans partager inutilement leurs privilèges.</p>
+    <a href="/guides/architecture/">Explorer les principes techniques ↗</a>
+  </div>
+  <div class="architecture-visual" aria-label="Schéma conceptuel de l’architecture Lumina">
+    <div class="arch-layer arch-apps">APPLICATIONS <small>Apps · Shell · Outils</small></div>
+    <div class="arch-arrow">↕ IPC / API système</div>
+    <div class="arch-layer arch-services">SERVICES UTILISATEUR <small>Stockage · Réseau · Pilotes</small></div>
+    <div class="arch-arrow">↕ Appels système</div>
+    <div class="arch-layer arch-kernel">LUMINA KERNEL <small>Ordonnancement · Mémoire · Capacités</small></div>
+    <div class="arch-layer arch-hardware">MATÉRIEL <small>x86_64 · UEFI</small></div>
+  </div>
+</div>
 
-Code source : [LuminaBelgium/lumina-os](https://github.com/LuminaBelgium/lumina-os).
+## Construit par étapes, vérifié à chaque étape
+
+<div class="roadmap-list">
+  <div class="roadmap-item"><span class="roadmap-number">01</span><div><strong>Fondations du projet</strong><p>Documentation, dépôt public, conventions de contribution et premières bases Rust.</p></div><span class="roadmap-state">EN COURS</span></div>
+  <div class="roadmap-item"><span class="roadmap-number">02</span><div><strong>Premier démarrage UEFI</strong><p>Chargeur, transfert contrôlé des informations de démarrage et exécution sous émulateur.</p></div><span class="roadmap-state">À FAIRE</span></div>
+  <div class="roadmap-item"><span class="roadmap-number">03</span><div><strong>Noyau minimal</strong><p>Exceptions, mémoire, interruptions, ordonnanceur et IPC initial.</p></div><span class="roadmap-state">À FAIRE</span></div>
+  <div class="roadmap-item"><span class="roadmap-number">04</span><div><strong>Services et environnement</strong><p>Services isolés, console, stockage, réseau puis interface graphique.</p></div><span class="roadmap-state">À FAIRE</span></div>
+</div>
+
+<div class="truth-note">
+  <strong>Transparence sur l’état du projet</strong>
+  <p>Lumina est encore au début de son développement. Il n’existe pas encore de version amorçable publique, d’image ISO à installer, de liste de matériel certifié ni de services cloud disponibles. Les éléments présentés ici décrivent la direction du projet, pas des fonctionnalités déjà livrées.</p>
+  <a href="/guides/roadmap/">Consulter la feuille de route complète ↗</a>
+</div>
+
+## Rejoindre le projet
+
+<div class="home-cta">
+  <div><span class="eyebrow">LE PROJET EST PUBLIC</span><h2>Les bonnes fondations se construisent ensemble.</h2><p>Explore le code, lis les décisions techniques et aide à rendre chaque étape plus solide.</p></div>
+  <div class="cta-actions"><a class="cta-primary" href="https://github.com/LuminaBelgium/lumina-os">Voir Lumina sur GitHub ↗</a><a class="cta-secondary" href="/guides/contributing/">Comment contribuer</a></div>
+</div>
+
+<footer class="home-footer">
+  <span>© {new Date().getFullYear()} Lumina OS · Projet indépendant</span>
+  <span><a href="/guides/legal-status/">Informations légales</a> · <a href="/guides/community/">Communauté</a> · <a href="/account/">Compte Lumina</a></span>
+</footer>
