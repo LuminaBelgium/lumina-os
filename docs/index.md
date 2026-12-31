@@ -12,3 +12,10 @@
 - [Pre-development checklist](strategy/pre-development-checklist.md)
 - [Project operating model](operations/project-operating-model.md)
 - [Free tools and services](operations/free-tools-and-services.md)
+
+- [Commercial model](strategy/commercial-model.md)
+- [Financial model template](finance/financial-model-template.md)
+- [IP asset register](legal/ip-asset-register.md)
+- [Contributor terms draft](legal/contributor-terms-draft.md)
+- [Brand clearance log](brand/name-clearance-log.md)
+- [Access and backup policy](operations/access-and-backup-policy.md)
