@@ -2,11 +2,21 @@
 
 **Status: internal drafts only. Nothing here is final legal advice, a published privacy notice, or a binding contract.**
 
-## Current ownership and recommended structure
+## Current ownership and contact
 
-The current project owner has confirmed that **Lumina OS is currently owned by him personally as a natural person**. The name supplied for the current operator is **Yanni Krokos** and the supplied project contact email is **parlonsystem@gmail.com**. No company has been incorporated for Lumina OS. The GitHub organization and repository are project infrastructure; they do not, by themselves, create a separate legal person or transfer copyright.
+The current project owner has confirmed that **Lumina OS is currently owned by him personally as a natural person**. The name supplied for the current operator is **Yanni Krokos** and the supplied project contact email is **parlonsystem@gmail.com**. The owner has not supplied a postal address; no address should be invented or published. No company has been incorporated for Lumina OS. The GitHub organization and repository are project infrastructure; they do not, by themselves, create a separate legal person or transfer copyright.
 
 The current working assumption is that the individual project owner holds the rights in the original material he created for Lumina. This must be checked against actual authorship, any employment/client/university obligations, third-party contributions, dependencies, fonts, images and other assets. A person's statement of ownership cannot transfer rights belonging to someone else.
+
+The owner says he made the logo assets. Project history also records an AI-generated initial visual concept followed by logo files prepared for the repository. Before making an exclusive-human-authorship statement or filing a trademark, document the actual human modifications and AI-assisted elements and obtain appropriate advice.
+
+## Website hosting
+
+The owner has selected **Hostinger** as the intended hosting provider. This does not yet establish that the public website has been deployed there. The exact Hostinger product/plan, contracting entity, account holder, hosting location, data-centre region, processing terms, subprocessors and retention settings must be confirmed from the actual account and contract. Do not claim that Hostinger is already hosting the live website until deployment is verified.
+
+The current public documentation site is configured for GitHub Pages. If the site is moved to Hostinger, update the deployment architecture, domain/DNS, security and privacy documentation and verify the live deployment. Avoid treating GitHub Pages and Hostinger as simultaneous active hosts unless both are actually used.
+
+## Recommended future structure
 
 **Recommended future structure: a Belgian SRL (société à responsabilité limitée)** when the project is ready for commercial activity and has a credible financing plan. An SRL can have one founder, so it can initially be incorporated by the current owner alone and admit partners later. This avoids creating a partnership with personal unlimited liability merely to accommodate possible future co-founders.
 
@@ -42,13 +52,13 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 | Document | Purpose | Status |
 |---|---|---|
-| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Partially filled: name and email supplied; address and legal checks missing |
-| [Privacy notice](privacy-notice-draft.md) | Explain real personal-data processing | Partially filled: contact details supplied; data map and controller validation missing |
+| [Legal notice](legal-notice-draft.md) | Identify the actual operator | Partially filled: name/email supplied; postal address and legal checks missing |
+| [Privacy notice](privacy-notice-draft.md) | Explain real personal-data processing | Partially filled: contact supplied; Hostinger contract and data map need verification |
 | [Cookies and tracking](cookies-and-tracking-draft.md) | Explain deployed trackers and consent | Production scan required |
 | [Terms of use](terms-of-use-draft.md) | Set fair, service-specific conditions | Draft; legal review required |
 | [Software licensing](software-licensing.md) | Decide code and documentation licenses | Undecided |
 | [Third-party notices](third-party-notices.md) | Attribute dependencies and assets | Inventory incomplete |
-| [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and owner verification missing |
+| [Trademark policy](trademark-policy-draft.md) | Define rights in name and logo | Clearance and provenance review needed |
 | [Privacy data inventory](privacy-data-inventory.md) | Record each real processing activity | Incomplete |
 | [Cloud service terms](cloud-service-terms-outline.md) | Prepare future account/cloud obligations | Planning only |
 | [Legal research](legal-research.md) | Official reference sources | Research, not legal advice |
@@ -56,15 +66,15 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 ## Required facts before publication or incorporation
 
-- Confirm the current operator's full legal identity and contact details (name and email supplied; postal address still missing).
-- Confirmation of authorship and ownership of existing code, documentation, logo, domains and assets.
+- Confirm the current operator's full legal identity and contact details (name and email supplied; postal address not supplied).
+- Confirm actual ownership/provenance of existing code, documentation, logo, domains and assets, including AI-assisted design elements.
 - Names and roles of any future founders/contributors.
 - Proposed shareholding, voting and decision-making model.
 - Proposed director(s) and signing powers.
 - Legal name and registered office once an SRL is incorporated.
 - Initial assets, realistic two-year financial plan and financing sources.
 - Belgian enterprise number, VAT number and RPR details after incorporation, where applicable.
-- Actual domain, hosting, email, analytics, embedded services and server logs.
+- Actual domain, deployment target, hosting product, hosting location and provider contract.
 - Data controller(s), processors, subprocessors, international transfers and retention.
 - Software license, contribution terms and IP assignment plan.
 
@@ -81,4 +91,4 @@ Do not form a société simple, SNC or SComm merely to save incorporation costs 
 
 ## Release gate
 
-No legal draft may be labelled final until factual inputs are verified, deployed behavior matches the text, and a Belgian/EU-qualified professional has reviewed the documents for the intended structure and business model.
+No legal draft may be labelled final until factual inputs are verified, deployed behavior matches the text, and the texts have been reviewed by a Belgian/EU-qualified professional for the intended structure and business model.
