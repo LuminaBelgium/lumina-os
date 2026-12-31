@@ -7,11 +7,19 @@ description: Legal preparation status for the Lumina OS project.
 
 Lumina is preparing its legal framework for a potential Belgian and EU launch. **This page is a project-status summary, not a privacy notice, contract or legal advice.**
 
-## Current ownership
+## Current ownership and contact
 
-The current project owner has confirmed that **Lumina OS is personally owned by him as a natural person for now**. The current operator name supplied for the draft legal file is **Yanni Krokos** and the project contact email supplied is **parlonsystem@gmail.com**. No company has been incorporated for Lumina. The GitHub organization and repository are project infrastructure, not a separate legal person and not proof of copyright ownership.
+The current project owner has confirmed that **Lumina OS is personally owned by him as a natural person for now**. The current operator name supplied for the draft legal file is **Yanni Krokos** and the project contact email supplied is **parlonsystem@gmail.com**. No postal address has been supplied and none is invented here. No company has been incorporated for Lumina.
+
+The owner says he made the logo assets. The project history also includes an AI-generated initial visual concept followed by logo files prepared for the repository. The exact human-authored modifications and AI-assisted elements should be documented before making exclusive-authorship or trademark claims.
 
 The working assumption is that the current owner holds rights in original materials he personally created, subject to checking authorship, employment/client/university obligations, third-party contributions, dependencies, fonts, images and other assets. The owner cannot transfer rights belonging to someone else.
+
+## Website hosting
+
+Hostinger has been selected as the intended hosting provider. This does not confirm that the live site is already deployed there. The exact product/plan, account holder, contracting entity, hosting location, data-centre region, processing terms and subprocessors must be confirmed from the actual account and contract.
+
+The documentation site is currently configured for GitHub Pages. If it is moved to Hostinger, update the deployment architecture, domain/DNS, security and privacy documentation and verify the live deployment. Do not claim both providers are active hosts unless both are actually used.
 
 ## Planned company structure
 
@@ -29,13 +37,13 @@ Before substantial joint development, use a written collaboration agreement cove
 
 ## Current legal-document status
 
-- Legal notice: draft only. The operator name and email have been supplied; address, legal status checks and other required details remain incomplete.
-- Privacy notice: draft only. The operator contact details have been supplied; the production data inventory, controller, processors, retention and transfers must be verified.
+- Legal notice: draft only. Name and email supplied; postal address and applicable legal disclosures remain unresolved.
+- Privacy notice: draft only. Hostinger is the intended hosting provider, but its actual service, contract and data flows must be verified.
 - Cookies: implementation checklist prepared. The deployed site must be audited before making claims or enabling non-essential tracking.
 - Terms of use: draft only. Consumer-facing and service-specific terms require legal review.
 - Software license: undecided. No project-wide open-source license is granted yet.
 - Third-party notices: inventory incomplete.
-- Lumina name and logo: trademark clearance and ownership provenance pending.
+- Lumina name and logo: trademark clearance and AI/human authorship provenance review pending.
 - Cloud services: planning only. No Lumina account or cloud service is currently offered.
 
 ## Before public commercial launch
@@ -45,7 +53,7 @@ Before substantial joint development, use a written collaboration agreement cove
 3. Prepare a realistic financial plan and sufficient initial assets for the SRL.
 4. Incorporate through a Belgian notary and complete required registrations.
 5. Confirm the legal operator, registered office, BCE/KBO and VAT details where applicable.
-6. Confirm domain, hosting, contact channels and actual services.
+6. Confirm the live domain, Hostinger product/contract, hosting location and any other active providers.
 7. Map all personal-data processing and complete the privacy notice.
 8. Audit cookies and similar tracking technologies and implement consent where required.
 9. Review consumer information, digital-content/service terms, pricing, withdrawal and conformity obligations for the intended sales model.
