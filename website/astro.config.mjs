@@ -17,7 +17,6 @@ export default defineConfig({
         {
           label: 'Start here',
           items: [
-            { label: 'Welcome', slug: 'index' },
             { label: 'Project vision', slug: 'guides/vision' },
             { label: 'Product overview', slug: 'guides/product' },
             { label: 'Feature status', slug: 'guides/feature-status' }
