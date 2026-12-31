@@ -39,6 +39,8 @@ export default defineConfig({
           items: [
             { label: 'Contributing', slug: 'guides/contributing' },
             { label: 'Governance', slug: 'guides/governance' },
+            { label: 'Community workflow', slug: 'guides/community-workflow' },
+            { label: 'Labels and milestones', slug: 'guides/labels-and-milestones' },
             { label: 'Legal status', slug: 'guides/legal-status' }
           ]
         }
