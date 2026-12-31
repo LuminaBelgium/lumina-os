@@ -2,6 +2,12 @@
 
 **Status: undecided. No project-wide license is granted by this document.**
 
+## Current rights-holder position
+
+The current project owner has stated that Lumina OS is personally owned by him for now. The working assumption is that he holds rights in original materials he personally authored, subject to confirmation of authorship and any employment, client, university or other contractual obligations.
+
+This does not make him the owner of third-party dependencies, fonts, icons, images, contributions by other authors, or other material whose rights belong to someone else. The GitHub organization and repository do not themselves acquire copyright.
+
 Do not add a license badge, SPDX identifier or claim that all source code is open source until the relevant rights holders approve and commit a license.
 
 ## Separate decisions
@@ -28,14 +34,18 @@ Evaluate licenses against:
 
 Potential candidates to evaluate include permissive licenses (MIT, BSD-2-Clause, Apache-2.0), reciprocal licenses (GPLv2/v3, LGPL where technically appropriate) and the EUPL. This list is not a recommendation or a decision. Kernel architecture and linking model matter when evaluating compatibility.
 
-## Founder and company ownership
+## Future partners and company ownership
 
 Before substantial joint contributions:
 - identify every contributor and the rights they hold in existing code, documentation, designs and assets;
 - record whether each contribution is assigned, licensed or retained by its author;
-- do not assume that the GitHub organization, repository owner or project name automatically owns copyright;
-- if a future SRL is to own project IP, obtain written assignments or licenses from the actual rights holders after incorporation, with clear scope, territory, duration and consideration where legally required;
+- use a written collaboration/contribution agreement; repository access alone does not transfer copyright;
+- do not assume that a future SRL will automatically own work created before its incorporation;
+- if a future SRL is to own project IP, obtain a separate written assignment or license from the actual rights holder after incorporation;
+- clearly specify the rights transferred, modes of exploitation, scope, duration and remuneration/consideration where required by applicable law;
 - review any pre-existing employer, client, university or third-party obligations before contributing work.
+
+Under Belgian guidance for software, an assignment by an individual author must be in writing and clearly define the rights and modes of exploitation transferred, the duration and remuneration arrangements. A license to use software is not the same thing as an assignment of ownership. Obtain Belgian legal review before signing an IP transfer.
 
 ## External contributions
 
