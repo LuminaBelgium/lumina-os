@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tuned-lavender-manatee-69.hostingersite.com/sitemap.xml
+Content-Signal: search=yes, ai-train=no
