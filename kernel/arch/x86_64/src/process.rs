@@ -236,12 +236,25 @@ pub fn map_display(pointer: u64) -> i64 {
         if frames.free_frames() < pages + 32 {
             return ENOMEM;
         }
-        let mut out = [0u8; 32];
+        let mut out = [0u8; 56];
         for (chunk, value) in out[..16].chunks_mut(8).zip([DISPLAY_FRONT, DISPLAY_BACK]) {
             chunk.copy_from_slice(&value.to_le_bytes());
         }
         let shape = [info.width, info.height, info.stride, info.format];
-        for (chunk, value) in out[16..].chunks_mut(4).zip(shape) {
+        for (chunk, value) in out[16..32].chunks_mut(4).zip(shape) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        let time = crate::io::clock().unwrap_or_default();
+        let free_mib = (frames.free_frames() * FRAME_SIZE / (1024 * 1024)) as u32;
+        let status = [
+            time.year,
+            time.month,
+            time.day,
+            time.hour,
+            time.minute,
+            free_mib,
+        ];
+        for (chunk, value) in out[32..].chunks_mut(4).zip(status) {
             chunk.copy_from_slice(&value.to_le_bytes());
         }
         // A bad pointer changes nothing else.

@@ -9,6 +9,7 @@ pub mod framebuffer;
 pub mod frames;
 pub mod ipc;
 pub mod process;
+pub mod rtc;
 pub mod scheduler;
 pub mod shm;
 pub mod syscall;

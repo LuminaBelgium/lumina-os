@@ -77,3 +77,26 @@ pub fn stop(success: bool) -> ! {
         unsafe { asm!("cli", "hlt", options(nomem, nostack)) };
     }
 }
+
+/// Reads the real-time clock; `None` if it never settles or holds nonsense.
+pub fn clock() -> Option<lumina_kernel_core::rtc::DateTime> {
+    let register = |index: u8| {
+        // SAFETY: the standard CMOS index and data ports; reading changes no state.
+        unsafe {
+            outb(0x70, index);
+            inb(0x71)
+        }
+    };
+    let read = || [2, 4, 7, 8, 9].map(register);
+    // Bounded: two equal reads outside an update, or give up.
+    for _ in 0..100_000 {
+        if register(0x0a) & 0x80 != 0 {
+            continue;
+        }
+        let first = read();
+        if first == read() {
+            return lumina_kernel_core::rtc::decode(first, register(0x0b));
+        }
+    }
+    None
+}

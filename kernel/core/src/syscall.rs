@@ -59,6 +59,14 @@ pub struct DisplayInfo {
     pub height: u32,
     pub stride: u32,
     pub format: u32,
+    /// Real-time clock when the display was mapped (UTC under QEMU). `year` 0: unreadable.
+    pub year: u32,
+    pub month: u32,
+    pub day: u32,
+    pub hour: u32,
+    pub minute: u32,
+    /// Free physical memory at that moment.
+    pub free_mib: u32,
 }
 
 /// Boot program 0: the test service.
