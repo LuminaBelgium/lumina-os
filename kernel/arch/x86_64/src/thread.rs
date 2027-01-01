@@ -9,12 +9,13 @@
 
 use core::arch::asm;
 use core::ptr::{addr_of, addr_of_mut};
+use lumina_kernel_core::syscall::USER_STACK_TOP;
 
 use lumina_kernel_core::ipc::{Capability, Endpoint, Handles, Message, RECEIVE, SEND};
 use lumina_kernel_core::scheduler::{Scheduler, IDLE};
 use lumina_kernel_core::syscall::{EFAULT, EINVAL, EPERM, EPIPE};
 
-use crate::address_space::{self, AddressSpace};
+use crate::address_space::AddressSpace;
 use crate::cpu::{self, without_interrupts, TrapFrame};
 use crate::{paging, timer};
 
@@ -281,8 +282,8 @@ pub fn spawn_user(
     with_table(|table| {
         let id = table.scheduler.spawn(priority)?;
         let frame = initial_frame(
-            address_space::CODE,
-            address_space::STACK_TOP,
+            space.entry(),
+            USER_STACK_TOP,
             cpu::USER_CODE,
             cpu::USER_DATA,
             rdi,

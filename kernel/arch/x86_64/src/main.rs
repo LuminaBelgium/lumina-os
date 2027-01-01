@@ -6,9 +6,11 @@ extern crate alloc;
 
 mod address_space;
 mod cpu;
+mod init;
 mod io;
 mod memory;
 mod paging;
+mod screen;
 mod selftest;
 mod syscall;
 mod thread;
@@ -24,6 +26,7 @@ use core::panic::PanicInfo;
 use io::{log, stop};
 use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
 use lumina_kernel_core::{memory_kind, BootInfo, MemoryRegion};
+use screen::Component;
 
 // Entry point: masks interrupts and leaves the firmware stack before any Rust code.
 // `rdi` (BootInfo pointer) passes through untouched.
@@ -86,19 +89,38 @@ extern "sysv64" fn kernel_main(info: *const BootInfo) -> ! {
         frames.free_frames() * FRAME_SIZE / (1024 * 1024)
     );
     self_test(&mut frames);
+    // SAFETY: called once, after paging; the loader describes the firmware's buffer.
+    let mut screen = unsafe { screen::init(&info.framebuffer, &mut frames) };
+    for done in [
+        Component::Display,
+        Component::Cpu,
+        Component::Memory,
+        Component::Heap,
+    ] {
+        screen.ready(done);
+    }
 
     // SAFETY: called once, interrupts disabled, IDT covers the PIC vectors.
     unsafe { timer::init() };
     timer::wait(10);
     log!("Timer: 10 ticks at {} Hz", timer::HZ);
 
+    screen.ready(Component::Timer);
+
     // SAFETY: called once, after paging and before any thread exists.
     unsafe { thread::init() };
     selftest::run();
+    screen.ready(Component::Scheduler);
     // SAFETY: called once, before any user code; the kernel is built without SSE.
     unsafe { cpu::restrict_user_mode() };
     selftest::run_user(&mut frames);
+    screen.ready(Component::UserMode);
     selftest::run_ipc(&mut frames);
+    screen.ready(Component::Ipc);
+
+    // SAFETY: the loader's copy of init.elf, in LOADER memory below 4 GiB.
+    unsafe { init::run(&mut frames, info.init_address, info.init_length) };
+    screen.ready(Component::Init);
 
     trigger_test_fault();
 

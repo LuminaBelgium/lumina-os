@@ -69,7 +69,9 @@ pub fn stop(success: bool) -> ! {
     unsafe {
         outb(0xf4, if success { 0x10 } else { 0x11 });
     }
-    let _ = success;
+    if !success {
+        crate::screen::failure();
+    }
     loop {
         // SAFETY: interrupts off and halt has no memory effects.
         unsafe { asm!("cli", "hlt", options(nomem, nostack)) };

@@ -5,13 +5,14 @@
 //! No hardware access here: everything in this crate is unit-tested on the host.
 
 pub mod elf;
+pub mod framebuffer;
 pub mod frames;
 pub mod ipc;
 pub mod scheduler;
 pub mod syscall;
 
 /// Version of the boot information contract understood by this crate.
-pub const BOOT_INFO_VERSION: u32 = 1;
+pub const BOOT_INFO_VERSION: u32 = 2;
 
 /// Values of [`MemoryRegion::kind`].
 pub mod memory_kind {
@@ -63,6 +64,12 @@ pub struct BootInfo {
     pub memory_region_count: u32,
     /// Physical address of the memory-region array.
     pub memory_regions_address: u64,
+    /// Linear framebuffer; `address == 0` when the firmware offers none.
+    pub framebuffer: framebuffer::FramebufferInfo,
+    /// Physical address of the `init` ELF file, 0 if the loader found none.
+    pub init_address: u64,
+    /// Length of that file in bytes.
+    pub init_length: u64,
 }
 
 impl BootInfo {
@@ -85,6 +92,9 @@ mod tests {
             version: BOOT_INFO_VERSION,
             memory_region_count: 0,
             memory_regions_address: 0,
+            framebuffer: framebuffer::FramebufferInfo::NONE,
+            init_address: 0,
+            init_length: 0,
         };
         assert!(info.has_supported_version());
     }
@@ -103,6 +113,9 @@ mod tests {
             version: BOOT_INFO_VERSION + 1,
             memory_region_count: 0,
             memory_regions_address: 0,
+            framebuffer: framebuffer::FramebufferInfo::NONE,
+            init_address: 0,
+            init_length: 0,
         };
         assert!(!info.has_supported_version());
     }

@@ -1,13 +1,14 @@
 //! Per-process page tables. The kernel half (first PML4 entry, supervisor only) is
 //! shared; the user window belongs to one process.
 //!
-//! shortcut: a fixed layout of one code page and one stack page.
+//! shortcut: one 2 MiB user window and a single stack page.
 
 use core::arch::asm;
 use core::ptr;
 
+use lumina_kernel_core::elf::UserImage;
 use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
-use lumina_kernel_core::syscall::{in_user_window, USER_BASE};
+use lumina_kernel_core::syscall::{in_user_window, USER_BASE, USER_STACK};
 
 use crate::paging;
 
@@ -18,19 +19,27 @@ const NO_EXECUTE: u64 = 1 << 63;
 const ADDRESS: u64 = 0x000f_ffff_ffff_f000;
 
 pub const CODE: u64 = USER_BASE;
-/// One page; the pages around it stay unmapped.
-pub const STACK: u64 = USER_BASE + 0x1_0000;
-pub const STACK_TOP: u64 = STACK + FRAME_SIZE;
-
-/// PML4, PDPT, page directory, page table, code, stack.
-const FRAMES: usize = 6;
 
 pub struct AddressSpace {
-    frames: [u64; FRAMES],
+    /// PML4, PDPT, page directory, page table. One table covers the user window.
+    tables: [u64; 4],
+    entry: u64,
+}
+
+const fn index(address: u64, shift: u32) -> usize {
+    ((address >> shift) & 511) as usize
+}
+
+/// A zeroed identity-mapped frame.
+fn zeroed(allocator: &mut FrameAllocator) -> Option<u64> {
+    let frame = allocator.allocate(1)?;
+    // SAFETY: a fresh identity-mapped frame that nothing else owns.
+    unsafe { ptr::write_bytes(frame as *mut u8, 0, FRAME_SIZE as usize) };
+    Some(frame)
 }
 
 impl AddressSpace {
-    /// Maps a copy of `code` read + execute and an empty stack read + write.
+    /// Maps a copy of `code` read + execute and an empty stack.
     /// `None` if memory runs out, in which case nothing stays allocated.
     ///
     /// # Safety
@@ -40,43 +49,109 @@ impl AddressSpace {
             code.len() as u64 <= FRAME_SIZE,
             "user code exceeds one page"
         );
-        let mut frames = [0; FRAMES];
-        for index in 0..FRAMES {
-            let Some(frame) = allocator.allocate(1) else {
-                for &frame in &frames[..index] {
+        let mut space = Self::empty(allocator, CODE)?;
+        match space.map(allocator, CODE, 0) {
+            Some(frame) => {
+                // SAFETY: a whole page, and `code` fits in it.
+                unsafe { ptr::copy_nonoverlapping(code.as_ptr(), frame as *mut u8, code.len()) };
+                Some(space)
+            }
+            None => {
+                // SAFETY: never run.
+                unsafe { space.destroy(allocator) };
+                None
+            }
+        }
+    }
+
+    /// Maps every segment of a validated program with its own permissions.
+    ///
+    /// # Safety
+    /// As for [`Self::new`].
+    pub unsafe fn load(allocator: &mut FrameAllocator, image: &UserImage) -> Option<Self> {
+        let mut space = Self::empty(allocator, image.entry)?;
+        for segment in image.segments() {
+            let mut flags = 0;
+            if segment.writable {
+                flags |= WRITABLE;
+            }
+            if !segment.executable {
+                flags |= NO_EXECUTE;
+            }
+            for offset in (0..segment.memory_size).step_by(FRAME_SIZE as usize) {
+                let Some(frame) = space.map(allocator, segment.address + offset, flags) else {
+                    // SAFETY: never run.
+                    unsafe { space.destroy(allocator) };
+                    return None;
+                };
+                let start = (offset as usize).min(segment.data.len());
+                let end = (start + FRAME_SIZE as usize).min(segment.data.len());
+                let bytes = &segment.data[start..end];
+                // SAFETY: at most one page into a fresh frame.
+                unsafe { ptr::copy_nonoverlapping(bytes.as_ptr(), frame as *mut u8, bytes.len()) };
+            }
+        }
+        Some(space)
+    }
+
+    /// Tables and stack only.
+    fn empty(allocator: &mut FrameAllocator, entry: u64) -> Option<Self> {
+        let mut tables = [0; 4];
+        for i in 0..tables.len() {
+            let Some(frame) = zeroed(allocator) else {
+                for &frame in &tables[..i] {
                     let _ = allocator.free(frame, 1);
                 }
                 return None;
             };
-            // SAFETY: a fresh identity-mapped frame that nothing else owns.
-            unsafe { ptr::write_bytes(frame as *mut u8, 0, FRAME_SIZE as usize) };
-            frames[index] = frame;
+            tables[i] = frame;
         }
-        let [pml4, pdpt, directory, table, code_frame, stack_frame] = frames;
-        let index = |address: u64, shift: u32| (address >> shift) & 511;
-        let set = |table: u64, index: u64, value: u64| {
+        let [pml4, pdpt, directory, table] = tables;
+        let set = |table: u64, index: usize, value: u64| {
             // SAFETY: `table` is one of the frames above and `index < 512`.
-            unsafe { (table as *mut u64).add(index as usize).write(value) };
+            unsafe { (table as *mut u64).add(index).write(value) };
         };
         let link = PRESENT | WRITABLE | USER;
         set(pml4, 0, paging::kernel_entry());
         set(pml4, index(USER_BASE, 39), pdpt | link);
         set(pdpt, index(USER_BASE, 30), directory | link);
         set(directory, index(USER_BASE, 21), table | link);
-        set(table, index(CODE, 12), code_frame | PRESENT | USER);
-        set(
-            table,
-            index(STACK, 12),
-            stack_frame | PRESENT | WRITABLE | USER | NO_EXECUTE,
+        let mut space = Self { tables, entry };
+        if space
+            .map(allocator, USER_STACK, WRITABLE | NO_EXECUTE)
+            .is_none()
+        {
+            // SAFETY: never run.
+            unsafe { space.destroy(allocator) };
+            return None;
+        }
+        Some(space)
+    }
+
+    /// Backs one user page with a zeroed frame. `address` lies in the user window.
+    fn map(&mut self, allocator: &mut FrameAllocator, address: u64, flags: u64) -> Option<u64> {
+        assert!(
+            in_user_window(address, FRAME_SIZE),
+            "outside the user window"
         );
-        // SAFETY: the code frame is a whole page and `code` fits in it.
-        unsafe { ptr::copy_nonoverlapping(code.as_ptr(), code_frame as *mut u8, code.len()) };
-        Some(Self { frames })
+        // SAFETY: the page table frame of this space, index below 512.
+        let slot = unsafe { (self.tables[3] as *mut u64).add(index(address, 12)) };
+        // SAFETY: as above.
+        assert_eq!(unsafe { slot.read() }, 0, "page mapped twice");
+        let frame = zeroed(allocator)?;
+        // SAFETY: as above.
+        unsafe { slot.write(frame | PRESENT | USER | flags) };
+        Some(frame)
     }
 
     /// Value for CR3.
     pub fn root(&self) -> u64 {
-        self.frames[0]
+        self.tables[0]
+    }
+
+    /// First instruction of the program.
+    pub fn entry(&self) -> u64 {
+        self.entry
     }
 
     /// Returns the frames.
@@ -84,8 +159,15 @@ impl AddressSpace {
     /// # Safety
     /// No thread may run in this space again, and it must not be the active one.
     pub unsafe fn destroy(self, allocator: &mut FrameAllocator) {
-        for frame in self.frames {
-            allocator.free(frame, 1).expect("address space frame");
+        for i in 0..512 {
+            // SAFETY: the page table frame of this space.
+            let entry = unsafe { (self.tables[3] as *const u64).add(i).read() };
+            if entry & PRESENT != 0 {
+                allocator.free(entry & ADDRESS, 1).expect("user frame");
+            }
+        }
+        for frame in self.tables {
+            allocator.free(frame, 1).expect("page table frame");
         }
     }
 }

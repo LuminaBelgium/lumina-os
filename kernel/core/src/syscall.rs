@@ -41,6 +41,11 @@ pub const USER_BASE: u64 = 0x80_0000_0000;
 /// One past the last user address: a single 2 MiB window for now.
 pub const USER_END: u64 = USER_BASE + 0x20_0000;
 
+pub const PAGE_SIZE: u64 = 4096;
+/// The single user stack page; the pages around it stay unmapped.
+pub const USER_STACK: u64 = USER_BASE + 0x1_0000;
+pub const USER_STACK_TOP: u64 = USER_STACK + PAGE_SIZE;
+
 /// Whether `pointer..pointer + length` lies entirely in the user window. Says nothing
 /// about the pages being mapped.
 pub fn in_user_window(pointer: u64, length: u64) -> bool {

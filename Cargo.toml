@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["kernel/core", "kernel/arch/x86_64", "boot/uefi"]
+members = ["kernel/core", "kernel/arch/x86_64", "boot/uefi", "userspace/init"]
 # Plain `cargo build/test` only covers host-buildable crates; see the Makefile for the rest.
 default-members = ["kernel/core"]
 
