@@ -6,6 +6,7 @@
 mod rt;
 
 use lumina_kernel_core::ipc::{RECEIVE, SEND};
+use lumina_kernel_core::shm;
 use lumina_kernel_core::syscall as abi;
 use rt::{exit, syscall};
 
@@ -47,6 +48,41 @@ fn run_service() {
     }
 }
 
+/// One page, filled by init and shared read-only. Byte 0 tells the reader to also try
+/// writing, which the processor must refuse.
+fn share_with_reader(try_write: bool) {
+    // SAFETY: takes no pointer.
+    let memory = unsafe { syscall(abi::SYS_SHM_CREATE, 1, 0, 0) }.0;
+    // SAFETY: as above.
+    let address = unsafe { syscall(abi::SYS_SHM_MAP, memory as u64, 0, 0) }.0;
+    if memory < 0 || address < 0 {
+        exit(8);
+    }
+    // SAFETY: the kernel just mapped one writable page there.
+    let page = unsafe { core::slice::from_raw_parts_mut(address as *mut u8, 4096) };
+    for (i, byte) in page.iter_mut().enumerate() {
+        *byte = (i % 251) as u8;
+    }
+    page[0] = u8::from(try_write);
+    let share = |rights: u8| {
+        // SAFETY: takes no pointer.
+        unsafe { syscall(abi::SYS_SHARE, 0, memory as u64, u64::from(rights)) }.0
+    };
+    // Nobody can receive yet.
+    if share(shm::READ) != abi::EPIPE {
+        exit(9);
+    }
+    let pid = spawn(abi::PROGRAM_SERVICE, RECEIVE);
+    if pid <= 0 || share(shm::WRITE) != abi::EPERM || share(shm::READ) != 0 {
+        exit(10);
+    }
+    // 14 is the page fault vector.
+    let expected = if try_write { (1, 14) } else { (0, 0) };
+    if wait(pid as u64) != expected {
+        exit(11);
+    }
+}
+
 extern "C" fn main() -> ! {
     // SAFETY: takes no pointer.
     if unsafe { syscall(abi::SYS_ABI_VERSION, 0, 0, 0) }.0 != abi::ABI_VERSION as i64 {
@@ -62,7 +98,9 @@ extern "C" fn main() -> ! {
     }
     run_service();
     write("init: service ready over IPC");
-    run_service();
-    write("init: service restarted and reaped");
+    share_with_reader(false);
+    write("init: 4096 bytes read through shared memory");
+    share_with_reader(true);
+    write("init: write to read-only memory was stopped");
     exit(0)
 }

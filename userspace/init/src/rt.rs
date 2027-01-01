@@ -28,6 +28,19 @@ pub unsafe fn syscall(number: u64, a: u64, b: u64, c: u64) -> (i64, u64) {
     (result, detail)
 }
 
+/// Returns the length or error, and the memory handle received.
+#[allow(dead_code)] // Only the service uses it.
+pub fn receive_cap(endpoint: u64, buffer: &mut [u8]) -> (i64, u64) {
+    let (result, memory): (i64, u64);
+    // SAFETY: a writable buffer of that length; `rdx` and `r10` are outputs.
+    unsafe {
+        asm!("int 0x80", inlateout("rax") abi::SYS_RECEIVE_CAP => result, in("rdi") endpoint,
+             in("rsi") buffer.as_mut_ptr(), inlateout("rdx") buffer.len() as u64 => _,
+             out("r10") memory);
+    }
+    (result, memory)
+}
+
 pub fn exit(code: u64) -> ! {
     // SAFETY: takes no pointer.
     unsafe { syscall(abi::SYS_EXIT, code, 0, 0) };

@@ -16,6 +16,8 @@ const PRESENT: u64 = 1;
 const WRITABLE: u64 = 1 << 1;
 const USER: u64 = 1 << 2;
 const NO_EXECUTE: u64 = 1 << 63;
+/// Software bit: the frame belongs to a shared region, not to this space.
+const SHARED: u64 = 1 << 9;
 const ADDRESS: u64 = 0x000f_ffff_ffff_f000;
 
 pub const CODE: u64 = USER_BASE;
@@ -162,12 +164,42 @@ impl AddressSpace {
         for i in 0..512 {
             // SAFETY: the page table frame of this space.
             let entry = unsafe { (self.tables[3] as *const u64).add(i).read() };
-            if entry & PRESENT != 0 {
+            if entry & PRESENT != 0 && entry & SHARED == 0 {
                 allocator.free(entry & ADDRESS, 1).expect("user frame");
             }
         }
         for frame in self.tables {
             allocator.free(frame, 1).expect("page table frame");
+        }
+    }
+}
+
+/// Maps `pages` frames of a shared region at `address` in the active user space.
+/// Mapping the same region there again changes nothing.
+pub fn map_shared(address: u64, frame: u64, pages: u64, writable: bool) {
+    assert!(
+        in_user_window(address, pages * FRAME_SIZE),
+        "outside the window"
+    );
+    let mut entry: u64;
+    // SAFETY: reading CR3 has no side effects.
+    unsafe { asm!("mov {}, cr3", out(reg) entry, options(nomem, nostack)) };
+    for shift in [39, 30, 21] {
+        let slot = (entry & ADDRESS) as *const u64;
+        // SAFETY: the three upper tables of the active user space.
+        entry = unsafe { slot.add(index(address, shift)).read() };
+        assert!(entry & PRESENT != 0, "not a user address space");
+    }
+    let table = (entry & ADDRESS) as *mut u64;
+    let flags = PRESENT | USER | NO_EXECUTE | SHARED | if writable { WRITABLE } else { 0 };
+    for page in 0..pages {
+        let virtual_address = address + page * FRAME_SIZE;
+        // SAFETY: the page table of the window. A not-present entry becoming present
+        // needs no TLB flush.
+        unsafe {
+            table
+                .add(index(virtual_address, 12))
+                .write((frame + page * FRAME_SIZE) | flags);
         }
     }
 }

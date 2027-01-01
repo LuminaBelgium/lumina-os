@@ -23,5 +23,5 @@ This page distinguishes design goals from implemented capabilities.
 
 A feature may be called implemented only when code exists, tests cover its behavior, documentation describes its limitations, and the project has evidence for any compatibility claim.
 | Boot graphics | UEFI framebuffer, kernel-drawn status screen | Implemented, tested in QEMU |
-| Program loading and init | Static ELF64, first user process | Implemented, tested in QEMU; spawn and wait; no service manager |
+| Program loading and init | Static ELF64, first user process | Implemented, tested in QEMU; spawn and wait, shared memory; no service manager |
 | Native desktop | Display server, compositor, shell in user space | Planned |

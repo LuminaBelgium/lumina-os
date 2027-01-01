@@ -13,7 +13,8 @@ use lumina_kernel_core::syscall::USER_STACK_TOP;
 
 use lumina_kernel_core::ipc::{Capability, Endpoint, Handles, Message, RECEIVE, SEND};
 use lumina_kernel_core::scheduler::{Scheduler, IDLE};
-use lumina_kernel_core::syscall::{EFAULT, EINVAL, EPERM, EPIPE};
+use lumina_kernel_core::shm::{Grant, MemoryHandles};
+use lumina_kernel_core::syscall::{EFAULT, EINVAL, ENOMEM, EPERM, EPIPE};
 
 use crate::address_space::AddressSpace;
 use crate::cpu::{self, without_interrupts, TrapFrame};
@@ -64,6 +65,8 @@ struct Table {
     awaiting: [Option<u64>; MAX_THREADS],
     /// Which threads may start processes.
     spawners: [bool; MAX_THREADS],
+    /// Shared memory each thread may map.
+    memory: [MemoryHandles; MAX_THREADS],
 }
 
 impl Table {
@@ -85,11 +88,20 @@ impl Table {
     /// Drops the capabilities of an ending thread, so that its peers learn of it.
     fn release(&mut self, id: usize) {
         let held = core::mem::replace(&mut self.handles[id], Handles::EMPTY);
+        let memory = core::mem::replace(&mut self.memory[id], MemoryHandles::EMPTY);
+        for grant in memory.grants() {
+            crate::process::release_region(grant.region);
+        }
         for endpoint in 0..MAX_ENDPOINTS {
             if held.holds(endpoint, SEND | RECEIVE) {
                 // Queued messages must not reach a later, unrelated user of the slot.
                 if !self.has_peer(id, endpoint, SEND | RECEIVE) {
-                    self.endpoints[endpoint] = Endpoint::EMPTY;
+                    while let Some(message) = self.endpoints[endpoint].peek() {
+                        if let Some(grant) = message.grant {
+                            crate::process::release_region(grant.region);
+                        }
+                        self.endpoints[endpoint].pop();
+                    }
                 }
                 self.wake_all(endpoint);
             }
@@ -135,9 +147,52 @@ pub fn send(handle: u64, bytes: Result<&[u8], ()>) -> Ipc {
     })
 }
 
+/// Queues access to shared memory on behalf of the running thread.
+pub fn share(handle: u64, memory: u64, rights: u64) -> Ipc {
+    with_table(|table| {
+        let id = table.scheduler.current();
+        let Some(endpoint) = table.handles[id].endpoint(handle, SEND) else {
+            return Ipc::Done(EPERM, None);
+        };
+        let Some(grant) = table.memory[id].derive(memory, rights) else {
+            return Ipc::Done(EPERM, None);
+        };
+        if !table.has_peer(id, endpoint, RECEIVE) {
+            return Ipc::Done(EPIPE, None);
+        }
+        let mut message = Message::new(table.pids[id] as usize, &[]).expect("empty message");
+        message.grant = Some(grant);
+        if !table.endpoints[endpoint].push(message) {
+            return table.block_current(endpoint);
+        }
+        crate::process::retain_region(grant.region);
+        table.wake_all(endpoint);
+        Ipc::Done(0, None)
+    })
+}
+
+/// Gives the running thread a handle for a new region.
+pub fn add_memory(grant: Grant) -> Option<usize> {
+    with_table(|table| table.memory[table.scheduler.current()].insert(grant))
+}
+
+pub fn memory(handle: u64) -> Option<Grant> {
+    with_table(|table| table.memory[table.scheduler.current()].get(handle))
+}
+
+pub fn memory_is_full() -> bool {
+    with_table(|table| table.memory[table.scheduler.current()].is_full())
+}
+
 /// Takes the oldest message for the running thread. `deliver` copies it out; if it
 /// fails, the message stays queued.
-pub fn receive(handle: u64, deliver: impl FnOnce(&[u8]) -> Result<(), i64>) -> Ipc {
+/// With `accept`, access carried by the message becomes a memory handle, returned
+/// through it; without, that access is dropped.
+pub fn receive(
+    handle: u64,
+    accept: Option<&mut Option<usize>>,
+    deliver: impl FnOnce(&[u8]) -> Result<(), i64>,
+) -> Ipc {
     with_table(|table| {
         let id = table.scheduler.current();
         let Some(endpoint) = table.handles[id].endpoint(handle, RECEIVE) else {
@@ -149,10 +204,21 @@ pub fn receive(handle: u64, deliver: impl FnOnce(&[u8]) -> Result<(), i64>) -> I
             }
             return table.block_current(endpoint);
         };
+        // Checked before anything is consumed.
+        if accept.is_some() && message.grant.is_some() && table.memory[id].is_full() {
+            return Ipc::Done(ENOMEM, None);
+        }
         if let Err(error) = deliver(message.bytes()) {
             return Ipc::Done(error, None);
         }
         table.endpoints[endpoint].pop();
+        if let Some(grant) = message.grant {
+            match accept {
+                // Room was checked above; the reference moves to the handle.
+                Some(new) => *new = table.memory[id].insert(grant),
+                None => crate::process::release_region(grant.region),
+            }
+        }
         table.wake_all(endpoint);
         Ipc::Done(message.bytes().len() as i64, Some(message.sender))
     })
@@ -179,6 +245,7 @@ static mut TABLE: Table = Table {
     last_pid: 0,
     awaiting: [None; MAX_THREADS],
     spawners: [false; MAX_THREADS],
+    memory: [MemoryHandles::EMPTY; MAX_THREADS],
 };
 
 /// The only way to the thread table.

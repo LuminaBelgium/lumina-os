@@ -13,6 +13,6 @@ All of it runs in user space; the kernel provides memory, IPC and interrupts.
 | Font and theme services | Shared assets | Filesystem |
 | Accessibility service | Semantic tree of windows | Toolkit protocol |
 
-Order: ~~spawn system call~~ (done), shared memory, capability transfer, input, display server, compositor, window manager, shell (top bar, dock, menu).
+Order: ~~spawn system call~~ (done), ~~shared memory, capability transfer~~ (done), input, display server, compositor, window manager, shell (top bar, dock, menu).
 
 Design tokens: violet `#8B20F5`, blue `#365BFF`, cyan `#00C8F0`, black `#080A12`, night `#151A2E`, white `#F5F7FF`. The brand SVG uses different stops (`#35C8FF`, `#5575FF`, `#A45BFF`); one of the two should become the reference.

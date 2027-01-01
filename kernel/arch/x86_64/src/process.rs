@@ -6,12 +6,13 @@
 use core::ptr::addr_of_mut;
 
 use lumina_kernel_core::elf::UserImage;
-use lumina_kernel_core::frames::FrameAllocator;
+use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
 use lumina_kernel_core::ipc::{Capability, RECEIVE, SEND};
 use lumina_kernel_core::process::{Children, Wait};
+use lumina_kernel_core::shm::{window_of, Grant, Regions, MAX_PAGES, READ, WRITE};
 use lumina_kernel_core::syscall::{EINVAL, ENOMEM, EPERM, PROGRAM_SERVICE};
 
-use crate::address_space::AddressSpace;
+use crate::address_space::{self, AddressSpace};
 use crate::cpu::without_interrupts;
 use crate::io::log;
 use crate::thread::{self, Outcome};
@@ -22,12 +23,14 @@ struct System {
     frames: Option<FrameAllocator<'static>>,
     service: Option<&'static [u8]>,
     children: Children<AddressSpace, Outcome, MAX_CHILDREN>,
+    regions: Regions,
 }
 
 static mut SYSTEM: System = System {
     frames: None,
     service: None,
     children: Children::new(),
+    regions: Regions::EMPTY,
 };
 
 fn with_system<T>(f: impl FnOnce(&mut System) -> T) -> T {
@@ -94,6 +97,61 @@ pub unsafe fn run_init(mut frames: FrameAllocator<'static>, init: (u64, u64), se
         assert_eq!(frames.free_frames(), before, "init: memory leaked");
     });
     log!("init: exited cleanly");
+}
+
+/// The shared memory creation system call. Returns a memory handle or error.
+pub fn create_region(pages: u64) -> i64 {
+    if !(1..=MAX_PAGES).contains(&pages) {
+        return EINVAL;
+    }
+    if thread::memory_is_full() {
+        return ENOMEM;
+    }
+    with_system(|system| {
+        let Some(frames) = system.frames.as_mut() else {
+            return ENOMEM;
+        };
+        if system.regions.is_full() {
+            return ENOMEM;
+        }
+        let Some(frame) = frames.allocate(pages) else {
+            return ENOMEM;
+        };
+        // SAFETY: fresh identity-mapped frames; nothing of a past owner may leak.
+        unsafe { core::ptr::write_bytes(frame as *mut u8, 0, (pages * FRAME_SIZE) as usize) };
+        // Neither can fail: room was checked and interrupts stay masked.
+        let region = system.regions.insert(frame, pages).expect("region slot");
+        let rights = READ | WRITE;
+        thread::add_memory(Grant { region, rights }).map_or(ENOMEM, |handle| handle as i64)
+    })
+}
+
+/// The mapping system call. Returns the address or error.
+pub fn map_region(handle: u64) -> i64 {
+    let Some(grant) = thread::memory(handle) else {
+        return EPERM;
+    };
+    with_system(|system| {
+        let Some((frame, pages)) = system.regions.get(grant.region) else {
+            return EPERM;
+        };
+        let address = window_of(handle as usize);
+        address_space::map_shared(address, frame, pages, grant.rights & WRITE != 0);
+        address as i64
+    })
+}
+
+pub fn retain_region(region: usize) {
+    with_system(|system| system.regions.retain(region));
+}
+
+pub fn release_region(region: usize) {
+    with_system(|system| {
+        if let Some((frame, pages)) = system.regions.release(region) {
+            let frames = system.frames.as_mut().expect("region without allocator");
+            frames.free(frame, pages).expect("region frames");
+        }
+    });
 }
 
 /// The spawn system call. Every argument is hostile. Returns a process number or error.

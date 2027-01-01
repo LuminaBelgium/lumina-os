@@ -28,7 +28,9 @@ pub fn handle(frame: *mut TrapFrame) -> *mut TrapFrame {
             return thread::give_up(frame, ticks);
         }
         SYS_CLOCK => timer::ticks() as i64,
-        SYS_SEND | SYS_RECEIVE => return message(frame, number == SYS_SEND),
+        SYS_SEND | SYS_RECEIVE | SYS_SHARE | SYS_RECEIVE_CAP => return message(frame, number),
+        SYS_SHM_CREATE => process::create_region(first),
+        SYS_SHM_MAP => process::map_region(first),
         // SAFETY: as above.
         SYS_SPAWN => process::spawn(first, second, unsafe { (*frame).rdx }),
         SYS_WAIT => return wait(frame, first),
@@ -62,10 +64,13 @@ fn wait(frame: *mut TrapFrame, pid: u64) -> *mut TrapFrame {
 /// Length of `int 0x80`.
 const SYSCALL_LENGTH: u64 = 2;
 
-fn message(frame: *mut TrapFrame, sending: bool) -> *mut TrapFrame {
+fn message(frame: *mut TrapFrame, number: u64) -> *mut TrapFrame {
     // SAFETY: as in `handle`.
     let (handle, pointer, length) = unsafe { ((*frame).rdi, (*frame).rsi, (*frame).rdx) };
-    let outcome = if sending {
+    let mut accepted = None;
+    let outcome = if number == SYS_SHARE {
+        thread::share(handle, pointer, length)
+    } else if number == SYS_SEND {
         let mut buffer = [0; MAX_MESSAGE];
         match buffer.get_mut(..length as usize) {
             Some(buffer) => {
@@ -76,7 +81,8 @@ fn message(frame: *mut TrapFrame, sending: bool) -> *mut TrapFrame {
             None => thread::send(handle, Ok(&[0; MAX_MESSAGE + 1])),
         }
     } else {
-        thread::receive(handle, |bytes| {
+        let accept = (number == SYS_RECEIVE_CAP).then_some(&mut accepted);
+        thread::receive(handle, accept, |bytes| {
             if bytes.len() as u64 > length {
                 return Err(EINVAL);
             }
@@ -90,6 +96,9 @@ fn message(frame: *mut TrapFrame, sending: bool) -> *mut TrapFrame {
                 (*frame).rax = result as u64;
                 if let Some(sender) = sender {
                     (*frame).rdx = sender as u64;
+                    if number == SYS_RECEIVE_CAP {
+                        (*frame).r10 = accepted.map_or(u64::MAX, |handle| handle as u64);
+                    }
                 }
             }
             frame

@@ -10,6 +10,7 @@ pub mod frames;
 pub mod ipc;
 pub mod process;
 pub mod scheduler;
+pub mod shm;
 pub mod syscall;
 
 /// Version of the boot information contract understood by this crate.

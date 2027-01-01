@@ -2,6 +2,8 @@
 
 use crate::syscall::{PAGE_SIZE, USER_BASE, USER_END, USER_STACK, USER_STACK_TOP};
 
+use crate::shm;
+
 const PT_LOAD: u32 = 1;
 const PT_DYNAMIC: u32 = 2;
 const PT_INTERP: u32 = 3;
@@ -203,10 +205,13 @@ impl<'a> UserImage<'a> {
                 .ok_or(ElfError::BadSegment)?;
             let below = address >= USER_BASE && end <= USER_STACK - PAGE_SIZE;
             let above = address >= USER_STACK_TOP + PAGE_SIZE && end <= USER_END;
+            // The shared memory window belongs to the kernel.
+            let shared = address < shm::WINDOW_END && end > shm::WINDOW;
             let (writable, executable) = (flags & 2 != 0, flags & 1 != 0);
             if file_size > memory_size
                 || !address.is_multiple_of(PAGE_SIZE)
                 || !(below || above)
+                || shared
                 || (writable && executable)
             {
                 return Err(ElfError::BadSegment);
@@ -323,6 +328,7 @@ mod tests {
         assert_eq!(user(5, USER_STACK, 16), Err(ElfError::BadSegment));
         assert_eq!(user(5, USER_BASE, 0x1_0000), Err(ElfError::BadSegment)); // guard page
         assert_eq!(user(5, USER_END, 16), Err(ElfError::BadSegment));
+        assert_eq!(user(5, shm::WINDOW, 16), Err(ElfError::BadSegment));
         assert_eq!(user(5, USER_BASE, u64::MAX), Err(ElfError::BadSegment));
         assert_eq!(user(4, USER_BASE, 16), Err(ElfError::BadEntry)); // not executable
     }

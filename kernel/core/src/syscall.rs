@@ -28,6 +28,16 @@ pub const SYS_SPAWN: u64 = 8;
 /// `(pid) -> 0 exited | 1 faulted`, exit code or exception vector in `rdx`.
 pub const SYS_WAIT: u64 = 9;
 
+/// `(pages) -> memory handle`: new zeroed shared memory, readable and writable.
+pub const SYS_SHM_CREATE: u64 = 10;
+/// `(memory handle) -> address`: maps the region, never executable.
+pub const SYS_SHM_MAP: u64 = 11;
+/// `(endpoint handle, memory handle, rights) -> 0`: sends a message carrying access.
+pub const SYS_SHARE: u64 = 12;
+/// Like [`SYS_RECEIVE`], and `r10` gets the new memory handle, or `u64::MAX` if the
+/// message carried none. A plain receive drops the access carried.
+pub const SYS_RECEIVE_CAP: u64 = 13;
+
 /// Boot program 0: the test service.
 pub const PROGRAM_SERVICE: u64 = 0;
 

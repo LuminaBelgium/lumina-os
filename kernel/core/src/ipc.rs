@@ -3,6 +3,8 @@
 //! A process names an endpoint only by a handle into its own capability table, which
 //! the kernel fills. No hardware access: tested on the host.
 
+use crate::shm::Grant;
+
 /// Longest message, in bytes.
 pub const MAX_MESSAGE: usize = 64;
 /// Messages an endpoint holds before senders must wait.
@@ -67,6 +69,8 @@ pub struct Message {
     pub sender: usize,
     length: usize,
     data: [u8; MAX_MESSAGE],
+    /// Shared memory access travelling with the message; it holds one reference.
+    pub grant: Option<Grant>,
 }
 
 impl Message {
@@ -74,6 +78,7 @@ impl Message {
         sender: 0,
         length: 0,
         data: [0; MAX_MESSAGE],
+        grant: None,
     };
 
     /// `None` if `bytes` is too long.

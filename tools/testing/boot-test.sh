@@ -39,7 +39,7 @@ check test-noservice 35 "user[1]: init: starting" "init: failed"
 check test-badinit 35 "init: rejected: BadMagic"
 # Without a display adapter the kernel still boots, on serial only.
 cp "$build/test-ok.img" "$build/test-nodisplay.img"
-QEMU_EXTRA="-vga none" check test-nodisplay 33 "Framebuffer: unavailable" "init: service ready over IPC" "init: service restarted and reaped" "init: exited cleanly"
+QEMU_EXTRA="-vga none" check test-nodisplay 33 "Framebuffer: unavailable" "init: service ready over IPC" "init: 4096 bytes read through shared memory" "init: write to read-only memory was stopped" "init: exited cleanly"
 check test-fault 35 "FATAL exception 6"
 # Each protection must actually fault, with the exact page-fault error code.
 check test-write-text 35 "FATAL exception 14, error 0x3,"
