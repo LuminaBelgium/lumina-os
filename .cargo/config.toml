@@ -1,0 +1,3 @@
+[target.x86_64-unknown-none]
+# The loader places the kernel at its linked physical address; no relocations.
+rustflags = ["-C", "relocation-model=static"]

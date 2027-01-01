@@ -1,0 +1,34 @@
+#!/bin/sh
+# Boots the three test images and checks both serial output and QEMU exit status.
+set -u
+build=$1
+here=$(dirname "$0")
+failed=0
+
+# usage: check NAME EXPECTED_STATUS LINE...
+check() {
+    name=$1 expected=$2
+    shift 2
+    log=$build/$name.log
+    timeout 90 sh "$here/qemu.sh" "$build/$name.img" >"$log" 2>&1
+    status=$?
+    ok=1
+    [ "$status" -eq "$expected" ] || { echo "$name: exit $status, expected $expected"; ok=0; }
+    for line in "$@"; do
+        grep -aqF "$line" "$log" || { echo "$name: missing output: $line"; ok=0; }
+    done
+    if [ $ok -eq 1 ]; then
+        echo "PASS $name"
+    else
+        echo "FAIL $name (log: $log)"
+        failed=1
+    fi
+}
+
+check test-ok 33 "LUMINA OS" "Bootloader initialized" "Architecture: x86_64" "Firmware: UEFI" \
+    "Memory map acquired" "Kernel loading..." "LUMINA KERNEL" "Boot information v1 accepted" \
+    "GDT and IDT loaded" "exception 3 (breakpoint)" "Kernel initialized"
+check test-fault 35 "FATAL exception 6"
+# The firmware keeps running after a loader error, so the timeout (124) is expected.
+check test-nokernel 124 'BOOT ERROR: cannot read \lumina\kernel.elf'
+exit $failed
