@@ -3,7 +3,12 @@
 use core::arch::asm;
 use core::sync::atomic::{AtomicU64, Ordering};
 
+use lumina_kernel_core::frames::FrameAllocator;
+
+use crate::address_space::AddressSpace;
 use crate::io::log;
+use crate::thread::Outcome;
+use crate::user_program;
 use crate::{thread, timer};
 
 static ARRIVED: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
@@ -83,4 +88,47 @@ pub fn run() {
         "a thread did not finish"
     );
     log!("Threads: preemption and register preservation passed");
+}
+
+/// Runs ring 3 processes: the ABI, isolation between two of them, and every access
+/// the processor must refuse.
+pub fn run_user(frames: &mut FrameAllocator) {
+    const PROCESSES: [(u64, u64, Outcome); 7] = [
+        // scenario, argument, expected end
+        (0, 0, Outcome::Exited(0)),
+        (1, 11, Outcome::Exited(11)),
+        (1, 22, Outcome::Exited(22)),
+        (2, 0, Outcome::Faulted(14, 0x5)),  // read kernel memory
+        (3, 0, Outcome::Faulted(14, 0x7)),  // write its code
+        (4, 0, Outcome::Faulted(14, 0x15)), // execute its stack
+        (5, 0, Outcome::Faulted(13, 0)),    // cli
+    ];
+    // A second batch: the thread table holds seven.
+    const REFUSED: [(u64, u64, Outcome); 3] = [
+        (6, 0, Outcome::Faulted(7, 0)),      // SSE
+        (7, 0, Outcome::Faulted(6, 0)),      // syscall
+        (8, 0, Outcome::Faulted(13, 0x182)), // int 48
+    ];
+    let before = frames.free_frames();
+    run_batch(frames, &PROCESSES);
+    run_batch(frames, &REFUSED);
+    assert_eq!(frames.free_frames(), before, "process memory leaked");
+    assert!(thread::user_preemptions() >= 2, "ring 3 was not preempted");
+    log!("User mode: system calls, isolation and protections passed");
+}
+
+fn run_batch<const N: usize>(frames: &mut FrameAllocator, batch: &[(u64, u64, Outcome); N]) {
+    let processes = batch.map(|(scenario, argument, expected)| {
+        // SAFETY: paging is on and allocator frames are identity-mapped.
+        let space = unsafe { AddressSpace::new(frames, user_program::bytes()) }
+            .expect("no memory for a process");
+        let id = thread::spawn_user(1, &space, scenario, argument).expect("no thread slot");
+        (space, id, scenario, expected)
+    });
+    thread::run_until_all_exit();
+    for (space, id, scenario, expected) in processes {
+        assert_eq!(thread::outcome(id), Some(expected), "scenario {scenario}");
+        // SAFETY: its only thread has ended and the kernel's space is active.
+        unsafe { space.destroy(frames) };
+    }
 }

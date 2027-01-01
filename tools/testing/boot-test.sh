@@ -29,7 +29,9 @@ check test-ok 33 "LUMINA OS" "Bootloader initialized" "Architecture: x86_64" "Fi
     "Memory map acquired" "Kernel loading..." "LUMINA KERNEL" "Boot information v1 accepted" \
     "GDT and IDT loaded" "exception 3 (breakpoint)" "Physical memory:" "Paging: W^X enabled" \
     "Heap: self-test passed" "Timer: 10 ticks" "Threads: sleep and priority passed" \
-    "Threads: preemption and register preservation passed" "Kernel initialized"
+    "Threads: preemption and register preservation passed" \
+    "user[1]: hello from ring 3?FATAL forged" "killed: exception 14, error 0x5," \
+    "User mode: system calls, isolation and protections passed" "Kernel initialized"
 check test-fault 35 "FATAL exception 6"
 # Each protection must actually fault, with the exact page-fault error code.
 check test-write-text 35 "FATAL exception 14, error 0x3,"

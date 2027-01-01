@@ -4,13 +4,16 @@
 
 extern crate alloc;
 
+mod address_space;
 mod cpu;
 mod io;
 mod memory;
 mod paging;
 mod selftest;
+mod syscall;
 mod thread;
 mod timer;
+mod user_program;
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
@@ -92,6 +95,9 @@ extern "sysv64" fn kernel_main(info: *const BootInfo) -> ! {
     // SAFETY: called once, after paging and before any thread exists.
     unsafe { thread::init() };
     selftest::run();
+    // SAFETY: called once, before any user code; the kernel is built without SSE.
+    unsafe { cpu::restrict_user_mode() };
+    selftest::run_user(&mut frames);
 
     trigger_test_fault();
 

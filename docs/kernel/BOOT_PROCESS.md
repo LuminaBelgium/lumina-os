@@ -6,7 +6,7 @@
 3. It reads `\lumina\kernel.elf`, validates it (`kernel/core/src/elf.rs`) and copies its segments to their linked physical address (2 MiB).
 4. It allocates `BootInfo` and the region array, then calls `ExitBootServices`.
 5. It converts the final memory map and jumps to the kernel entry.
-6. The kernel switches to its own 64 KiB stack, initialises COM1 (115200 8N1), checks `BootInfo`, installs its GDT, TSS and IDT, tests the IDT with `int3`, switches to its own page tables, starts the frame allocator and heap, waits for 10 timer ticks, runs the thread self-test, then halts. See [MEMORY_MANAGEMENT.md](MEMORY_MANAGEMENT.md), [INTERRUPTS.md](INTERRUPTS.md) and [SCHEDULER.md](SCHEDULER.md).
+6. The kernel switches to its own 64 KiB stack, initialises COM1 (115200 8N1), checks `BootInfo`, installs its GDT, TSS and IDT, tests the IDT with `int3`, switches to its own page tables, starts the frame allocator and heap, waits for 10 timer ticks, runs the thread and user mode self-tests, then halts. See [MEMORY_MANAGEMENT.md](MEMORY_MANAGEMENT.md), [INTERRUPTS.md](INTERRUPTS.md) and [SCHEDULER.md](SCHEDULER.md).
 
 A failure before step 4 prints `BOOT ERROR: ...` and returns to the firmware. A panic or fatal CPU exception after it is logged on serial and halts.
 

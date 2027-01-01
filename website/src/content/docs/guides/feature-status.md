@@ -24,9 +24,10 @@ Cette page distingue le code présent dans le dépôt des objectifs à long term
 |---|---|
 | Chargeur UEFI | Testé dans QEMU/OVMF uniquement |
 | Noyau amorçable | Noyau minimal testé dans QEMU/OVMF |
-| Gestion mémoire complète | Partielle : noyau seulement, QEMU uniquement |
+| Gestion mémoire complète | Partielle, QEMU uniquement |
 | Interruptions et exceptions | Exceptions et timer, QEMU uniquement |
-| Ordonnanceur préemptif | Threads noyau, un seul processeur, QEMU uniquement |
+| Ordonnanceur préemptif | Threads, un seul processeur, QEMU uniquement |
+| Mode utilisateur et syscalls | Processus de test isolés, QEMU uniquement |
 | IPC utilisable | À développer |
 | Support multicœur | À développer |
 

@@ -1,0 +1,60 @@
+//! System call ABI, version 1, and the checks that need no hardware.
+//!
+//! `int 0x80`: number in `rax`, arguments in `rdi` and `rsi`, result in `rax`.
+//! A negative result is an error. All other registers are preserved.
+
+pub const ABI_VERSION: u64 = 1;
+
+/// `() -> ABI_VERSION`
+pub const SYS_ABI_VERSION: u64 = 0;
+/// `(code) -> !`
+pub const SYS_EXIT: u64 = 1;
+/// `(pointer, length) -> length`: writes one line of UTF-8 to the serial log.
+pub const SYS_WRITE: u64 = 2;
+/// `() -> 0`
+pub const SYS_YIELD: u64 = 3;
+/// `(ticks) -> 0`
+pub const SYS_SLEEP: u64 = 4;
+/// `() -> timer ticks since boot`
+pub const SYS_CLOCK: u64 = 5;
+
+/// Unknown system call number.
+pub const ENOSYS: i64 = -1;
+/// The buffer is not readable user memory.
+pub const EFAULT: i64 = -2;
+/// Argument out of range or not valid UTF-8.
+pub const EINVAL: i64 = -3;
+
+pub const MAX_WRITE: u64 = 256;
+pub const MAX_SLEEP: u64 = 60 * 100;
+
+/// Start of the per-process half of an address space (second PML4 entry).
+pub const USER_BASE: u64 = 0x80_0000_0000;
+/// One past the last user address: a single 2 MiB window for now.
+pub const USER_END: u64 = USER_BASE + 0x20_0000;
+
+/// Whether `pointer..pointer + length` lies entirely in the user window. Says nothing
+/// about the pages being mapped.
+pub fn in_user_window(pointer: u64, length: u64) -> bool {
+    pointer >= USER_BASE
+        && pointer
+            .checked_add(length)
+            .is_some_and(|end| end <= USER_END)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_user_window_is_accepted() {
+        assert!(in_user_window(USER_BASE, 0));
+        assert!(in_user_window(USER_BASE, USER_END - USER_BASE));
+        assert!(!in_user_window(0, 1));
+        assert!(!in_user_window(0x20_0000, 16)); // kernel image
+        assert!(!in_user_window(USER_BASE - 1, 2));
+        assert!(!in_user_window(USER_END - 1, 2));
+        assert!(!in_user_window(USER_BASE, u64::MAX)); // overflow
+        assert!(!in_user_window(u64::MAX, 1));
+    }
+}

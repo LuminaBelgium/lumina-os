@@ -4,8 +4,9 @@
 |---|---|---|
 | 3 | breakpoint | logged, resumes (used as the IDT boot check) |
 | 8 | double fault | logged on its own stack (TSS IST1), halts |
-| 0-31, others | CPU exceptions | vector, error code, RIP and CR2 logged, halts |
+| 0-31, others | CPU exceptions | logged; from ring 3 the process is killed (except NMI, double fault, machine check), from the kernel the machine halts |
 | 32 | PIT timer, 100 Hz | counts a tick, then reschedules |
+| 128 (`0x80`) | `int` from ring 3 | system call ([SYSCALL_ABI.md](SYSCALL_ABI.md)) |
 | 48 | `int` from a thread | yields the processor (sleep, exit) |
 | 39, 47 | spurious PIC lines | ignored (47 acknowledges the cascade) |
 

@@ -4,7 +4,7 @@
 //! * page 0 and the page below each kernel stack are unmapped
 
 use core::arch::asm;
-use core::ptr::addr_of_mut;
+use core::ptr::{addr_of, addr_of_mut};
 
 const PRESENT: u64 = 1;
 const WRITABLE: u64 = 1 << 1;
@@ -107,6 +107,17 @@ pub unsafe fn init() {
     }
 }
 
+/// The first PML4 entry: the whole kernel map, without user access.
+pub fn kernel_entry() -> u64 {
+    // SAFETY: written once by `init`, only read afterwards.
+    unsafe { (*addr_of!(PML4)).0[0] }
+}
+
+/// CR3 value of the kernel's own address space.
+pub fn kernel_root() -> u64 {
+    addr_of!(PML4) as u64
+}
+
 /// Whether `address` lies in the unmapped page below the boot stack.
 pub fn is_boot_stack_guard(address: u64) -> bool {
     let guard = core::ptr::addr_of!(__stack_guard) as u64;
@@ -127,5 +138,20 @@ pub unsafe fn unmap_kernel_page(address: u64) {
         let table = addr_of_mut!(SMALL[1]);
         (*table).0[((address - HUGE_PAGE) / PAGE) as usize] = 0;
         asm!("invlpg [{}]", in(reg) address, options(nostack));
+    }
+}
+
+/// Activates the address space `root`.
+///
+/// # Safety
+/// `root` must be a PML4 that maps the kernel as [`init`] does.
+pub unsafe fn switch(root: u64) {
+    let active: u64;
+    // SAFETY: forwarded to the caller; an unchanged CR3 is not reloaded.
+    unsafe {
+        asm!("mov {}, cr3", out(reg) active, options(nomem, nostack));
+        if active != root {
+            asm!("mov cr3, {}", in(reg) root, options(nostack));
+        }
     }
 }

@@ -8,7 +8,8 @@ This page distinguishes design goals from implemented capabilities.
 | Kernel | Hybrid microkernel | Boots, serial log, exceptions, timer interrupt |
 | ARM64 | Planned architecture target | Not implemented |
 | RISC-V | Long-term architecture target | Not implemented |
-| Memory | Protected address spaces | Frame allocator, kernel W^X paging and heap; no address spaces |
+| Memory | Protected address spaces | Frame allocator, kernel W^X paging and heap; isolated process address spaces with a fixed layout |
+| User mode | System calls | Ring 3 test processes and ABI v1; no program loader yet |
 | Scheduling | Preemptive | Kernel threads, priority round-robin, sleep; QEMU only, single processor |
 | IPC | Typed, capability-mediated communication | Design stage |
 | Drivers | Prefer isolated user-space drivers | Design stage |
