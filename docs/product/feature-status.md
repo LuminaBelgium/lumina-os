@@ -5,10 +5,11 @@ This page distinguishes design goals from implemented capabilities.
 | Area | Direction | Current status |
 |---|---|---|
 | Boot | UEFI, x86_64 first | Implemented and tested in QEMU/OVMF only |
-| Kernel | Hybrid microkernel | Boots, serial log, GDT/IDT exceptions; no memory management yet |
+| Kernel | Hybrid microkernel | Boots, serial log, exceptions, timer interrupt |
 | ARM64 | Planned architecture target | Not implemented |
 | RISC-V | Long-term architecture target | Not implemented |
-| Memory and scheduling | Protected address spaces and preemption | Not implemented |
+| Memory | Protected address spaces | Frame allocator, kernel W^X paging and heap; no address spaces |
+| Scheduling | Preemptive | Not implemented |
 | IPC | Typed, capability-mediated communication | Design stage |
 | Drivers | Prefer isolated user-space drivers | Design stage |
 | Storage | Existing formats first, native LuminaFS later | Design stage |
