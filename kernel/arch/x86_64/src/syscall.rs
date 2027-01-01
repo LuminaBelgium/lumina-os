@@ -2,12 +2,13 @@
 //!
 //! Runs with interrupts masked and must not allocate. Every argument is hostile.
 
+use lumina_kernel_core::ipc::MAX_MESSAGE;
 use lumina_kernel_core::syscall::*;
 
-use crate::address_space::copy_from_user;
+use crate::address_space::{copy_from_user, copy_to_user};
 use crate::cpu::TrapFrame;
 use crate::io::log;
-use crate::thread::{self, Outcome};
+use crate::thread::{self, Ipc, Outcome};
 use crate::timer;
 
 pub fn handle(frame: *mut TrapFrame) -> *mut TrapFrame {
@@ -25,11 +26,57 @@ pub fn handle(frame: *mut TrapFrame) -> *mut TrapFrame {
             return thread::give_up(frame, ticks);
         }
         SYS_CLOCK => timer::ticks() as i64,
+        SYS_SEND | SYS_RECEIVE => return message(frame, number == SYS_SEND),
         _ => ENOSYS,
     };
     // SAFETY: as above.
     unsafe { (*frame).rax = result as u64 };
     frame
+}
+
+/// Length of `int 0x80`.
+const SYSCALL_LENGTH: u64 = 2;
+
+fn message(frame: *mut TrapFrame, sending: bool) -> *mut TrapFrame {
+    // SAFETY: as in `handle`.
+    let (handle, pointer, length) = unsafe { ((*frame).rdi, (*frame).rsi, (*frame).rdx) };
+    let outcome = if sending {
+        let mut buffer = [0; MAX_MESSAGE];
+        match buffer.get_mut(..length as usize) {
+            Some(buffer) => {
+                let copied = copy_from_user(pointer, buffer);
+                thread::send(handle, copied.map(|()| &*buffer))
+            }
+            // Too long: still check the handle first, then refuse the length.
+            None => thread::send(handle, Ok(&[0; MAX_MESSAGE + 1])),
+        }
+    } else {
+        thread::receive(handle, |bytes| {
+            if bytes.len() as u64 > length {
+                return Err(EINVAL);
+            }
+            copy_to_user(pointer, bytes).map_err(|()| EFAULT)
+        })
+    };
+    match outcome {
+        Ipc::Done(result, sender) => {
+            // SAFETY: as in `handle`.
+            unsafe {
+                (*frame).rax = result as u64;
+                if let Some(sender) = sender {
+                    (*frame).rdx = sender as u64;
+                }
+            }
+            frame
+        }
+        Ipc::Blocked => {
+            // Registers are untouched: once woken, the thread runs `int 0x80` again.
+            // Nothing is ever copied into a process that is not the active one.
+            // SAFETY: as in `handle`.
+            unsafe { (*frame).rip -= SYSCALL_LENGTH };
+            thread::reschedule(frame)
+        }
+    }
 }
 
 fn write(pointer: u64, length: u64) -> i64 {

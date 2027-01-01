@@ -10,7 +10,9 @@
 use core::arch::asm;
 use core::ptr::{addr_of, addr_of_mut};
 
+use lumina_kernel_core::ipc::{Capability, Endpoint, Handles, Message, RECEIVE, SEND};
 use lumina_kernel_core::scheduler::{Scheduler, IDLE};
+use lumina_kernel_core::syscall::{EFAULT, EINVAL, EPERM, EPIPE};
 
 use crate::address_space::{self, AddressSpace};
 use crate::cpu::{self, without_interrupts, TrapFrame};
@@ -18,6 +20,7 @@ use crate::{paging, timer};
 
 /// Slots in the thread table, the boot context included.
 const MAX_THREADS: usize = 8;
+pub const MAX_ENDPOINTS: usize = 4;
 const STACK_SIZE: usize = 16 * 1024;
 
 /// The guard page is unmapped: an overflow faults instead of hitting a neighbour.
@@ -48,6 +51,103 @@ struct Table {
     /// How each user thread ended.
     outcomes: [Option<Outcome>; MAX_THREADS],
     user_preemptions: u64,
+    /// IPC capabilities of each thread.
+    handles: [Handles; MAX_THREADS],
+    endpoints: [Endpoint; MAX_ENDPOINTS],
+    /// The endpoint each blocked thread waits on.
+    waiting: [Option<usize>; MAX_THREADS],
+}
+
+impl Table {
+    /// Whether a thread other than `id` holds `right` on `endpoint`.
+    fn has_peer(&self, id: usize, endpoint: usize, right: u8) -> bool {
+        (0..MAX_THREADS).any(|other| other != id && self.handles[other].holds(endpoint, right))
+    }
+
+    /// Lets every thread blocked on `endpoint` try again.
+    fn wake_all(&mut self, endpoint: usize) {
+        for id in 0..MAX_THREADS {
+            if self.waiting[id] == Some(endpoint) {
+                self.waiting[id] = None;
+                self.scheduler.wake(id);
+            }
+        }
+    }
+
+    /// Drops the capabilities of an ending thread, so that its peers learn of it.
+    fn release(&mut self, id: usize) {
+        let held = core::mem::replace(&mut self.handles[id], Handles::EMPTY);
+        for endpoint in 0..MAX_ENDPOINTS {
+            if held.holds(endpoint, SEND | RECEIVE) {
+                // Queued messages must not reach a later, unrelated user of the slot.
+                if !self.has_peer(id, endpoint, SEND | RECEIVE) {
+                    self.endpoints[endpoint] = Endpoint::EMPTY;
+                }
+                self.wake_all(endpoint);
+            }
+        }
+    }
+
+    fn block_current(&mut self, endpoint: usize) -> Ipc {
+        self.waiting[self.scheduler.current()] = Some(endpoint);
+        self.scheduler.block();
+        Ipc::Blocked
+    }
+}
+
+/// Result of a message operation.
+pub enum Ipc {
+    /// Value for `rax`, and the sender of a received message.
+    Done(i64, Option<usize>),
+    /// The thread is now blocked; it must repeat the call once woken.
+    Blocked,
+}
+
+/// Queues `bytes` on behalf of the running thread.
+pub fn send(handle: u64, bytes: Result<&[u8], ()>) -> Ipc {
+    with_table(|table| {
+        let id = table.scheduler.current();
+        let Some(endpoint) = table.handles[id].endpoint(handle, SEND) else {
+            return Ipc::Done(EPERM, None);
+        };
+        let Ok(bytes) = bytes else {
+            return Ipc::Done(EFAULT, None);
+        };
+        let Some(message) = Message::new(id, bytes) else {
+            return Ipc::Done(EINVAL, None);
+        };
+        if !table.has_peer(id, endpoint, RECEIVE) {
+            return Ipc::Done(EPIPE, None);
+        }
+        if !table.endpoints[endpoint].push(message) {
+            return table.block_current(endpoint);
+        }
+        table.wake_all(endpoint);
+        Ipc::Done(0, None)
+    })
+}
+
+/// Takes the oldest message for the running thread. `deliver` copies it out; if it
+/// fails, the message stays queued.
+pub fn receive(handle: u64, deliver: impl FnOnce(&[u8]) -> Result<(), i64>) -> Ipc {
+    with_table(|table| {
+        let id = table.scheduler.current();
+        let Some(endpoint) = table.handles[id].endpoint(handle, RECEIVE) else {
+            return Ipc::Done(EPERM, None);
+        };
+        let Some(&message) = table.endpoints[endpoint].peek() else {
+            if !table.has_peer(id, endpoint, SEND) {
+                return Ipc::Done(EPIPE, None);
+            }
+            return table.block_current(endpoint);
+        };
+        if let Err(error) = deliver(message.bytes()) {
+            return Ipc::Done(error, None);
+        }
+        table.endpoints[endpoint].pop();
+        table.wake_all(endpoint);
+        Ipc::Done(message.bytes().len() as i64, Some(message.sender))
+    })
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -64,6 +164,9 @@ static mut TABLE: Table = Table {
     roots: [0; MAX_THREADS],
     outcomes: [None; MAX_THREADS],
     user_preemptions: 0,
+    handles: [Handles::EMPTY; MAX_THREADS],
+    endpoints: [Endpoint::EMPTY; MAX_ENDPOINTS],
+    waiting: [None; MAX_THREADS],
 };
 
 /// The only way to the thread table.
@@ -163,8 +266,18 @@ pub fn spawn(priority: u8, entry: fn(u64), argument: u64) -> Option<usize> {
 }
 
 /// Creates a ring 3 thread at the start of the code page of `space`, which must not be
-/// destroyed before the thread has ended.
-pub fn spawn_user(priority: u8, space: &AddressSpace, rdi: u64, rsi: u64) -> Option<usize> {
+/// destroyed before the thread has ended. `capabilities` become its handles 0, 1, ...
+pub fn spawn_user(
+    priority: u8,
+    space: &AddressSpace,
+    rdi: u64,
+    rsi: u64,
+    capabilities: &[Capability],
+) -> Option<usize> {
+    if capabilities.iter().any(|c| c.endpoint >= MAX_ENDPOINTS) {
+        return None;
+    }
+    let handles = Handles::new(capabilities)?;
     with_table(|table| {
         let id = table.scheduler.spawn(priority)?;
         let frame = initial_frame(
@@ -178,6 +291,7 @@ pub fn spawn_user(priority: u8, space: &AddressSpace, rdi: u64, rsi: u64) -> Opt
         place(table, id, frame);
         table.roots[id] = space.root();
         table.outcomes[id] = None;
+        table.handles[id] = handles;
         Some(id)
     })
 }
@@ -230,7 +344,9 @@ pub fn reschedule(frame: *mut TrapFrame) -> *mut TrapFrame {
 /// Ends the interrupted user thread and switches away.
 pub fn finish(frame: *mut TrapFrame, outcome: Outcome) -> *mut TrapFrame {
     with_table(|table| {
-        table.outcomes[table.scheduler.current()] = Some(outcome);
+        let id = table.scheduler.current();
+        table.outcomes[id] = Some(outcome);
+        table.release(id);
         table.scheduler.exit();
     });
     reschedule(frame)

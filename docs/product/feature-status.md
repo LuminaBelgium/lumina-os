@@ -11,7 +11,7 @@ This page distinguishes design goals from implemented capabilities.
 | Memory | Protected address spaces | Frame allocator, kernel W^X paging and heap; isolated process address spaces with a fixed layout |
 | User mode | System calls | Ring 3 test processes and ABI v1; no program loader yet |
 | Scheduling | Preemptive | Kernel threads, priority round-robin, sleep; QEMU only, single processor |
-| IPC | Typed, capability-mediated communication | Design stage |
+| IPC | Typed, capability-mediated communication | Untyped messages over kernel-granted capabilities, tested in QEMU; no transfer or shared memory |
 | Drivers | Prefer isolated user-space drivers | Design stage |
 | Storage | Existing formats first, native LuminaFS later | Design stage |
 | Networking | IPv4/IPv6, Ethernet and Wi-Fi | Design stage |

@@ -21,6 +21,8 @@ global_asm!(
     "cmp rdi, 6", "je 70f",
     "cmp rdi, 7", "je 80f",
     "cmp rdi, 8", "je 90f",
+    "cmp rdi, 9", "je 100f",
+    "cmp rdi, 10", "je 120f",
     "jmp 99f",
 
     // 0: the ABI, including every refusal. Exits 0, or the number of the failed step.
@@ -70,6 +72,55 @@ global_asm!(
     "80:", "syscall", "jmp 97f",                      // not enabled
     "90:", "int 48", "jmp 97f",                       // the kernel's yield vector
 
+    // 9: consumer. Handle 0 receives. Takes numbered messages from process `rsi`
+    // until the pipe closes, then exits with how many arrived (100 + step on failure).
+    "100:",
+    "mov r14, rsi", "xor r12d, r12d",
+    "sub rsp, 128",
+    "mov ebx, 101", // no send right
+    "xor edi, edi", "mov rsi, rsp", "mov edx, 8", "mov eax, {SEND}", "int 0x80",
+    "cmp rax, {EPERM}", "jne 98f",
+    "mov ebx, 102", // a handle that was never granted
+    "mov edi, 3", "mov rsi, rsp", "mov edx, 64", "mov eax, {RECEIVE}", "int 0x80",
+    "cmp rax, {EPERM}", "jne 98f",
+    "mov ebx, 103", // into its own read-only code: refused, message kept
+    "xor edi, edi", "lea rsi, [rip + 100b]", "mov edx, 64", "mov eax, {RECEIVE}", "int 0x80",
+    "cmp rax, {EFAULT}", "jne 98f",
+    "mov ebx, 104", // buffer too small: message kept
+    "xor edi, edi", "mov rsi, rsp", "mov edx, 1", "mov eax, {RECEIVE}", "int 0x80",
+    "cmp rax, {EINVAL}", "jne 98f",
+    "101:",
+    "xor edi, edi", "mov rsi, rsp", "mov edx, 64", "mov eax, {RECEIVE}", "int 0x80",
+    "cmp rax, {EPIPE}", "je 102f",
+    "mov ebx, 105", "cmp rax, 8", "jne 98f",
+    "mov ebx, 106", "cmp rdx, r14", "jne 98f", // sender stamped by the kernel
+    "mov ebx, 107", "cmp [rsp], r12", "jne 98f", // in order, none lost
+    "inc r12", "jmp 101b",
+    "102:", "mov rdi, r12", "mov eax, {EXIT}", "int 0x80",
+
+    // 10: producer. Handle 0 sends. Sends `rsi` numbered messages and exits 0, or
+    // 50 + the number sent if the pipe closed first (100 + step on failure).
+    "120:",
+    "mov r14, rsi", "xor r12d, r12d",
+    "sub rsp, 128",
+    "mov ebx, 121", // no receive right
+    "xor edi, edi", "mov rsi, rsp", "mov edx, 64", "mov eax, {RECEIVE}", "int 0x80",
+    "cmp rax, {EPERM}", "jne 98f",
+    "mov ebx, 122",
+    "xor edi, edi", "mov rsi, rsp", "mov edx, {TOO_LONG}", "mov eax, {SEND}", "int 0x80",
+    "cmp rax, {EINVAL}", "jne 98f",
+    "mov ebx, 123", // kernel memory must not leak into a message
+    "xor edi, edi", "mov esi, 0x200000", "mov edx, 8", "mov eax, {SEND}", "int 0x80",
+    "cmp rax, {EFAULT}", "jne 98f",
+    "121:",
+    "cmp r12, r14", "je 99f",
+    "mov [rsp], r12",
+    "xor edi, edi", "mov rsi, rsp", "mov edx, 8", "mov eax, {SEND}", "int 0x80",
+    "cmp rax, {EPIPE}", "je 122f",
+    "mov ebx, 124", "test rax, rax", "jnz 98f",
+    "inc r12", "jmp 121b",
+    "122:", "lea rdi, [r12 + 50]", "mov eax, {EXIT}", "int 0x80",
+
     "97:", "mov ebx, 97", // not stopped: report it
     "98:", "mov edi, ebx", "mov eax, {EXIT}", "int 0x80",
     "99:", "xor edi, edi", "mov eax, {EXIT}", "int 0x80",
@@ -82,6 +133,11 @@ global_asm!(
     YIELD = const abi::SYS_YIELD,
     SLEEP = const abi::SYS_SLEEP,
     CLOCK = const abi::SYS_CLOCK,
+    SEND = const abi::SYS_SEND,
+    RECEIVE = const abi::SYS_RECEIVE,
+    EPERM = const abi::EPERM,
+    EPIPE = const abi::EPIPE,
+    TOO_LONG = const lumina_kernel_core::ipc::MAX_MESSAGE + 1,
     ENOSYS = const abi::ENOSYS,
     EFAULT = const abi::EFAULT,
     EINVAL = const abi::EINVAL,

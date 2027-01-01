@@ -17,6 +17,10 @@ pub const SYS_YIELD: u64 = 3;
 pub const SYS_SLEEP: u64 = 4;
 /// `() -> timer ticks since boot`
 pub const SYS_CLOCK: u64 = 5;
+/// `(handle, pointer, length) -> 0`: queues a message, waiting while the queue is full.
+pub const SYS_SEND: u64 = 6;
+/// `(handle, pointer, capacity) -> length`, sender in `rdx`: waits for a message.
+pub const SYS_RECEIVE: u64 = 7;
 
 /// Unknown system call number.
 pub const ENOSYS: i64 = -1;
@@ -24,6 +28,10 @@ pub const ENOSYS: i64 = -1;
 pub const EFAULT: i64 = -2;
 /// Argument out of range or not valid UTF-8.
 pub const EINVAL: i64 = -3;
+/// The handle is not held, or not with the needed right.
+pub const EPERM: i64 = -4;
+/// Nobody else can ever complete the exchange.
+pub const EPIPE: i64 = -5;
 
 pub const MAX_WRITE: u64 = 256;
 pub const MAX_SLEEP: u64 = 60 * 100;

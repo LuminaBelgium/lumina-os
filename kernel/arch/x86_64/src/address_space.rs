@@ -90,29 +90,52 @@ impl AddressSpace {
     }
 }
 
+/// The physical address behind `address` in the active space, if every level of the
+/// page tables grants all of `needed`.
+fn translate(address: u64, needed: u64) -> Option<u64> {
+    let mut entry: u64;
+    // SAFETY: reading CR3 has no side effects.
+    unsafe { asm!("mov {}, cr3", out(reg) entry, options(nomem, nostack)) };
+    for shift in [39, 30, 21, 12] {
+        let slot = (entry & ADDRESS) as *const u64;
+        // SAFETY: every table reached through user entries is an identity-mapped
+        // frame built by `new`, which creates no large pages in the user window.
+        entry = unsafe { slot.add(((address >> shift) & 511) as usize).read() };
+        if entry & needed != needed {
+            return None;
+        }
+    }
+    Some((entry & ADDRESS) | (address & 0xfff))
+}
+
 /// Copies user memory of the active space into `buffer`. Fails, copying nothing the
 /// caller may use, unless every byte is in the user window and mapped for user access.
 pub fn copy_from_user(pointer: u64, buffer: &mut [u8]) -> Result<(), ()> {
     if !in_user_window(pointer, buffer.len() as u64) {
         return Err(());
     }
-    let root: u64;
-    // SAFETY: reading CR3 has no side effects.
-    unsafe { asm!("mov {}, cr3", out(reg) root, options(nomem, nostack)) };
     for (offset, byte) in buffer.iter_mut().enumerate() {
-        let address = pointer + offset as u64;
-        let mut entry = root;
-        for shift in [39, 30, 21, 12] {
-            let slot = (entry & ADDRESS) as *const u64;
-            // SAFETY: every table reached through user entries is an identity-mapped
-            // frame built by `new`, which creates no large pages in the user window.
-            entry = unsafe { slot.add(((address >> shift) & 511) as usize).read() };
-            if entry & (PRESENT | USER) != PRESENT | USER {
-                return Err(());
-            }
-        }
+        let physical = translate(pointer + offset as u64, PRESENT | USER).ok_or(())?;
         // SAFETY: a user page of the active space, reached by its physical address.
-        *byte = unsafe { ptr::read_volatile(((entry & ADDRESS) | (address & 0xfff)) as *const u8) };
+        *byte = unsafe { ptr::read_volatile(physical as *const u8) };
+    }
+    Ok(())
+}
+
+/// Copies `bytes` into the active space. Nothing is written unless the process itself
+/// could write every byte: the kernel's identity mapping would ignore its protections.
+pub fn copy_to_user(pointer: u64, bytes: &[u8]) -> Result<(), ()> {
+    if !in_user_window(pointer, bytes.len() as u64) {
+        return Err(());
+    }
+    let needed = PRESENT | USER | WRITABLE;
+    for offset in 0..bytes.len() {
+        translate(pointer + offset as u64, needed).ok_or(())?;
+    }
+    for (offset, &byte) in bytes.iter().enumerate() {
+        let physical = translate(pointer + offset as u64, needed).ok_or(())?;
+        // SAFETY: a writable user page of the active space.
+        unsafe { ptr::write_volatile(physical as *mut u8, byte) };
     }
     Ok(())
 }

@@ -14,6 +14,8 @@ pub enum State {
     Running,
     /// Blocked until the clock reaches this tick.
     Sleeping(u64),
+    /// Waiting for another thread to call [`Scheduler::wake`].
+    Blocked,
 }
 
 #[derive(Clone, Copy)]
@@ -79,6 +81,22 @@ impl<const N: usize> Scheduler<N> {
     pub fn sleep(&mut self, until: u64) {
         if self.current != IDLE {
             self.slots[self.current].state = State::Sleeping(until);
+        }
+    }
+
+    /// Blocks the running thread until it is woken. Ignored for the idle context.
+    pub fn block(&mut self) {
+        if self.current != IDLE {
+            self.slots[self.current].state = State::Blocked;
+        }
+    }
+
+    /// Makes a blocked thread ready. Other threads are left as they are.
+    pub fn wake(&mut self, id: usize) {
+        if let Some(slot) = self.slots.get_mut(id) {
+            if slot.state == State::Blocked {
+                slot.state = State::Ready;
+            }
         }
     }
 
@@ -151,6 +169,18 @@ mod tests {
         assert_eq!(scheduler.state(high), State::Sleeping(5));
         assert_eq!(scheduler.schedule(5), high);
         assert_eq!(scheduler.state(low), State::Ready);
+    }
+
+    #[test]
+    fn a_blocked_thread_waits_to_be_woken() {
+        let mut scheduler = Scheduler::<3>::new();
+        let id = scheduler.spawn(1).unwrap();
+        assert_eq!(scheduler.schedule(0), id);
+        scheduler.block();
+        assert_eq!(scheduler.schedule(u64::MAX), IDLE);
+        assert_eq!(scheduler.live(), 1);
+        scheduler.wake(id);
+        assert_eq!(scheduler.schedule(0), id);
     }
 
     #[test]

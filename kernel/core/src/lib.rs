@@ -6,6 +6,7 @@
 
 pub mod elf;
 pub mod frames;
+pub mod ipc;
 pub mod scheduler;
 pub mod syscall;
 

@@ -4,6 +4,7 @@ use core::arch::asm;
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use lumina_kernel_core::frames::FrameAllocator;
+use lumina_kernel_core::ipc::{Capability, RECEIVE, SEND};
 
 use crate::address_space::AddressSpace;
 use crate::io::log;
@@ -117,12 +118,115 @@ pub fn run_user(frames: &mut FrameAllocator) {
     log!("User mode: system calls, isolation and protections passed");
 }
 
+/// Runs pairs of processes that talk over one endpoint.
+pub fn run_ipc(frames: &mut FrameAllocator) {
+    let before = frames.free_frames();
+    // More messages than the queue holds, with each side outranking the other in
+    // turn, so that both "queue empty" and "queue full" block and wake.
+    for (consumer_priority, producer_priority) in [(2, 1), (1, 2)] {
+        // SAFETY (both): paging is on and allocator frames are identity-mapped.
+        let consumer_space = unsafe { AddressSpace::new(frames, user_program::bytes()) }
+            .expect("no memory for a process");
+        let producer_space = unsafe { AddressSpace::new(frames, user_program::bytes()) }
+            .expect("no memory for a process");
+        // Spawn with the boot context running: neither starts before both exist.
+        let (consumer, producer) = crate::cpu::without_interrupts(|| {
+            // The producer takes the next free slot, which the consumer must know.
+            let receive = [Capability {
+                endpoint: 0,
+                rights: RECEIVE,
+            }];
+            let send = [Capability {
+                endpoint: 0,
+                rights: SEND,
+            }];
+            let producer = thread::spawn_user(producer_priority, &producer_space, 10, 10, &send)
+                .expect("no thread slot");
+            let consumer = thread::spawn_user(
+                consumer_priority,
+                &consumer_space,
+                9,
+                producer as u64,
+                &receive,
+            )
+            .expect("no thread slot");
+            (consumer, producer)
+        });
+        thread::run_until_all_exit();
+        assert_eq!(
+            thread::outcome(producer),
+            Some(Outcome::Exited(0)),
+            "producer"
+        );
+        assert_eq!(
+            thread::outcome(consumer),
+            Some(Outcome::Exited(10)),
+            "consumer"
+        );
+        // SAFETY: their only threads have ended and the kernel's space is active.
+        unsafe {
+            consumer_space.destroy(frames);
+            producer_space.destroy(frames);
+        }
+    }
+
+    // A receiver that dies must release a sender blocked on a full queue.
+    // SAFETY (both): as above.
+    let victim_space = unsafe { AddressSpace::new(frames, user_program::bytes()) }
+        .expect("no memory for a process");
+    let producer_space = unsafe { AddressSpace::new(frames, user_program::bytes()) }
+        .expect("no memory for a process");
+    let (victim, producer) = crate::cpu::without_interrupts(|| {
+        let victim = thread::spawn_user(
+            1,
+            &victim_space,
+            2, // reads kernel memory
+            0,
+            &[Capability {
+                endpoint: 0,
+                rights: RECEIVE,
+            }],
+        )
+        .expect("no thread slot");
+        let producer = thread::spawn_user(
+            2,
+            &producer_space,
+            10,
+            10,
+            &[Capability {
+                endpoint: 0,
+                rights: SEND,
+            }],
+        )
+        .expect("no thread slot");
+        (victim, producer)
+    });
+    thread::run_until_all_exit();
+    assert_eq!(
+        thread::outcome(victim),
+        Some(Outcome::Faulted(14, 0x5)),
+        "victim"
+    );
+    assert_eq!(
+        thread::outcome(producer),
+        Some(Outcome::Exited(54)),
+        "sender not released"
+    );
+    // SAFETY: as above.
+    unsafe {
+        victim_space.destroy(frames);
+        producer_space.destroy(frames);
+    }
+    assert_eq!(frames.free_frames(), before, "process memory leaked");
+    log!("IPC: blocking, ordering, rights and peer death passed");
+}
+
 fn run_batch<const N: usize>(frames: &mut FrameAllocator, batch: &[(u64, u64, Outcome); N]) {
     let processes = batch.map(|(scenario, argument, expected)| {
         // SAFETY: paging is on and allocator frames are identity-mapped.
         let space = unsafe { AddressSpace::new(frames, user_program::bytes()) }
             .expect("no memory for a process");
-        let id = thread::spawn_user(1, &space, scenario, argument).expect("no thread slot");
+        let id = thread::spawn_user(1, &space, scenario, argument, &[]).expect("no thread slot");
         (space, id, scenario, expected)
     });
     thread::run_until_all_exit();
