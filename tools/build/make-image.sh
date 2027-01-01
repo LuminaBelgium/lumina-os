@@ -1,0 +1,13 @@
+#!/bin/sh
+# usage: make-image.sh OUTPUT LOADER [KERNEL] - builds a bootable FAT image (no root needed).
+set -eu
+image=$1 loader=$2 kernel=${3:-}
+mkdir -p "$(dirname "$image")"
+rm -f "$image"
+truncate -s 64M "$image"
+mformat -i "$image" -F ::
+mmd -i "$image" ::/EFI ::/EFI/BOOT ::/lumina
+mcopy -i "$image" "$loader" ::/EFI/BOOT/BOOTX64.EFI
+if [ -n "$kernel" ]; then
+    mcopy -i "$image" "$kernel" ::/lumina/kernel.elf
+fi

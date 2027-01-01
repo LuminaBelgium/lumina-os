@@ -1,0 +1,24 @@
+[package]
+name = "lumina-kernel"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+description = "Lumina x86_64 kernel"
+
+[features]
+# Exit QEMU through isa-debug-exit instead of halting (automated tests only).
+qemu-exit = []
+# Trigger an invalid opcode after boot to test the fatal exception path.
+test-fault = []
+
+[dependencies]
+lumina-kernel-core = { path = "../../core" }
+
+[[bin]]
+name = "lumina-kernel"
+path = "src/main.rs"
+test = false
+bench = false
+
+[lints]
+workspace = true

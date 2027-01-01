@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["kernel/core"]
+members = ["kernel/core", "kernel/arch/x86_64", "boot/uefi"]
+# Plain `cargo build/test` only covers host-buildable crates; see the Makefile for the rest.
+default-members = ["kernel/core"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,3 +11,9 @@ repository = "https://github.com/LuminaBelgium/lumina-os"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
