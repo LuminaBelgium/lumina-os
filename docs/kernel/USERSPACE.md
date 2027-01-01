@@ -8,7 +8,13 @@ Static `ET_EXEC` x86_64. `elf::UserImage` rejects: dynamic or interpreter header
 ## Loading
 The UEFI loader copies `\lumina\init.elf` into loader memory. The kernel validates it, then maps each segment into a new address space with its own permissions (NX unless executable). One 4 KiB stack. No relocation, no ASLR, no arguments.
 
-## init
-The kernel starts `init` (rdi = 0, receive capability) and a second instance as a test service (rdi = 1, send capability). The service sends one message; init checks it and exits 0. A missing, invalid or failing init stops the machine.
+## init, spawn and wait
+The kernel starts only `init`, with send and receive rights on one endpoint and the spawn right. `init` starts the service from `\lumina\service.elf`, receives its message, waits for it, then starts it again.
 
-Limits: no spawn system call, no service manager, init exits instead of staying resident, no filesystem or signature check on `init.elf`.
+- `SYS_SPAWN(program, handle, rights) -> pid`: needs the spawn right (children do not get it). The child receives one capability, never with more rights than the parent holds. Errors: `EPERM`, `EINVAL`, `ENOMEM` (4 unreaped children).
+- `SYS_WAIT(pid) -> 0 exited | 1 faulted` (code or vector in `rdx`): own children only, once. Blocks until the child ends, then frees its memory. Error: `ECHILD`.
+- Process numbers are never reused. A message carries the sender's process number.
+
+A missing, invalid or failing `init`, or a missing service, stops the machine.
+
+Limits: one spawnable program, no arguments, no wait-for-any, no kill, no service manager, `init` exits after its check, no filesystem or signature check. Loading runs with interrupts masked.

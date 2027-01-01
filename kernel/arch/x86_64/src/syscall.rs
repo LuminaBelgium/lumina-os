@@ -3,11 +3,13 @@
 //! Runs with interrupts masked and must not allocate. Every argument is hostile.
 
 use lumina_kernel_core::ipc::MAX_MESSAGE;
+use lumina_kernel_core::process::Wait;
 use lumina_kernel_core::syscall::*;
 
 use crate::address_space::{copy_from_user, copy_to_user};
 use crate::cpu::TrapFrame;
 use crate::io::log;
+use crate::process;
 use crate::thread::{self, Ipc, Outcome};
 use crate::timer;
 
@@ -27,10 +29,33 @@ pub fn handle(frame: *mut TrapFrame) -> *mut TrapFrame {
         }
         SYS_CLOCK => timer::ticks() as i64,
         SYS_SEND | SYS_RECEIVE => return message(frame, number == SYS_SEND),
+        // SAFETY: as above.
+        SYS_SPAWN => process::spawn(first, second, unsafe { (*frame).rdx }),
+        SYS_WAIT => return wait(frame, first),
         _ => ENOSYS,
     };
     // SAFETY: as above.
     unsafe { (*frame).rax = result as u64 };
+    frame
+}
+
+fn wait(frame: *mut TrapFrame, pid: u64) -> *mut TrapFrame {
+    let (result, detail) = match process::wait(pid) {
+        Wait::NotChild => (ECHILD, 0),
+        Wait::Done(Outcome::Exited(code), ()) => (0, code),
+        Wait::Done(Outcome::Faulted(vector, _), ()) => (1, vector),
+        Wait::Running => {
+            thread::block_on_child(pid);
+            // SAFETY: as in `handle`; the call is repeated once the child has ended.
+            unsafe { (*frame).rip -= SYSCALL_LENGTH };
+            return thread::reschedule(frame);
+        }
+    };
+    // SAFETY: as in `handle`.
+    unsafe {
+        (*frame).rax = result as u64;
+        (*frame).rdx = detail;
+    }
     frame
 }
 

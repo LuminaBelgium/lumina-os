@@ -1,7 +1,7 @@
 #!/bin/sh
-# usage: make-image.sh OUTPUT LOADER [KERNEL] [INIT] - builds a bootable FAT image (no root needed).
+# usage: make-image.sh OUTPUT LOADER [KERNEL] [INIT] [SERVICE] - builds a bootable FAT image (no root needed).
 set -eu
-image=$1 loader=$2 kernel=${3:-} init=${4:-}
+image=$1 loader=$2 kernel=${3:-} init=${4:-} service=${5:-}
 mkdir -p "$(dirname "$image")"
 rm -f "$image"
 truncate -s 64M "$image"
@@ -13,4 +13,7 @@ if [ -n "$kernel" ]; then
 fi
 if [ -n "$init" ]; then
     mcopy -i "$image" "$init" ::/lumina/init.elf
+fi
+if [ -n "$service" ]; then
+    mcopy -i "$image" "$service" ::/lumina/service.elf
 fi

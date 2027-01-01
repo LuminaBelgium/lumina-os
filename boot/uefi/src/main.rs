@@ -62,6 +62,7 @@ struct Loaded {
     framebuffer: FramebufferInfo,
     /// Address and length of `init.elf`, zeros if absent.
     init: (u64, u64),
+    service: (u64, u64),
 }
 
 /// Describes the GOP framebuffer, preferring 1280x800. No display is not an error.
@@ -94,12 +95,10 @@ fn graphics() -> Option<FramebufferInfo> {
     })
 }
 
-/// Copies `\lumina\init.elf` into loader memory. The kernel validates it.
-fn load_init() -> Option<(u64, u64)> {
+/// Copies a user program into loader memory. The kernel validates it.
+fn load_program(path: &uefi::CStr16) -> Option<(u64, u64)> {
     let filesystem = boot::get_image_file_system(boot::image_handle()).ok()?;
-    let file = uefi::fs::FileSystem::new(filesystem)
-        .read(cstr16!("\\lumina\\init.elf"))
-        .ok()?;
+    let file = uefi::fs::FileSystem::new(filesystem).read(path).ok()?;
     let memory = allocate(
         AllocateType::MaxAddress(HANDOVER_LIMIT),
         MemoryType::LOADER_DATA,
@@ -155,8 +154,12 @@ fn load() -> Result<Loaded, &'static str> {
         MemoryType::LOADER_DATA,
         MAX_REGIONS * size_of::<MemoryRegion>(),
     )?;
-    let init = load_init().unwrap_or((0, 0));
-    println!("init.elf: {} bytes", init.1);
+    let init = load_program(cstr16!("\\lumina\\init.elf")).unwrap_or((0, 0));
+    let service = load_program(cstr16!("\\lumina\\service.elf")).unwrap_or((0, 0));
+    println!(
+        "init.elf: {} bytes, service.elf: {} bytes",
+        init.1, service.1
+    );
     // Last, because taking the display may silence the firmware console.
     let framebuffer = graphics().unwrap_or(FramebufferInfo::NONE);
     Ok(Loaded {
@@ -165,6 +168,7 @@ fn load() -> Result<Loaded, &'static str> {
         regions: regions.cast(),
         framebuffer,
         init,
+        service,
     })
 }
 
@@ -175,6 +179,7 @@ fn hand_over(loaded: Loaded) -> ! {
         regions,
         framebuffer,
         init,
+        service,
     } = loaded;
     println!("Leaving boot services");
     // SAFETY: no boot-services resource is used after this call.
@@ -205,6 +210,8 @@ fn hand_over(loaded: Loaded) -> ! {
             framebuffer,
             init_address: init.0,
             init_length: init.1,
+            service_address: service.0,
+            service_length: service.1,
         });
         let entry: KernelEntry = core::mem::transmute(entry as usize);
         entry(info)

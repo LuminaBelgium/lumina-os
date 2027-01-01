@@ -22,6 +22,15 @@ pub const SYS_SEND: u64 = 6;
 /// `(handle, pointer, capacity) -> length`, sender in `rdx`: waits for a message.
 pub const SYS_RECEIVE: u64 = 7;
 
+/// `(program, handle, rights) -> pid`: starts boot program `program` with one capability,
+/// taken from the caller's `handle`. Needs the spawn right.
+pub const SYS_SPAWN: u64 = 8;
+/// `(pid) -> 0 exited | 1 faulted`, exit code or exception vector in `rdx`.
+pub const SYS_WAIT: u64 = 9;
+
+/// Boot program 0: the test service.
+pub const PROGRAM_SERVICE: u64 = 0;
+
 /// Unknown system call number.
 pub const ENOSYS: i64 = -1;
 /// The buffer is not readable user memory.
@@ -32,6 +41,11 @@ pub const EINVAL: i64 = -3;
 pub const EPERM: i64 = -4;
 /// Nobody else can ever complete the exchange.
 pub const EPIPE: i64 = -5;
+
+/// No free process slot or memory.
+pub const ENOMEM: i64 = -6;
+/// Not a child of the caller, or already waited for.
+pub const ECHILD: i64 = -7;
 
 pub const MAX_WRITE: u64 = 256;
 pub const MAX_SLEEP: u64 = 60 * 100;

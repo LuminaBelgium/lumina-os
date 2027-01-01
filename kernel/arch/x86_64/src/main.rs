@@ -6,10 +6,10 @@ extern crate alloc;
 
 mod address_space;
 mod cpu;
-mod init;
 mod io;
 mod memory;
 mod paging;
+mod process;
 mod screen;
 mod selftest;
 mod syscall;
@@ -118,8 +118,14 @@ extern "sysv64" fn kernel_main(info: *const BootInfo) -> ! {
     selftest::run_ipc(&mut frames);
     screen.ready(Component::Ipc);
 
-    // SAFETY: the loader's copy of init.elf, in LOADER memory below 4 GiB.
-    unsafe { init::run(&mut frames, info.init_address, info.init_length) };
+    // SAFETY: the loader's copies of the programs, in LOADER memory below 4 GiB.
+    unsafe {
+        process::run_init(
+            frames,
+            (info.init_address, info.init_length),
+            (info.service_address, info.service_length),
+        )
+    };
     screen.ready(Component::Init);
 
     trigger_test_fault();

@@ -45,6 +45,13 @@ impl Handles {
         (capability.rights & right == right).then_some(capability.endpoint)
     }
 
+    /// A capability to hand to a child: never more rights than are held.
+    pub fn delegate(&self, handle: u64, rights: u64) -> Option<Capability> {
+        let rights = u8::try_from(rights).ok().filter(|&r| r != 0)?;
+        let endpoint = self.endpoint(handle, rights)?;
+        Some(Capability { endpoint, rights })
+    }
+
     /// Whether this thread holds any of `rights` on `endpoint`.
     pub fn holds(&self, endpoint: usize, rights: u8) -> bool {
         self.0
@@ -123,6 +130,24 @@ impl Endpoint {
             self.queue[self.first] = Message::EMPTY;
             self.first = (self.first + 1) % QUEUE_DEPTH;
             self.count -= 1;
+        }
+    }
+}
+
+#[cfg(test)]
+mod delegation_tests {
+    use super::*;
+
+    #[test]
+    fn a_child_never_gets_more_than_the_parent() {
+        let parent = Handles::new(&[Capability {
+            endpoint: 1,
+            rights: SEND,
+        }])
+        .unwrap();
+        assert_eq!(parent.delegate(0, u64::from(SEND)).unwrap().endpoint, 1);
+        for (handle, rights) in [(0, 2), (0, 3), (0, 0), (0, 257), (1, 1), (u64::MAX, 1)] {
+            assert_eq!(parent.delegate(handle, rights), None, "{handle} {rights}");
         }
     }
 }

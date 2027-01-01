@@ -14,7 +14,7 @@ A failure before step 4 prints `BOOT ERROR: ...` and returns to the firmware. A 
 - System V AMD64: `rdi` = physical address of `BootInfo`. The entry never returns.
 - Long mode, firmware page tables still active (identity mapping). The kernel disables interrupts first.
 - The kernel image, `BootInfo` and the region array lie below 4 GiB.
-- `BootInfo { version: u32, memory_region_count: u32, memory_regions_address: u64, framebuffer: FramebufferInfo, init_address: u64, init_length: u64 }`, `repr(C)`, version 2. See [GRAPHICS.md](GRAPHICS.md) and [USERSPACE.md](USERSPACE.md).
+- `BootInfo { version: u32, memory_region_count: u32, memory_regions_address: u64, framebuffer: FramebufferInfo, init_address: u64, init_length: u64, service_address: u64, service_length: u64 }`, `repr(C)`, version 3. See [GRAPHICS.md](GRAPHICS.md) and [USERSPACE.md](USERSPACE.md).
 - `MemoryRegion { start: u64, length: u64 (bytes), kind: u32, reserved: u32 }`; kinds are in `lumina_kernel_core::memory_kind`.
 - `BOOT_SERVICES` regions hold the page tables active at entry.
 

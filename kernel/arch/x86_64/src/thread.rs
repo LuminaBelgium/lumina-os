@@ -57,6 +57,13 @@ struct Table {
     endpoints: [Endpoint; MAX_ENDPOINTS],
     /// The endpoint each blocked thread waits on.
     waiting: [Option<usize>; MAX_THREADS],
+    /// Process number of each user thread, never reused. 0 for kernel threads.
+    pids: [u64; MAX_THREADS],
+    last_pid: u64,
+    /// The child each blocked thread waits for.
+    awaiting: [Option<u64>; MAX_THREADS],
+    /// Which threads may start processes.
+    spawners: [bool; MAX_THREADS],
 }
 
 impl Table {
@@ -114,7 +121,7 @@ pub fn send(handle: u64, bytes: Result<&[u8], ()>) -> Ipc {
         let Ok(bytes) = bytes else {
             return Ipc::Done(EFAULT, None);
         };
-        let Some(message) = Message::new(id, bytes) else {
+        let Some(message) = Message::new(table.pids[id] as usize, bytes) else {
             return Ipc::Done(EINVAL, None);
         };
         if !table.has_peer(id, endpoint, RECEIVE) {
@@ -168,6 +175,10 @@ static mut TABLE: Table = Table {
     handles: [Handles::EMPTY; MAX_THREADS],
     endpoints: [Endpoint::EMPTY; MAX_ENDPOINTS],
     waiting: [None; MAX_THREADS],
+    pids: [0; MAX_THREADS],
+    last_pid: 0,
+    awaiting: [None; MAX_THREADS],
+    spawners: [false; MAX_THREADS],
 };
 
 /// The only way to the thread table.
@@ -262,12 +273,15 @@ pub fn spawn(priority: u8, entry: fn(u64), argument: u64) -> Option<usize> {
         place(table, id, frame);
         table.entries[id] = Some((entry, argument));
         table.roots[id] = 0;
+        table.pids[id] = 0;
+        table.spawners[id] = false;
         Some(id)
     })
 }
 
 /// Creates a ring 3 thread at the start of the code page of `space`, which must not be
 /// destroyed before the thread has ended. `capabilities` become its handles 0, 1, ...
+/// Returns the process number.
 pub fn spawn_user(
     priority: u8,
     space: &AddressSpace,
@@ -293,17 +307,53 @@ pub fn spawn_user(
         table.roots[id] = space.root();
         table.outcomes[id] = None;
         table.handles[id] = handles;
-        Some(id)
+        table.last_pid += 1;
+        table.pids[id] = table.last_pid;
+        table.spawners[id] = false;
+        Some(table.last_pid as usize)
     })
+}
+
+/// Lets process `pid` use the spawn system call.
+pub fn allow_spawn(pid: usize) {
+    with_table(|table| {
+        if let Some(id) = table.pids.iter().position(|&p| p == pid as u64) {
+            table.spawners[id] = true;
+        }
+    });
+}
+
+/// Number of the running process and whether it may spawn.
+pub fn caller() -> (u64, bool) {
+    with_table(|table| {
+        let id = table.scheduler.current();
+        (table.pids[id], table.spawners[id])
+    })
+}
+
+/// A capability derived from one the running thread holds.
+pub fn delegate(handle: u64, rights: u64) -> Option<Capability> {
+    with_table(|table| table.handles[table.scheduler.current()].delegate(handle, rights))
+}
+
+/// Blocks the running thread until process `pid` ends.
+pub fn block_on_child(pid: u64) {
+    with_table(|table| {
+        table.awaiting[table.scheduler.current()] = Some(pid);
+        table.scheduler.block();
+    });
 }
 
 pub fn current() -> usize {
     with_table(|table| table.scheduler.current())
 }
 
-/// How the user thread last in slot `id` ended.
-pub fn outcome(id: usize) -> Option<Outcome> {
-    with_table(|table| table.outcomes[id])
+/// How process `pid` ended, while its slot has not been reused.
+pub fn outcome(pid: usize) -> Option<Outcome> {
+    with_table(|table| {
+        let id = table.pids.iter().position(|&p| p == pid as u64)?;
+        table.outcomes[id]
+    })
 }
 
 /// Timer interrupts that arrived while ring 3 was running.
@@ -349,6 +399,14 @@ pub fn finish(frame: *mut TrapFrame, outcome: Outcome) -> *mut TrapFrame {
         table.outcomes[id] = Some(outcome);
         table.release(id);
         table.scheduler.exit();
+        let pid = table.pids[id];
+        crate::process::finished(pid, outcome);
+        for other in 0..MAX_THREADS {
+            if table.awaiting[other] == Some(pid) {
+                table.awaiting[other] = None;
+                table.scheduler.wake(other);
+            }
+        }
     });
     reschedule(frame)
 }

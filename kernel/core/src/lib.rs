@@ -8,11 +8,12 @@ pub mod elf;
 pub mod framebuffer;
 pub mod frames;
 pub mod ipc;
+pub mod process;
 pub mod scheduler;
 pub mod syscall;
 
 /// Version of the boot information contract understood by this crate.
-pub const BOOT_INFO_VERSION: u32 = 2;
+pub const BOOT_INFO_VERSION: u32 = 3;
 
 /// Values of [`MemoryRegion::kind`].
 pub mod memory_kind {
@@ -70,6 +71,9 @@ pub struct BootInfo {
     pub init_address: u64,
     /// Length of that file in bytes.
     pub init_length: u64,
+    /// The program `init` may spawn, same convention.
+    pub service_address: u64,
+    pub service_length: u64,
 }
 
 impl BootInfo {
@@ -95,6 +99,8 @@ mod tests {
             framebuffer: framebuffer::FramebufferInfo::NONE,
             init_address: 0,
             init_length: 0,
+            service_address: 0,
+            service_length: 0,
         };
         assert!(info.has_supported_version());
     }
@@ -116,6 +122,8 @@ mod tests {
             framebuffer: framebuffer::FramebufferInfo::NONE,
             init_address: 0,
             init_length: 0,
+            service_address: 0,
+            service_length: 0,
         };
         assert!(!info.has_supported_version());
     }

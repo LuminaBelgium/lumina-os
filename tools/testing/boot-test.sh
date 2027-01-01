@@ -26,7 +26,7 @@ check() {
 }
 
 check test-ok 33 "LUMINA OS" "Bootloader initialized" "Architecture: x86_64" "Firmware: UEFI" \
-    "Memory map acquired" "Kernel loading..." "LUMINA KERNEL" "Boot information v2 accepted" "Framebuffer: 1280x800" "init: pid" "init: exited cleanly" \
+    "Memory map acquired" "Kernel loading..." "LUMINA KERNEL" "Boot information v3 accepted" "Framebuffer: 1280x800" "init: pid" "init: exited cleanly" \
     "GDT and IDT loaded" "exception 3 (breakpoint)" "Physical memory:" "Paging: W^X enabled" \
     "Heap: self-test passed" "Timer: 10 ticks" "Threads: sleep and priority passed" \
     "Threads: preemption and register preservation passed" \
@@ -35,10 +35,11 @@ check test-ok 33 "LUMINA OS" "Bootloader initialized" "Architecture: x86_64" "Fi
     "IPC: blocking, ordering, rights and peer death passed" "Kernel initialized"
 # init is mandatory and validated before anything runs.
 check test-noinit 35 "IPC: blocking" "init: missing"
+check test-noservice 35 "user[1]: init: starting" "init: failed"
 check test-badinit 35 "init: rejected: BadMagic"
 # Without a display adapter the kernel still boots, on serial only.
 cp "$build/test-ok.img" "$build/test-nodisplay.img"
-QEMU_EXTRA="-vga none" check test-nodisplay 33 "Framebuffer: unavailable" "init: exited cleanly"
+QEMU_EXTRA="-vga none" check test-nodisplay 33 "Framebuffer: unavailable" "init: service ready over IPC" "init: service restarted and reaped" "init: exited cleanly"
 check test-fault 35 "FATAL exception 6"
 # Each protection must actually fault, with the exact page-fault error code.
 check test-write-text 35 "FATAL exception 14, error 0x3,"
