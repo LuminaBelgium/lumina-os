@@ -20,7 +20,9 @@ Rust comes from [rustup](https://rustup.rs); `rust-toolchain.toml` selects the v
 Plain `cargo build` / `cargo test` cover `kernel/core` only: the loader and kernel need bare-metal targets. The website build is independent.
 
 ## Boot tests
-`make boot-test` boots eight images and checks serial output and QEMU exit status: a normal boot, a missing kernel, and six deliberate faults (invalid opcode, write to code, execution of data, null read, boot stack overflow, thread stack overflow). Logs are in `build/*.log`.
+`make boot-test` boots eleven images and checks serial output and QEMU exit status: a normal boot, a missing kernel, a missing init, an invalid init, no display adapter, and six deliberate faults (invalid opcode, write to code, execution of data, null read, boot stack overflow, thread stack overflow). Logs are in `build/*.log`.
+
+`make run` boots on serial only. `make screenshot` (needs python3) captures the display. To watch it in a window: `QEMU_CONSOLE="-serial stdio -display gtk" make run`.
 
 ## Debugging
 ```sh

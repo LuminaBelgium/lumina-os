@@ -21,6 +21,8 @@ Lumina is not production-ready and must not be used as a host operating system. 
 
 See [the roadmap](docs/roadmap/0.1.0.md) for the initial milestones and [the architecture overview](docs/architecture/overview.md) for the proposed design. For pre-development readiness, consult the [business plan](docs/strategy/business-plan-draft.md), [pre-development checklist](docs/strategy/pre-development-checklist.md), [brand clearance log](docs/brand/name-clearance-log.md), and [legal/IP dossier](docs/legal/README.md).
 
+The kernel draws its own boot screen ([details](docs/kernel/GRAPHICS.md)), loads `init` from ELF64 ([details](docs/kernel/USERSPACE.md)) and has no desktop yet ([plan](docs/desktop/ARCHITECTURE.md)). QEMU only.
+
 ## Repository layout
 
 ```text
