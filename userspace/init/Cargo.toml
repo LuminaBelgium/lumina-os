@@ -20,5 +20,11 @@ path = "src/service.rs"
 test = false
 bench = false
 
+[[bin]]
+name = "lumina-display"
+path = "src/display.rs"
+test = false
+bench = false
+
 [lints]
 workspace = true

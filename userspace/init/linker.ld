@@ -5,7 +5,8 @@ PHDRS {
     data   PT_LOAD FLAGS(6);
 }
 SECTIONS {
-    . = 0x8000000000;
+    /* Above the stack and its guard pages, below the shared memory window. */
+    . = 0x8000020000;
     .text   : { *(.text.entry) *(.text .text.*) } :text
     . = ALIGN(4K);
     .rodata : { *(.rodata .rodata.*) } :rodata

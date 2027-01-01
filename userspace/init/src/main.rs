@@ -83,6 +83,33 @@ fn share_with_reader(try_write: bool) {
     }
 }
 
+/// Starts the display server, asks it to draw, then to stop.
+fn run_display() {
+    let pid = spawn(abi::PROGRAM_DISPLAY, RECEIVE);
+    if pid <= 0 {
+        exit(12);
+    }
+    for command in [b"desktop".as_slice(), b"quit"] {
+        // SAFETY: a readable message of that length.
+        let sent = unsafe {
+            syscall(
+                abi::SYS_SEND,
+                0,
+                command.as_ptr() as u64,
+                command.len() as u64,
+            )
+        };
+        if sent.0 != 0 {
+            exit(13);
+        }
+    }
+    match wait(pid as u64) {
+        (0, 0) => write("init: desktop drawn by the display server"),
+        (0, 2) => write("init: no display"),
+        _ => exit(14),
+    }
+}
+
 extern "C" fn main() -> ! {
     // SAFETY: takes no pointer.
     if unsafe { syscall(abi::SYS_ABI_VERSION, 0, 0, 0) }.0 != abi::ABI_VERSION as i64 {
@@ -102,5 +129,10 @@ extern "C" fn main() -> ! {
     write("init: 4096 bytes read through shared memory");
     share_with_reader(true);
     write("init: write to read-only memory was stopped");
+    // SAFETY: the call must be refused before the pointer is used.
+    if unsafe { syscall(abi::SYS_DISPLAY_MAP, 0, 0, 0) }.0 != abi::EPERM {
+        exit(15);
+    }
+    run_display();
     exit(0)
 }

@@ -160,7 +160,7 @@ impl<'a> Image<'a> {
 
 /// Most loadable segments, and pages, a user program may have.
 const MAX_USER_SEGMENTS: usize = 8;
-const MAX_USER_PAGES: u64 = 64;
+const MAX_USER_PAGES: u64 = 192;
 
 #[derive(Clone, Copy, Debug)]
 pub struct UserSegment<'a> {

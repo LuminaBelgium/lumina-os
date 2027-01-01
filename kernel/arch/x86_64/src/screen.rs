@@ -3,7 +3,7 @@
 //! No GPU acceleration: the processor draws every pixel.
 
 use core::ptr;
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use lumina_kernel_core::framebuffer::{gradient, Canvas, FramebufferInfo, TextSize, FORMAT_RGB};
 use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
@@ -22,6 +22,13 @@ const MIN_HEIGHT: u32 = 600;
 /// Front buffer for the failure banner, set once validated. 0 = none.
 static FRONT: AtomicU64 = AtomicU64::new(0);
 static SHAPE: AtomicU64 = AtomicU64::new(0);
+/// Set once user space owns the framebuffer.
+static HANDED_OVER: AtomicBool = AtomicBool::new(false);
+
+/// The kernel draws no more, except the failure band.
+pub fn hand_over() {
+    HANDED_OVER.store(true, Ordering::SeqCst);
+}
 
 #[derive(Clone, Copy)]
 pub enum Component {
@@ -122,6 +129,9 @@ impl Screen {
     }
 
     fn draw(&mut self) {
+        if HANDED_OVER.load(Ordering::SeqCst) {
+            return;
+        }
         let done = self.done;
         let Some(buffers) = self.buffers.as_mut() else {
             return;

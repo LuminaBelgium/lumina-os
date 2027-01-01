@@ -63,6 +63,7 @@ struct Loaded {
     /// Address and length of `init.elf`, zeros if absent.
     init: (u64, u64),
     service: (u64, u64),
+    display: (u64, u64),
 }
 
 /// Describes the GOP framebuffer, preferring 1280x800. No display is not an error.
@@ -156,6 +157,8 @@ fn load() -> Result<Loaded, &'static str> {
     )?;
     let init = load_program(cstr16!("\\lumina\\init.elf")).unwrap_or((0, 0));
     let service = load_program(cstr16!("\\lumina\\service.elf")).unwrap_or((0, 0));
+    let display = load_program(cstr16!("\\lumina\\display.elf")).unwrap_or((0, 0));
+    println!("display.elf: {} bytes", display.1);
     println!(
         "init.elf: {} bytes, service.elf: {} bytes",
         init.1, service.1
@@ -169,6 +172,7 @@ fn load() -> Result<Loaded, &'static str> {
         framebuffer,
         init,
         service,
+        display,
     })
 }
 
@@ -180,6 +184,7 @@ fn hand_over(loaded: Loaded) -> ! {
         framebuffer,
         init,
         service,
+        display,
     } = loaded;
     println!("Leaving boot services");
     // SAFETY: no boot-services resource is used after this call.
@@ -212,6 +217,8 @@ fn hand_over(loaded: Loaded) -> ! {
             init_length: init.1,
             service_address: service.0,
             service_length: service.1,
+            display_address: display.0,
+            display_length: display.1,
         });
         let entry: KernelEntry = core::mem::transmute(entry as usize);
         entry(info)

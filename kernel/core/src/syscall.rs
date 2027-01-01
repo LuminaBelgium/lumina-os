@@ -38,6 +38,29 @@ pub const SYS_SHARE: u64 = 12;
 /// message carried none. A plain receive drops the access carried.
 pub const SYS_RECEIVE_CAP: u64 = 13;
 
+/// `(pointer to DisplayInfo) -> 0`: maps the framebuffer and a back buffer. Only the
+/// display server may call it, once.
+pub const SYS_DISPLAY_MAP: u64 = 14;
+
+/// Boot program 1: the display server.
+pub const PROGRAM_DISPLAY: u64 = 1;
+/// Where the framebuffer and its back buffer are mapped, and the most each may cover.
+pub const DISPLAY_FRONT: u64 = USER_BASE + 0x40_0000;
+pub const DISPLAY_BACK: u64 = USER_BASE + 0x200_0000;
+pub const DISPLAY_MAX_BYTES: u64 = 0x100_0000;
+
+/// What [`SYS_DISPLAY_MAP`] writes.
+#[derive(Clone, Copy, Debug, Default)]
+#[repr(C)]
+pub struct DisplayInfo {
+    pub front: u64,
+    pub back: u64,
+    pub width: u32,
+    pub height: u32,
+    pub stride: u32,
+    pub format: u32,
+}
+
 /// Boot program 0: the test service.
 pub const PROGRAM_SERVICE: u64 = 0;
 

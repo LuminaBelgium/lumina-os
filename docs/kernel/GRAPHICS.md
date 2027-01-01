@@ -2,7 +2,7 @@
 
 ![Screen drawn by the kernel, captured in QEMU](boot-screen.png)
 
-Status: implemented, tested in QEMU/OVMF only.
+Status: implemented, tested in QEMU/OVMF only. This screen is shown during start-up; the [display server](../desktop/ARCHITECTURE.md) takes the framebuffer afterwards.
 
 - The loader asks GOP for 1280x800 (else keeps the current mode) and passes `FramebufferInfo` (address, size, width, height, stride in pixels, format) in `BootInfo` v2.
 - Only linear RGB/BGR modes are used. Bitmask and blit-only modes count as "no display".
@@ -16,4 +16,4 @@ Font: `noto-sans-mono-bitmap` (crate: MIT; glyphs: Noto Sans Mono, SIL OFL 1.1).
 
 Not done: resolution changes after boot, GPU drivers, keyboard and mouse, memory above 4 GiB, real hardware.
 
-`make screenshot` boots the image, saves `build/screen.ppm` and checks size and background colour.
+`make screenshot` boots the image, saves `build/screen.ppm` and checks size and the top bar colour of the desktop.

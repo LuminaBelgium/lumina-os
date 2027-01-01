@@ -65,6 +65,8 @@ struct Table {
     awaiting: [Option<u64>; MAX_THREADS],
     /// Which threads may start processes.
     spawners: [bool; MAX_THREADS],
+    /// The display server, until it has mapped the framebuffer.
+    display: [bool; MAX_THREADS],
     /// Shared memory each thread may map.
     memory: [MemoryHandles; MAX_THREADS],
 }
@@ -245,6 +247,7 @@ static mut TABLE: Table = Table {
     last_pid: 0,
     awaiting: [None; MAX_THREADS],
     spawners: [false; MAX_THREADS],
+    display: [false; MAX_THREADS],
     memory: [MemoryHandles::EMPTY; MAX_THREADS],
 };
 
@@ -342,6 +345,7 @@ pub fn spawn(priority: u8, entry: fn(u64), argument: u64) -> Option<usize> {
         table.roots[id] = 0;
         table.pids[id] = 0;
         table.spawners[id] = false;
+        table.display[id] = false;
         Some(id)
     })
 }
@@ -377,6 +381,7 @@ pub fn spawn_user(
         table.last_pid += 1;
         table.pids[id] = table.last_pid;
         table.spawners[id] = false;
+        table.display[id] = false;
         Some(table.last_pid as usize)
     })
 }
@@ -388,6 +393,20 @@ pub fn allow_spawn(pid: usize) {
             table.spawners[id] = true;
         }
     });
+}
+
+/// Lets process `pid` map the framebuffer.
+pub fn allow_display(pid: usize) {
+    with_table(|table| {
+        if let Some(id) = table.pids.iter().position(|&p| p == pid as u64) {
+            table.display[id] = true;
+        }
+    });
+}
+
+/// Consumes the running thread's right to the framebuffer.
+pub fn take_display() -> bool {
+    with_table(|table| core::mem::take(&mut table.display[table.scheduler.current()]))
 }
 
 /// Number of the running process and whether it may spawn.

@@ -14,7 +14,7 @@ pub mod shm;
 pub mod syscall;
 
 /// Version of the boot information contract understood by this crate.
-pub const BOOT_INFO_VERSION: u32 = 3;
+pub const BOOT_INFO_VERSION: u32 = 4;
 
 /// Values of [`MemoryRegion::kind`].
 pub mod memory_kind {
@@ -75,6 +75,9 @@ pub struct BootInfo {
     /// The program `init` may spawn, same convention.
     pub service_address: u64,
     pub service_length: u64,
+    /// The display server, same convention.
+    pub display_address: u64,
+    pub display_length: u64,
 }
 
 impl BootInfo {
@@ -102,6 +105,8 @@ mod tests {
             init_length: 0,
             service_address: 0,
             service_length: 0,
+            display_address: 0,
+            display_length: 0,
         };
         assert!(info.has_supported_version());
     }
@@ -125,6 +130,8 @@ mod tests {
             init_length: 0,
             service_address: 0,
             service_length: 0,
+            display_address: 0,
+            display_length: 0,
         };
         assert!(!info.has_supported_version());
     }

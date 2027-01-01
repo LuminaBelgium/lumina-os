@@ -6,29 +6,39 @@
 use core::ptr::addr_of_mut;
 
 use lumina_kernel_core::elf::UserImage;
+use lumina_kernel_core::framebuffer::FramebufferInfo;
 use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
 use lumina_kernel_core::ipc::{Capability, RECEIVE, SEND};
 use lumina_kernel_core::process::{Children, Wait};
 use lumina_kernel_core::shm::{window_of, Grant, Regions, MAX_PAGES, READ, WRITE};
-use lumina_kernel_core::syscall::{EINVAL, ENOMEM, EPERM, PROGRAM_SERVICE};
+use lumina_kernel_core::syscall::{
+    DISPLAY_BACK, DISPLAY_FRONT, DISPLAY_MAX_BYTES, EFAULT, EINVAL, ENOMEM, EPERM, PROGRAM_DISPLAY,
+};
 
-use crate::address_space::{self, AddressSpace};
+use crate::address_space::{self, copy_to_user, AddressSpace};
 use crate::cpu::without_interrupts;
 use crate::io::log;
+use crate::screen;
 use crate::thread::{self, Outcome};
 
 const MAX_CHILDREN: usize = 4;
 
 struct System {
     frames: Option<FrameAllocator<'static>>,
-    service: Option<&'static [u8]>,
+    /// Spawnable programs, by program number.
+    programs: [Option<&'static [u8]>; 2],
+    framebuffer: FramebufferInfo,
+    /// The framebuffer has one owner for the life of the system.
+    display_taken: bool,
     children: Children<AddressSpace, Outcome, MAX_CHILDREN>,
     regions: Regions,
 }
 
 static mut SYSTEM: System = System {
     frames: None,
-    service: None,
+    programs: [None; 2],
+    framebuffer: FramebufferInfo::NONE,
+    display_taken: false,
     children: Children::new(),
     regions: Regions::EMPTY,
 };
@@ -53,12 +63,18 @@ unsafe fn file(address: u64, length: u64) -> Option<&'static [u8]> {
 /// cannot be loaded or fails.
 ///
 /// # Safety
-/// Both pairs describe the loader's copies of the programs (or are zero). Call once,
+/// Every pair describes the loader's copies of the programs (or are zero). Call once,
 /// after `thread::init`.
-pub unsafe fn run_init(mut frames: FrameAllocator<'static>, init: (u64, u64), service: (u64, u64)) {
+pub unsafe fn run_init(
+    mut frames: FrameAllocator<'static>,
+    init: (u64, u64),
+    service: (u64, u64),
+    display: (u64, u64),
+    framebuffer: FramebufferInfo,
+) {
     // SAFETY (both): forwarded to the caller.
     let file_of_init = unsafe { file(init.0, init.1) }.expect("init: missing");
-    let service = unsafe { file(service.0, service.1) };
+    let programs = unsafe { [file(service.0, service.1), file(display.0, display.1)] };
     let image = match UserImage::parse(file_of_init) {
         Ok(image) => image,
         Err(error) => panic!("init: rejected: {error:?}"),
@@ -68,7 +84,8 @@ pub unsafe fn run_init(mut frames: FrameAllocator<'static>, init: (u64, u64), se
     let space = unsafe { AddressSpace::load(&mut frames, &image) }.expect("init: out of memory");
     with_system(|system| {
         system.frames = Some(frames);
-        system.service = service;
+        system.programs = programs;
+        system.framebuffer = framebuffer;
     });
     // SEND is held only so that init can delegate it.
     let capability = [Capability {
@@ -164,12 +181,12 @@ pub fn spawn(program: u64, handle: u64, rights: u64) -> i64 {
         return EPERM;
     };
     with_system(|system| {
-        let (Some(frames), Some(file)) = (system.frames.as_mut(), system.service) else {
+        let file = usize::try_from(program)
+            .ok()
+            .and_then(|index| system.programs.get(index).copied().flatten());
+        let (Some(frames), Some(file)) = (system.frames.as_mut(), file) else {
             return EINVAL;
         };
-        if program != PROGRAM_SERVICE {
-            return EINVAL;
-        }
         let Ok(image) = UserImage::parse(file) else {
             return EINVAL;
         };
@@ -187,7 +204,57 @@ pub fn spawn(program: u64, handle: u64, rights: u64) -> i64 {
         };
         // Cannot fail: room was checked and interrupts stay masked.
         let _ = system.children.insert(parent, pid as u64, space);
+        if program == PROGRAM_DISPLAY {
+            thread::allow_display(pid);
+        }
         pid as i64
+    })
+}
+
+/// The display mapping system call: the kernel stops drawing from here on.
+pub fn map_display(pointer: u64) -> i64 {
+    if !thread::take_display() {
+        return EPERM;
+    }
+    with_system(|system| {
+        let info = system.framebuffer;
+        let Some(frames) = system.frames.as_mut() else {
+            return ENOMEM;
+        };
+        let bytes = u64::from(info.stride) * u64::from(info.height) * 4;
+        if system.display_taken {
+            return EPERM;
+        }
+        if info.validate(1 << 32).is_err()
+            || !info.address.is_multiple_of(FRAME_SIZE)
+            || bytes > DISPLAY_MAX_BYTES
+        {
+            return EINVAL;
+        }
+        let pages = bytes.div_ceil(FRAME_SIZE);
+        // Back buffer, plus a margin for page tables.
+        if frames.free_frames() < pages + 32 {
+            return ENOMEM;
+        }
+        let mut out = [0u8; 32];
+        for (chunk, value) in out[..16].chunks_mut(8).zip([DISPLAY_FRONT, DISPLAY_BACK]) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        let shape = [info.width, info.height, info.stride, info.format];
+        for (chunk, value) in out[16..].chunks_mut(4).zip(shape) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        // A bad pointer changes nothing else.
+        if copy_to_user(pointer, &out).is_err() {
+            return EFAULT;
+        }
+        if !address_space::map_display(frames, info.address, pages) {
+            return ENOMEM;
+        }
+        system.display_taken = true;
+        screen::hand_over();
+        log!("display: framebuffer handed to user space");
+        0
     })
 }
 

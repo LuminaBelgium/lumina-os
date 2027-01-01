@@ -8,7 +8,9 @@ use core::ptr;
 
 use lumina_kernel_core::elf::UserImage;
 use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
-use lumina_kernel_core::syscall::{in_user_window, USER_BASE, USER_STACK};
+use lumina_kernel_core::syscall::{
+    in_user_window, DISPLAY_BACK, DISPLAY_FRONT, DISPLAY_MAX_BYTES, USER_BASE, USER_STACK,
+};
 
 use crate::paging;
 
@@ -161,14 +163,24 @@ impl AddressSpace {
     /// # Safety
     /// No thread may run in this space again, and it must not be the active one.
     pub unsafe fn destroy(self, allocator: &mut FrameAllocator) {
+        let [pml4, pdpt, directory, _] = self.tables;
         for i in 0..512 {
-            // SAFETY: the page table frame of this space.
-            let entry = unsafe { (self.tables[3] as *const u64).add(i).read() };
-            if entry & PRESENT != 0 && entry & SHARED == 0 {
-                allocator.free(entry & ADDRESS, 1).expect("user frame");
+            // SAFETY: the page directory frame of this space.
+            let table = unsafe { (directory as *const u64).add(i).read() };
+            if table & PRESENT == 0 {
+                continue;
             }
+            let table = table & ADDRESS;
+            for j in 0..512 {
+                // SAFETY: a page table frame of this space.
+                let entry = unsafe { (table as *const u64).add(j).read() };
+                if entry & PRESENT != 0 && entry & SHARED == 0 {
+                    allocator.free(entry & ADDRESS, 1).expect("user frame");
+                }
+            }
+            allocator.free(table, 1).expect("page table frame");
         }
-        for frame in self.tables {
+        for frame in [pml4, pdpt, directory] {
             allocator.free(frame, 1).expect("page table frame");
         }
     }
@@ -202,6 +214,58 @@ pub fn map_shared(address: u64, frame: u64, pages: u64, writable: bool) {
                 .write((frame + page * FRAME_SIZE) | flags);
         }
     }
+}
+
+/// Maps the framebuffer's `pages` and as many fresh back buffer pages into the active
+/// user space. `false` if memory runs out; what was mapped is freed with the space.
+pub fn map_display(allocator: &mut FrameAllocator, framebuffer: u64, pages: u64) -> bool {
+    assert!(pages * FRAME_SIZE <= DISPLAY_MAX_BYTES, "display too large");
+    let mut entry: u64;
+    // SAFETY: reading CR3 has no side effects.
+    unsafe { asm!("mov {}, cr3", out(reg) entry, options(nomem, nostack)) };
+    for shift in [39, 30] {
+        let slot = (entry & ADDRESS) as *const u64;
+        // SAFETY: the upper tables of the active user space.
+        entry = unsafe { slot.add(index(DISPLAY_FRONT, shift)).read() };
+        assert!(entry & PRESENT != 0, "not a user address space");
+    }
+    let directory = (entry & ADDRESS) as *mut u64;
+    let flags = PRESENT | USER | WRITABLE | NO_EXECUTE;
+    for page in 0..pages {
+        for (address, physical) in [
+            (DISPLAY_FRONT, Some(framebuffer + page * FRAME_SIZE)),
+            (DISPLAY_BACK, None),
+        ] {
+            let address = address + page * FRAME_SIZE;
+            // SAFETY: the directory of the active space, index below 512.
+            let slot = unsafe { directory.add(index(address, 21)) };
+            // SAFETY: as above.
+            let mut table = unsafe { slot.read() };
+            if table & PRESENT == 0 {
+                let Some(frame) = zeroed(allocator) else {
+                    return false;
+                };
+                table = frame | PRESENT | WRITABLE | USER;
+                // SAFETY: as above.
+                unsafe { slot.write(table) };
+            }
+            let value = match physical {
+                // Device memory: never returned to the allocator.
+                Some(physical) => physical | flags | SHARED,
+                None => match zeroed(allocator) {
+                    Some(frame) => frame | flags,
+                    None => return false,
+                },
+            };
+            // SAFETY: a page table of this space; not-present becoming present.
+            unsafe {
+                ((table & ADDRESS) as *mut u64)
+                    .add(index(address, 12))
+                    .write(value)
+            };
+        }
+    }
+    true
 }
 
 /// The physical address behind `address` in the active space, if every level of the

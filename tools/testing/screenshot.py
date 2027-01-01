@@ -30,9 +30,9 @@ with serial.open("wb") as log:
 magic, size, _, pixels = out.read_bytes().split(b"\n", 3)
 width, height = map(int, size.split())
 colours = {pixels[i:i + 3] for i in range(0, len(pixels), 3)}
-# Top centre is untouched background: #080A12 proves format and channel order.
+# Top centre is the opaque top bar drawn by the display server: #151A2E.
 top = pixels[(width // 2) * 3:(width // 2) * 3 + 3]
 assert magic == b"P6" and (width, height) == (1280, 800), (magic, width, height)
-assert top == bytes((0x08, 0x0A, 0x12)), f"background is {top.hex()}"
+assert top == bytes((0x15, 0x1A, 0x2E)), f"top bar is {top.hex()}"
 assert len(colours) > 500, f"only {len(colours)} colours"
-print(f"PASS screenshot {width}x{height}, background #080A12, {len(colours)} colours")
+print(f"PASS screenshot {width}x{height}, top bar #151A2E, {len(colours)} colours")

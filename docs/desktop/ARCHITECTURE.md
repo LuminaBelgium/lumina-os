@@ -1,6 +1,10 @@
 # Desktop architecture
 
-Status: **planned**. Nothing below is implemented. The web prototype and the native desktop share design tokens only.
+Status: a first **display server** is implemented and tested in QEMU. Everything else is planned.
+
+![Static desktop drawn by the display server](first-desktop.png)
+
+`display.elf` (boot program 1) calls `SYS_DISPLAY_MAP` once: the kernel maps the framebuffer and a private back buffer into it and stops drawing (except the failure band). The right is tied to boot program 1 by the kernel; it is not a transferable capability. The scene is static: no client surfaces, no input, dock tiles do nothing, and the server exits on `quit`, leaving its last frame on screen. The web prototype and the native desktop share design tokens only.
 
 All of it runs in user space; the kernel provides memory, IPC and interrupts.
 

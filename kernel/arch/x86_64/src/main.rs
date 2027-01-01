@@ -124,6 +124,8 @@ extern "sysv64" fn kernel_main(info: *const BootInfo) -> ! {
             frames,
             (info.init_address, info.init_length),
             (info.service_address, info.service_length),
+            (info.display_address, info.display_length),
+            info.framebuffer,
         )
     };
     screen.ready(Component::Init);
