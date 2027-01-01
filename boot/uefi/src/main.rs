@@ -13,6 +13,8 @@ use uefi::mem::memory_map::MemoryMap;
 use uefi::prelude::*;
 use uefi::{cstr16, println, system};
 
+/// The kernel identity-maps the first 4 GiB only.
+const HANDOVER_LIMIT: u64 = 0xffff_ffff;
 /// Capacity of the region array handed to the kernel.
 const MAX_REGIONS: usize = 1024;
 
@@ -86,12 +88,12 @@ fn load() -> Result<(u64, *mut BootInfo, *mut MemoryRegion), &'static str> {
     println!("Kernel loaded at {base:#x}, entry {:#x}", image.entry);
 
     let info = allocate(
-        AllocateType::AnyPages,
+        AllocateType::MaxAddress(HANDOVER_LIMIT),
         MemoryType::LOADER_DATA,
         size_of::<BootInfo>(),
     )?;
     let regions = allocate(
-        AllocateType::AnyPages,
+        AllocateType::MaxAddress(HANDOVER_LIMIT),
         MemoryType::LOADER_DATA,
         MAX_REGIONS * size_of::<MemoryRegion>(),
     )?;

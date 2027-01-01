@@ -5,6 +5,7 @@
 //! This crate is a compile-checked starting point, not a bootable kernel.
 
 pub mod elf;
+pub mod frames;
 
 /// Version of the boot information contract understood by this crate.
 pub const BOOT_INFO_VERSION: u32 = 1;

@@ -1,12 +1,39 @@
-//! GDT and IDT for the bootstrap processor. Hardware interrupts stay masked.
+//! GDT, TSS and IDT for the bootstrap processor.
 
 use core::arch::{asm, global_asm};
 use core::ptr::{addr_of, addr_of_mut};
 
 use crate::io::{log, stop};
+use crate::timer;
 
-/// Null, 64-bit kernel code (0x08), kernel data (0x10).
-static GDT: [u64; 3] = [0, 0x00af_9a00_0000_ffff, 0x00cf_9200_0000_ffff];
+/// Null, 64-bit kernel code (0x08), kernel data (0x10), TSS (0x18, two slots).
+static mut GDT: [u64; 5] = [0, 0x00af_9a00_0000_ffff, 0x00cf_9200_0000_ffff, 0, 0];
+
+#[repr(C, packed(4))]
+struct Tss {
+    reserved0: u32,
+    privilege_stacks: [u64; 3],
+    reserved1: u64,
+    interrupt_stacks: [u64; 7],
+    reserved2: u64,
+    reserved3: u16,
+    io_map_base: u16,
+}
+
+static mut TSS: Tss = Tss {
+    reserved0: 0,
+    privilege_stacks: [0; 3],
+    reserved1: 0,
+    interrupt_stacks: [0; 7],
+    reserved2: 0,
+    reserved3: 0,
+    io_map_base: size_of::<Tss>() as u16, // no I/O bitmap
+};
+
+/// Known-good stack for double faults, e.g. after a kernel stack overflow.
+#[repr(C, align(16))]
+struct Stack([u8; 16 * 1024]);
+static mut DOUBLE_FAULT_STACK: Stack = Stack([0; 16 * 1024]);
 
 #[derive(Clone, Copy)]
 #[repr(C)]
@@ -30,8 +57,9 @@ const EMPTY: Gate = Gate {
     reserved: 0,
 };
 
-// Only the 32 CPU exception vectors: anything else would be a bug and faults as #GP.
-static mut IDT: [Gate; 32] = [EMPTY; 32];
+// 32 CPU exceptions and 16 PIC lines: anything else would be a bug and faults as #GP.
+const VECTORS: usize = 48;
+static mut IDT: [Gate; VECTORS] = [EMPTY; VECTORS];
 
 #[repr(C, packed)]
 struct TablePointer {
@@ -45,7 +73,7 @@ global_asm!(
     ".balign 16",
     "exception_stubs:",
     ".set vector, 0",
-    ".rept 32",
+    ".rept 48",
     ".balign 16",
     // Vectors 8, 10-14, 17, 21, 29, 30 push their own error code.
     ".if !((0x60227d00 >> vector) & 1)",
@@ -68,10 +96,14 @@ global_asm!(
     "pop rdi", "pop rsi", "pop rdx", "pop rcx", "pop rax",
     "add rsp, 16",
     "iretq",
-    handler = sym exception,
+    handler = sym interrupt,
 );
 
-extern "sysv64" fn exception(vector: u64, error: u64, rip: u64) {
+extern "sysv64" fn interrupt(vector: u64, error: u64, rip: u64) {
+    if vector >= timer::VECTOR {
+        timer::interrupt(vector);
+        return;
+    }
     if vector == 3 {
         log!("exception 3 (breakpoint) at {rip:#x}, resuming");
         return;
@@ -83,9 +115,7 @@ extern "sysv64" fn exception(vector: u64, error: u64, rip: u64) {
     stop(false);
 }
 
-/// Replaces the firmware's GDT and IDT.
-///
-/// shortcut: no TSS/IST, so a kernel stack overflow triple-faults; add one with paging.
+/// Replaces the firmware's GDT and IDT and installs the TSS.
 ///
 /// # Safety
 /// Call once, on the bootstrap processor, with interrupts disabled.
@@ -93,11 +123,29 @@ pub unsafe fn init() {
     extern "C" {
         static exception_stubs: u8;
     }
+    // SAFETY: single-threaded early boot; nothing else references these statics yet.
+    let (gdt_table, tss, idt) = unsafe {
+        (
+            &mut *addr_of_mut!(GDT),
+            &mut *addr_of_mut!(TSS),
+            &mut *addr_of_mut!(IDT),
+        )
+    };
+    let stack_top = addr_of!(DOUBLE_FAULT_STACK) as u64 + size_of::<Stack>() as u64;
+    tss.interrupt_stacks = [stack_top, 0, 0, 0, 0, 0, 0]; // IST1
+
+    let base = addr_of!(TSS) as u64;
+    gdt_table[3] = (size_of::<Tss>() as u64 - 1)
+        | (base & 0x00ff_ffff) << 16
+        | 0x89 << 40 // present, available 64-bit TSS
+        | (base >> 24 & 0xff) << 56;
+    gdt_table[4] = base >> 32;
+
     let gdt = TablePointer {
-        limit: (size_of_val(&GDT) - 1) as u16,
+        limit: (size_of::<[u64; 5]>() - 1) as u16,
         base: addr_of!(GDT) as u64,
     };
-    // SAFETY: the GDT is static and its selectors match the ones loaded here.
+    // SAFETY: the GDT and TSS are static and the selectors match the ones loaded here.
     unsafe {
         asm!(
             "lgdt [{gdt}]",
@@ -111,29 +159,29 @@ pub unsafe fn init() {
             "mov fs, {data:x}",
             "mov gs, {data:x}",
             "mov ss, {data:x}",
+            "ltr {tss:x}",
             gdt = in(reg) &gdt,
             tmp = out(reg) _,
             data = in(reg) 0x10u16,
+            tss = in(reg) 0x18u16,
         );
     }
 
     let stubs = addr_of!(exception_stubs) as u64;
-    // SAFETY: single-threaded early boot; nothing else references IDT yet.
-    let idt = unsafe { &mut *addr_of_mut!(IDT) };
     for (vector, gate) in idt.iter_mut().enumerate() {
         let address = stubs + 16 * vector as u64;
         *gate = Gate {
             offset_low: address as u16,
             selector: 0x08,
-            ist: 0,
-            flags: 0x8e, // present, ring 0, interrupt gate
+            ist: u8::from(vector == 8), // double fault runs on IST1
+            flags: 0x8e,                // present, ring 0, interrupt gate
             offset_mid: (address >> 16) as u16,
             offset_high: (address >> 32) as u32,
             reserved: 0,
         };
     }
     let pointer = TablePointer {
-        limit: (size_of::<[Gate; 32]>() - 1) as u16,
+        limit: (size_of::<[Gate; VECTORS]>() - 1) as u16,
         base: addr_of!(IDT) as u64,
     };
     // SAFETY: the IDT is static and fully initialised.

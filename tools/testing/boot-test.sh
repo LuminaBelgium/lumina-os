@@ -1,5 +1,5 @@
 #!/bin/sh
-# Boots the three test images and checks both serial output and QEMU exit status.
+# Boots the test images and checks both serial output and QEMU exit status.
 set -u
 build=$1
 here=$(dirname "$0")
@@ -27,8 +27,14 @@ check() {
 
 check test-ok 33 "LUMINA OS" "Bootloader initialized" "Architecture: x86_64" "Firmware: UEFI" \
     "Memory map acquired" "Kernel loading..." "LUMINA KERNEL" "Boot information v1 accepted" \
-    "GDT and IDT loaded" "exception 3 (breakpoint)" "Kernel initialized"
+    "GDT and IDT loaded" "exception 3 (breakpoint)" "Physical memory:" "Paging: W^X enabled" \
+    "Heap: self-test passed" "Timer: 10 ticks" "Kernel initialized"
 check test-fault 35 "FATAL exception 6"
+# Each protection must actually fault, with the exact page-fault error code.
+check test-write-text 35 "FATAL exception 14, error 0x3,"
+check test-exec-data 35 "FATAL exception 14, error 0x11,"
+check test-null-read 35 "FATAL exception 14, error 0x0,"
+check test-stack-overflow 35 "FATAL exception 8,"
 # The firmware keeps running after a loader error, so the timeout (124) is expected.
 check test-nokernel 124 'BOOT ERROR: cannot read \lumina\kernel.elf'
 exit $failed
