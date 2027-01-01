@@ -4,8 +4,8 @@ This page distinguishes design goals from implemented capabilities.
 
 | Area | Direction | Current status |
 |---|---|---|
-| Boot | UEFI, x86_64 first | Not implemented |
-| Kernel | Hybrid microkernel | Early Rust foundation only |
+| Boot | UEFI, x86_64 first | Implemented and tested in QEMU/OVMF only |
+| Kernel | Hybrid microkernel | Boots, serial log, GDT/IDT exceptions; no memory management yet |
 | ARM64 | Planned architecture target | Not implemented |
 | RISC-V | Long-term architecture target | Not implemented |
 | Memory and scheduling | Protected address spaces and preemption | Not implemented |

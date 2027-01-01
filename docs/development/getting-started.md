@@ -11,16 +11,8 @@ git clone https://github.com/LuminaBelgium/lumina-os.git
 cd lumina-os
 ```
 
-## Current Rust checks
-```powershell
-rustup update stable
-rustup component add rustfmt clippy
-cargo fmt --all -- --check
-cargo check --workspace
-cargo test --workspace
-```
-
-These checks validate the starter Rust workspace only. They do not produce a bootable operating system.
+## Build, test and run
+See [BUILDING.md](BUILDING.md). `make test` runs every check, including the QEMU boot tests.
 
 ## Safe testing
 Use QEMU for early boot experiments. Never test an experimental kernel as the host operating system or on a machine containing data you cannot afford to lose.

@@ -4,7 +4,7 @@
 
 Lumina is an independent operating-system project focused on security, modularity, maintainability, and a polished user experience.
 
-> **Project status:** early planning and foundation. No bootable kernel release exists yet. The initial implementation target is x86_64 with UEFI; ARM64 and RISC-V are planned architecture targets.
+> **Project status:** early development. A UEFI loader and a minimal kernel boot in QEMU; there is no release and no usable operating system yet. The initial implementation target is x86_64 with UEFI; ARM64 and RISC-V are planned architecture targets.
 
 ## Project goals
 
@@ -17,7 +17,7 @@ Lumina is an independent operating-system project focused on security, modularit
 
 ## Current status
 
-Lumina is not production-ready and must not be used as a host operating system. The repository currently contains project documentation, CI configuration, and a minimal compile-checked Rust kernel-core crate. Milestones will be marked complete only when their implementation and tests exist.
+Lumina is not production-ready and must not be used as a host operating system. The repository contains a UEFI x86_64 loader, a minimal Rust kernel (serial log, panic handler, GDT/IDT exceptions), boot tests and project documentation. Milestones will be marked complete only when their implementation and tests exist.
 
 See [the roadmap](docs/roadmap/0.1.0.md) for the initial milestones and [the architecture overview](docs/architecture/overview.md) for the proposed design. For pre-development readiness, consult the [business plan](docs/strategy/business-plan-draft.md), [pre-development checklist](docs/strategy/pre-development-checklist.md), [brand clearance log](docs/brand/name-clearance-log.md), and [legal/IP dossier](docs/legal/README.md).
 
@@ -25,27 +25,32 @@ See [the roadmap](docs/roadmap/0.1.0.md) for the initial milestones and [the arc
 
 ```text
 .
+├── boot/uefi/            # UEFI x86_64 loader
+├── kernel/core/          # Architecture-independent no_std code (BootInfo, ELF reader)
+├── kernel/arch/x86_64/   # x86_64 kernel
+├── tools/                # Image build and QEMU test scripts
+├── website/              # React site, independent from the kernel build
 ├── docs/                 # Project, architecture, security and development docs
-├── kernel/               # Kernel implementation (planned)
-├── boot/                 # UEFI boot components (planned)
-├── kernel/core/          # Architecture-independent no_std kernel foundations
-├── tools/                # Developer tools and scripts
-├── .github/              # Contribution templates and CI
-├── Cargo.toml            # Rust workspace
-└── README.md
+└── Makefile
 ```
 
-## Getting started
+## Quick start
 
-At this stage, start by reading:
+```sh
+make prereqs   # check tools
+make run       # build and boot in QEMU (serial output in the terminal)
+make test      # lint, unit tests, boot tests
+```
+
+Details: [BUILDING.md](docs/development/BUILDING.md) and [BOOT_PROCESS.md](docs/kernel/BOOT_PROCESS.md).
+
+## Further reading
 
 1. [Project vision](docs/vision/project-vision.md)
 2. [Architecture overview](docs/architecture/overview.md)
 3. [Security model](docs/security/security-model.md)
 4. [Roadmap for 0.1.0](docs/roadmap/0.1.0.md)
 5. [Development guide](docs/development/getting-started.md)
-
-No kernel build is available yet. Do not expect `cargo build` to produce a bootable image at this stage.
 
 ## Contributing
 

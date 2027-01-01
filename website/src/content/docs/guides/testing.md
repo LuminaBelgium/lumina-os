@@ -21,9 +21,7 @@ Un système d'exploitation ne devient pas fiable parce qu'il compile une fois. L
 La CI du workspace Rust exécute actuellement :
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+make test
 ```
 
 Ces contrôles sont utiles, mais ne valident pas encore le démarrage UEFI, le comportement d'un noyau complet ou les pilotes matériels.

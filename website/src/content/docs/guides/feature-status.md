@@ -22,10 +22,10 @@ Cette page distingue le code présent dans le dépôt des objectifs à long term
 
 | Élément | État |
 |---|---|
-| Chargeur UEFI | Non implémenté |
-| Noyau amorçable | Non disponible |
+| Chargeur UEFI | Testé dans QEMU/OVMF uniquement |
+| Noyau amorçable | Noyau minimal testé dans QEMU/OVMF |
 | Gestion mémoire complète | À développer |
-| Interruptions et exceptions | À développer |
+| Interruptions et exceptions | Exceptions CPU seulement |
 | Ordonnanceur préemptif | À développer |
 | IPC utilisable | À développer |
 | Support multicœur | À développer |

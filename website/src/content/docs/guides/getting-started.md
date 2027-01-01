@@ -36,9 +36,7 @@ Le dépôt sépare les composants du noyau, la documentation, les politiques du 
 Depuis la racine du dépôt, les contrôles de base configurés dans la CI sont :
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+make test
 ```
 
 Ces commandes vérifient le workspace Rust actuel. Elles ne prouvent pas qu'un noyau démarre sur du matériel réel.
