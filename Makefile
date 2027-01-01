@@ -10,7 +10,7 @@ KERNEL := target/x86_64-unknown-none/release/lumina-kernel
 BUILD_KERNEL = $(CARGO) build $(TARGET_FLAGS) --release -p lumina-kernel --target x86_64-unknown-none
 
 # Kernel builds that must die in a specific way (see tools/testing/boot-test.sh).
-FAULTS := fault write-text exec-data null-read stack-overflow
+FAULTS := fault write-text exec-data null-read stack-overflow thread-overflow
 
 .PHONY: prereqs loader kernel boot-image run debug check test boot-test clean
 

@@ -54,7 +54,10 @@ impl fmt::Write for Serial {
 macro_rules! log {
     ($($arg:tt)*) => {{
         use core::fmt::Write as _;
-        let _ = writeln!($crate::io::Serial, $($arg)*);
+        // Masked so that two threads cannot interleave their lines.
+        $crate::cpu::without_interrupts(|| {
+            let _ = writeln!($crate::io::Serial, $($arg)*);
+        });
     }};
 }
 pub(crate) use log;

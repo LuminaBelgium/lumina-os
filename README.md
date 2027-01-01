@@ -17,7 +17,7 @@ Lumina is an independent operating-system project focused on security, modularit
 
 ## Current status
 
-Lumina is not production-ready and must not be used as a host operating system. The repository contains a UEFI x86_64 loader, a small Rust kernel (serial log, exceptions, timer interrupt, W^X paging, frame allocator, heap), boot tests and project documentation. Milestones will be marked complete only when their implementation and tests exist.
+Lumina is not production-ready and must not be used as a host operating system. The repository contains a UEFI x86_64 loader, a small Rust kernel (serial log, exceptions, timer interrupt, W^X paging, frame allocator, heap, preemptive kernel threads), boot tests and project documentation. Milestones will be marked complete only when their implementation and tests exist.
 
 See [the roadmap](docs/roadmap/0.1.0.md) for the initial milestones and [the architecture overview](docs/architecture/overview.md) for the proposed design. For pre-development readiness, consult the [business plan](docs/strategy/business-plan-draft.md), [pre-development checklist](docs/strategy/pre-development-checklist.md), [brand clearance log](docs/brand/name-clearance-log.md), and [legal/IP dossier](docs/legal/README.md).
 

@@ -26,7 +26,7 @@ Cette page distingue le code présent dans le dépôt des objectifs à long term
 | Noyau amorçable | Noyau minimal testé dans QEMU/OVMF |
 | Gestion mémoire complète | Partielle : noyau seulement, QEMU uniquement |
 | Interruptions et exceptions | Exceptions et timer, QEMU uniquement |
-| Ordonnanceur préemptif | À développer |
+| Ordonnanceur préemptif | Threads noyau, un seul processeur, QEMU uniquement |
 | IPC utilisable | À développer |
 | Support multicœur | À développer |
 

@@ -8,6 +8,8 @@ mod cpu;
 mod io;
 mod memory;
 mod paging;
+mod selftest;
+mod thread;
 mod timer;
 
 use alloc::boxed::Box;
@@ -87,6 +89,10 @@ extern "sysv64" fn kernel_main(info: *const BootInfo) -> ! {
     timer::wait(10);
     log!("Timer: 10 ticks at {} Hz", timer::HZ);
 
+    // SAFETY: called once, after paging and before any thread exists.
+    unsafe { thread::init() };
+    selftest::run();
+
     trigger_test_fault();
 
     log!("Kernel initialized, halting");
@@ -150,6 +156,17 @@ fn trigger_test_fault() {
             overflow(depth + 1) + frame[0]
         }
         core::hint::black_box(overflow(0));
+    }
+    #[cfg(feature = "test-thread-overflow")]
+    {
+        #[allow(unconditional_recursion)]
+        fn overflow(depth: u64) {
+            let frame = core::hint::black_box([depth; 64]);
+            overflow(depth + 1);
+            core::hint::black_box(frame);
+        }
+        thread::spawn(1, overflow, 0).expect("no thread slot");
+        thread::run_until_all_exit();
     }
 }
 

@@ -2,10 +2,11 @@
 #![forbid(unsafe_code)]
 
 //! Architecture-independent foundations for Lumina's kernel.
-//! This crate is a compile-checked starting point, not a bootable kernel.
+//! No hardware access here: everything in this crate is unit-tested on the host.
 
 pub mod elf;
 pub mod frames;
+pub mod scheduler;
 
 /// Version of the boot information contract understood by this crate.
 pub const BOOT_INFO_VERSION: u32 = 1;

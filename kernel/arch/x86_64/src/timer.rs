@@ -64,11 +64,21 @@ pub fn interrupt(vector: u64) {
     // Spurious IRQ 7 takes no end-of-interrupt; all other lines are masked.
 }
 
+/// Timer interrupts received since [`init`].
+pub fn ticks() -> u64 {
+    TICKS.load(Ordering::Relaxed)
+}
+
+/// Halts until the next interrupt. Returns with interrupts off.
+pub fn idle() {
+    // SAFETY: `sti` takes effect after `hlt` starts, so no wake-up is lost;
+    // the IDT handles every vector that can fire.
+    unsafe { asm!("sti", "hlt", "cli") };
+}
+
 /// Sleeps until `ticks` timer interrupts have arrived. Returns with interrupts off.
 pub fn wait(ticks: u64) {
     while TICKS.load(Ordering::Relaxed) < ticks {
-        // SAFETY: `sti` takes effect after `hlt` starts, so no wake-up is lost;
-        // the IDT handles every vector that can fire.
-        unsafe { asm!("sti", "hlt", "cli") };
+        idle();
     }
 }

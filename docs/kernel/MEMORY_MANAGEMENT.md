@@ -11,13 +11,13 @@ The kernel replaces the firmware tables with an identity map of the first 4 GiB 
 | page 0 | unmapped |
 | kernel code | read, execute |
 | kernel read-only data | read |
-| stack guard page | unmapped |
+| stack guard pages (boot and threads) | unmapped |
 | everything else | read, write, no-execute |
 
 `CR0.WP` and `EFER.NXE` are set. The boot tests write to code, execute data, read address 0 and overflow the stack, and check the exact fault each produces.
 
 ## Heap
-1 MiB of contiguous frames managed by `linked_list_allocator` (MIT/Apache-2.0). Fallible allocations (`try_reserve`) report exhaustion; infallible ones panic.
+1 MiB of contiguous frames managed by `linked_list_allocator` (MIT/Apache-2.0). The lock is held with interrupts masked. Fallible allocations (`try_reserve`) report exhaustion; infallible ones panic.
 
 ## Limitations
 - One address space: no per-process tables and no user/kernel separation yet.

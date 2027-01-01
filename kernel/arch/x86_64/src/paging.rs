@@ -1,7 +1,7 @@
 //! The kernel's own page tables: identity map of the first 4 GiB with W^X.
 //!
 //! * kernel code is read + execute, read-only data is read-only, everything else is no-execute
-//! * page 0 and the page below the boot stack are unmapped
+//! * page 0 and the page below each kernel stack are unmapped
 
 use core::arch::asm;
 use core::ptr::addr_of_mut;
@@ -104,5 +104,28 @@ pub unsafe fn init() {
             out("eax") _, out("ecx") _, out("edx") _,
             options(nostack),
         );
+    }
+}
+
+/// Whether `address` lies in the unmapped page below the boot stack.
+pub fn is_boot_stack_guard(address: u64) -> bool {
+    let guard = core::ptr::addr_of!(__stack_guard) as u64;
+    (guard..guard + PAGE).contains(&address)
+}
+
+/// Unmaps one 4 KiB page of the kernel's 2 MiB block, to guard a thread stack.
+///
+/// # Safety
+/// Call after [`init`], on a page that nothing will access again.
+pub unsafe fn unmap_kernel_page(address: u64) {
+    assert!(
+        address.is_multiple_of(PAGE) && (HUGE_PAGE..2 * HUGE_PAGE).contains(&address),
+        "not a page of the kernel block"
+    );
+    // SAFETY: single processor; one aligned entry is cleared and its translation flushed.
+    unsafe {
+        let table = addr_of_mut!(SMALL[1]);
+        (*table).0[((address - HUGE_PAGE) / PAGE) as usize] = 0;
+        asm!("invlpg [{}]", in(reg) address, options(nostack));
     }
 }

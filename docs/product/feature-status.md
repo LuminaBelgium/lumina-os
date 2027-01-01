@@ -9,7 +9,7 @@ This page distinguishes design goals from implemented capabilities.
 | ARM64 | Planned architecture target | Not implemented |
 | RISC-V | Long-term architecture target | Not implemented |
 | Memory | Protected address spaces | Frame allocator, kernel W^X paging and heap; no address spaces |
-| Scheduling | Preemptive | Not implemented |
+| Scheduling | Preemptive | Kernel threads, priority round-robin, sleep; QEMU only, single processor |
 | IPC | Typed, capability-mediated communication | Design stage |
 | Drivers | Prefer isolated user-space drivers | Design stage |
 | Storage | Existing formats first, native LuminaFS later | Design stage |
