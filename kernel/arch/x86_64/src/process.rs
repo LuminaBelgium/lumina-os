@@ -211,6 +211,30 @@ pub fn spawn(program: u64, handle: u64, rights: u64) -> i64 {
     })
 }
 
+/// The status system call.
+pub fn status(pointer: u64) -> i64 {
+    with_system(|system| {
+        let Some(frames) = system.frames.as_ref() else {
+            return ENOMEM;
+        };
+        let time = crate::io::clock().unwrap_or_default();
+        let values = [
+            time.year,
+            time.month,
+            time.day,
+            time.hour,
+            time.minute,
+            (frames.free_frames() * FRAME_SIZE / (1024 * 1024)) as u32,
+            u32::from(cfg!(feature = "autoquit")),
+        ];
+        let mut out = [0u8; 28];
+        for (chunk, value) in out.chunks_mut(4).zip(values) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        copy_to_user(pointer, &out).map_or(EFAULT, |()| 0)
+    })
+}
+
 /// The display mapping system call: the kernel stops drawing from here on.
 pub fn map_display(pointer: u64) -> i64 {
     if !thread::take_display() {
@@ -233,7 +257,7 @@ pub fn map_display(pointer: u64) -> i64 {
         }
         let pages = bytes.div_ceil(FRAME_SIZE);
         // Back buffer, plus a margin for page tables.
-        if frames.free_frames() < pages + 32 {
+        if frames.free_frames() < 2 * pages + 32 {
             return ENOMEM;
         }
         let mut out = [0u8; 56];
@@ -265,6 +289,7 @@ pub fn map_display(pointer: u64) -> i64 {
             return ENOMEM;
         }
         system.display_taken = true;
+        crate::input::start(thread::current());
         screen::hand_over();
         log!("display: framebuffer handed to user space");
         0

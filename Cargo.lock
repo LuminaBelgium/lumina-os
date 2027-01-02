@@ -51,6 +51,7 @@ name = "lumina-init"
 version = "0.1.0"
 dependencies = [
  "lumina-kernel-core",
+ "lumina-wm",
 ]
 
 [[package]]
@@ -67,6 +68,10 @@ version = "0.1.0"
 dependencies = [
  "noto-sans-mono-bitmap",
 ]
+
+[[package]]
+name = "lumina-wm"
+version = "0.1.0"
 
 [[package]]
 name = "noto-sans-mono-bitmap"

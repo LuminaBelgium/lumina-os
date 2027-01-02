@@ -1,276 +1,187 @@
-//! The display server. It owns the framebuffer, draws into the back buffer and copies
-//! it whole. Commands arrive on handle 0: `desktop`, `quit`.
+//! The display server. It owns the framebuffer and the input bytes, and runs the
+//! desktop until the user shuts down. Commands arrive on handle 0: `desktop`, `quit`.
 //!
-//! shortcut: no client surfaces yet; the desktop is a static scene.
+//! shortcut: the shell and applications are modules of this process, not clients of it;
+//! they become processes once there is a client surface protocol over shared memory.
 #![no_std]
 #![no_main]
 
+mod desktop;
 mod rt;
 
-use core::fmt::Write;
-use lumina_kernel_core::framebuffer::{gradient, Canvas, FramebufferInfo, TextSize};
+use desktop::gfx::Surface;
+use desktop::shell::{cursor, trace, Shell, WIDTH};
+use lumina_kernel_core::framebuffer::FORMAT_RGB;
 use lumina_kernel_core::syscall as abi;
+use lumina_wm::Rect;
 
-const NIGHT: u32 = 0x151a2e;
-const WHITE: u32 = 0xf5f7ff;
-const MUTED: u32 = 0x8a90ad;
-const BRAND: [u32; 3] = [0x8b20f5, 0x365bff, 0x00c8f0];
+/// The state is too big for the single stack page.
+static mut SHELL: Shell = Shell::new();
 
-/// One 32x32 alpha mask per icon, in the order of `tools/build/icons.py`.
-static ICONS: &[u8] = include_bytes!("icons.bin");
-const MONITOR: usize = 0;
-const FOLDER: usize = 1;
-const TRASH: usize = 2;
-const GLOBE: usize = 3;
-const STORE: usize = 4;
-const SETTINGS: usize = 5;
-const TERMINAL: usize = 6;
-const MUSIC: usize = 7;
-const PHOTOS: usize = 8;
-const VIDEO: usize = 9;
-const NOTES: usize = 10;
+const CURSOR: Rect = Rect::new(0, 0, 12, 19);
 
-fn icon(canvas: &mut Canvas, index: usize, x: i32, y: i32, colour: u32) {
-    let Some(mask) = ICONS.get(index * 1024..(index + 1) * 1024) else {
-        return;
-    };
-    for (i, &a) in mask.iter().enumerate() {
-        let alpha = u32::from(a) + u32::from(a >> 7);
-        canvas.blend(x + i as i32 % 32, y + i as i32 / 32, colour, alpha);
-    }
+struct Screen {
+    info: abi::DisplayInfo,
+    drawn: (i32, i32),
 }
 
-/// A smooth wave across the screen: a crest line and a fading veil under it.
-fn ribbon(canvas: &mut Canvas, width: i32, base: i32, height: i32, phase: i32, alpha: u32) {
-    let half = (width * 3 / 5).max(1);
-    for x in 0..width {
-        let at = (x + phase).rem_euclid(2 * half);
-        let t = i64::from(if at < half { at } else { 2 * half - at });
-        let h = i64::from(half);
-        // Smoothstep: flat at both crests, no corner.
-        let y = base + (i64::from(height) * t * t * (3 * h - 2 * t) / (h * h * h)) as i32;
-        let colour = gradient(&BRAND, x as u32, width as u32);
-        for d in 0..90 {
-            let fade = (90 - d as u32) * (90 - d as u32);
-            canvas.blend(x, y + d, colour, alpha * fade / 8100);
+impl Screen {
+    fn pixels(&self) -> usize {
+        self.info.stride as usize * self.info.height as usize
+    }
+
+    fn surface(&self, address: u64) -> Surface<'_> {
+        // SAFETY: the kernel mapped the back and cache buffers at least this long, they
+        // do not overlap, and only one surface over each is used at a time.
+        let pixels = unsafe { core::slice::from_raw_parts_mut(address as *mut u32, self.pixels()) };
+        let (width, height) = (self.info.width as i32, self.info.height as i32);
+        Surface {
+            pixels,
+            width,
+            height,
+            stride: self.info.stride as usize,
+            clip: Rect::new(0, 0, width, height),
         }
-        canvas.blend(x, y - 1, colour, alpha);
-        canvas.blend(x, y, colour, (alpha * 2).min(256));
+    }
+
+    /// Copies an area of the back buffer to the screen.
+    fn present(&self, r: Rect) {
+        let stride = self.info.stride as usize;
+        let right = (r.x + r.w).min(self.info.width as i32).max(0) as usize;
+        let left = (r.x.max(0) as usize).min(right);
+        let swap = self.info.format == FORMAT_RGB;
+        for y in r.y.max(0)..(r.y + r.h).min(self.info.height as i32) {
+            let at = y as usize * stride + left;
+            let from = (self.info.back as *const u32).wrapping_add(at);
+            let to = (self.info.front as *mut u32).wrapping_add(at);
+            if swap {
+                for i in 0..right - left {
+                    // SAFETY: inside both mappings, as `r` was clipped to the screen.
+                    unsafe {
+                        let p = from.add(i).read();
+                        let p = (p & 0xff00) | (p >> 16 & 0xff) | ((p & 0xff) << 16);
+                        to.add(i).write_volatile(p);
+                    }
+                }
+            } else {
+                // SAFETY: as above; the two mappings do not overlap.
+                unsafe { core::ptr::copy_nonoverlapping(from, to, right - left) };
+            }
+        }
+    }
+
+    /// Draws the pointer straight on the screen, over the presented frame.
+    fn pointer(&mut self, shell: &Shell) {
+        let (x, y) = self.drawn;
+        self.present(Rect::new(x, y, CURSOR.w, CURSOR.h));
+        let mut front = self.surface(self.info.front);
+        // Black and white read the same in both channel orders.
+        cursor(&mut front, shell.x, shell.y);
+        self.drawn = (shell.x, shell.y);
+    }
+
+    fn frame(&mut self, shell: &mut Shell) {
+        let cache = self.surface(abi::DISPLAY_CACHE);
+        if core::mem::take(&mut shell.wallpaper_dirty) {
+            let mut cache = cache;
+            let all = cache.clip;
+            shell.paint_wallpaper(&mut cache, all, shell.wallpaper);
+        }
+        // SAFETY: both buffers are mapped, distinct and that long.
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                abi::DISPLAY_CACHE as *const u32,
+                self.info.back as *mut u32,
+                self.pixels(),
+            );
+        }
+        let mut back = self.surface(self.info.back);
+        shell.compose(&mut back);
+        self.present(Rect::new(0, 0, WIDTH.max(back.width), back.height));
+        self.pointer(shell);
     }
 }
 
-/// A translucent panel with a thin light edge.
-fn glass(canvas: &mut Canvas, x: i32, y: i32, w: i32, h: i32, r: i32) {
-    canvas.rounded(x, y, w, h, r, WHITE, 28);
-    canvas.rounded(x + 1, y + 1, w - 2, h - 2, r - 1, NIGHT, 220);
+fn call(number: u64, a: u64) -> i64 {
+    // SAFETY: callers pass no pointer, or a valid one.
+    unsafe { rt::syscall(number, a, 0, 0) }.0
 }
 
-fn centred(canvas: &mut Canvas, centre: i32, y: i32, text: &str, size: TextSize, colour: u32) {
-    canvas.text(centre - size.width(text) / 2, y, text, size, colour);
+fn status() -> abi::SystemStatus {
+    let mut status = abi::SystemStatus::default();
+    call(abi::SYS_STATUS, &raw mut status as u64);
+    status
 }
 
-/// A short text built without allocation.
-struct Line {
-    bytes: [u8; 40],
-    length: usize,
-}
-
-impl Write for Line {
-    fn write_str(&mut self, text: &str) -> core::fmt::Result {
-        let end = self.length + text.len();
-        let space = self
-            .bytes
-            .get_mut(self.length..end)
-            .ok_or(core::fmt::Error)?;
-        space.copy_from_slice(text.as_bytes());
-        self.length = end;
-        Ok(())
+fn run(screen: &mut Screen) {
+    // SAFETY: the only thread of this process, and `run` is entered once.
+    #[allow(clippy::deref_addrof)]
+    let shell = unsafe { &mut *(&raw mut SHELL) };
+    shell.set_screen(screen.info.height as i32);
+    shell.status = status();
+    shell.history[39] = shell.status.free_mib;
+    shell.notify(format_args!("Bienvenue sur Lumina OS"));
+    screen.frame(shell);
+    trace(format_args!("desktop: ready"));
+    if shell.status.autoquit != 0 {
+        return;
     }
-}
-
-impl Line {
-    fn new(args: core::fmt::Arguments) -> Self {
-        let mut line = Self {
-            bytes: [0; 40],
-            length: 0,
-        };
-        // A line that does not fit is shown cut, never a fault.
-        let _ = line.write_fmt(args);
-        line
+    shell.dirty = false;
+    let mut second = call(abi::SYS_CLOCK, 0) / 100;
+    while !shell.shutdown {
+        let mut moved = false;
+        // Drain what arrived, bounded so a flood cannot starve drawing.
+        for _ in 0..256 {
+            let value = call(abi::SYS_INPUT_READ, 0);
+            if value <= 0 {
+                break;
+            }
+            if value & abi::INPUT_MOUSE != 0 {
+                shell.mouse_byte(value as u8);
+                moved = true;
+            } else {
+                shell.keyboard_byte(value as u8);
+            }
+        }
+        let now = call(abi::SYS_CLOCK, 0) / 100;
+        if now != second {
+            second = now;
+            shell.tick(status());
+        }
+        shell.dirty |= shell.animate_dock();
+        if shell.frames > 0 {
+            shell.frames -= 1;
+            shell.dirty = true;
+        }
+        if core::mem::take(&mut shell.dirty) {
+            screen.frame(shell);
+        } else if moved {
+            screen.pointer(shell);
+        }
+        call(abi::SYS_SLEEP, 1);
     }
-
-    fn get(&self) -> &str {
-        core::str::from_utf8(&self.bytes[..self.length]).unwrap_or("")
-    }
-}
-
-/// A static scene: nothing reacts until there is keyboard and mouse input.
-fn desktop(canvas: &mut Canvas, info: &abi::DisplayInfo) {
-    let (width, height) = (info.width as i32, info.height as i32);
-    canvas.fill(0, 0, width, height, 0x080a12);
-    canvas.glow(0, height * 2 / 3, width / 2, BRAND[0], 110);
-    canvas.glow(width * 4 / 5, height / 2, width / 3, BRAND[1], 90);
-    ribbon(canvas, width, height * 2 / 5, height / 4, width / 5, 70);
-    ribbon(canvas, width, height / 2, height / 5, width * 2 / 5, 100);
-    ribbon(canvas, width, height * 3 / 5, height / 8, 0, 60);
-
-    // Top bar. The test harness samples its centre: keep it opaque NIGHT.
-    canvas.fill(0, 0, width, 44, NIGHT);
-    canvas.logo(12, 8, 28);
-    canvas.text(48, 14, "Lumina OS", TextSize::Small, WHITE);
-    let clock = Line::new(format_args!("{:02}:{:02} UTC", info.hour, info.minute));
-    let date = Line::new(format_args!(
-        "{:02}/{:02}/{}",
-        info.day, info.month, info.year
-    ));
-    let (time, date) = if info.year == 0 {
-        ("--:--", "date inconnue")
-    } else {
-        (clock.get(), date.get())
-    };
-    let right = width - 16 - TextSize::Small.width(time);
-    canvas.text(right, 14, time, TextSize::Small, WHITE);
-    let left = right - 20 - TextSize::Small.width(date);
-    canvas.text(left, 14, date, TextSize::Small, MUTED);
-
-    for (i, (kind, name)) in [
-        (MONITOR, "Ce PC"),
-        (FOLDER, "Documents"),
-        (TRASH, "Corbeille"),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let y = 70 + i as i32 * 84;
-        icon(canvas, kind, 40, y, if i == 1 { BRAND[2] } else { WHITE });
-        centred(canvas, 56, y + 40, name, TextSize::Small, WHITE);
-    }
-
-    let centre = width / 2 + 100;
-    canvas.logo(centre - 64, height / 4, 128);
-    centred(
-        canvas,
-        centre,
-        height / 4 + 140,
-        "LUMINA OS",
-        TextSize::Large,
-        WHITE,
+    // Last frame: it stays on screen once the system stops.
+    let mut back = screen.surface(screen.info.back);
+    let (w, h) = (back.width, back.height);
+    back.fill(Rect::new(0, 0, w, h), desktop::gfx::BLACK);
+    back.symbol(w / 2 - 48, h / 2 - 90, 96);
+    back.centred(
+        w / 2,
+        h / 2 + 30,
+        "Lumina OS est arrêté",
+        &desktop::assets::BOLD,
+        desktop::gfx::WHITE,
     );
-
-    // Widgets: values read when the display was mapped, not live.
-    let x = width - 284;
-    glass(canvas, x, 64, 264, 108, 16);
-    centred(canvas, x + 132, 88, time, TextSize::Large, WHITE);
-    centred(canvas, x + 132, 132, date, TextSize::Small, MUTED);
-    glass(canvas, x, 184, 264, 100, 16);
-    canvas.text(x + 20, 200, "Système", TextSize::Small, BRAND[2]);
-    let memory = Line::new(format_args!("RAM libre : {} Mio", info.free_mib));
-    canvas.text(x + 20, 228, memory.get(), TextSize::Small, WHITE);
-    canvas.text(
-        x + 20,
-        254,
-        "au démarrage du bureau",
-        TextSize::Small,
-        MUTED,
-    );
-
-    // Menu.
-    let top = height - 500;
-    glass(canvas, 16, top, 440, 384, 20);
-    canvas.logo(36, top + 20, 32);
-    canvas.text(80, top + 28, "Lumina OS", TextSize::Small, WHITE);
-    canvas.rounded(36, top + 66, 400, 36, 10, WHITE, 20);
-    canvas.text(
-        52,
-        top + 76,
-        "Rechercher une application...",
-        TextSize::Small,
-        MUTED,
-    );
-    let apps = [
-        (GLOBE, "Web"),
-        (FOLDER, "Fichiers"),
-        (STORE, "Store"),
-        (SETTINGS, "Réglages"),
-        (TERMINAL, "Terminal"),
-        (MUSIC, "Musique"),
-        (PHOTOS, "Photos"),
-        (VIDEO, "Vidéos"),
-        (NOTES, "Notes"),
-    ];
-    for (i, (kind, name)) in apps.into_iter().enumerate() {
-        let (cx, y) = (96 + (i as i32 % 3) * 140, top + 120 + (i as i32 / 3) * 76);
-        canvas.rounded(
-            cx - 24,
-            y,
-            48,
-            48,
-            12,
-            gradient(&BRAND, i as u32 % 3, 2),
-            220,
-        );
-        icon(canvas, kind, cx - 16, y + 8, WHITE);
-        centred(canvas, cx, y + 54, name, TextSize::Small, WHITE);
-    }
-    canvas.text(
-        36,
-        top + 358,
-        "Aperçu : aucune application lancée",
-        TextSize::Small,
-        MUTED,
-    );
-
-    // Dock.
-    let dock = [FOLDER, GLOBE, STORE, SETTINGS, TERMINAL, TRASH];
-    let (tile, gap) = (56, 14);
-    let length = (dock.len() as i32 + 1) * (tile + gap) + gap;
-    let (left, top) = (width / 2 - length / 2, height - 96);
-    glass(canvas, left, top, length, tile + 2 * gap, 22);
-    canvas.logo(left + gap + 4, top + gap + 4, 48);
-    for (i, kind) in dock.into_iter().enumerate() {
-        let x = left + gap + (i as i32 + 1) * (tile + gap);
-        canvas.rounded(
-            x,
-            top + gap,
-            tile,
-            tile,
-            14,
-            gradient(&BRAND, i as u32, 5),
-            200,
-        );
-        icon(canvas, kind, x + 12, top + gap + 12, WHITE);
-    }
-
-    glass(canvas, width - 348, height - 184, 328, 68, 14);
-    canvas.text(
-        width - 328,
-        height - 170,
-        "Bienvenue sur Lumina OS",
-        TextSize::Small,
-        WHITE,
-    );
-    canvas.text(
-        width - 328,
-        height - 142,
-        "Clavier et souris : à venir",
-        TextSize::Small,
-        MUTED,
-    );
+    screen.present(Rect::new(0, 0, w, h));
+    trace(format_args!("desktop: shutdown"));
 }
 
 extern "C" fn main() -> ! {
-    let mut info = abi::DisplayInfo::default();
-    // SAFETY: a writable `DisplayInfo`.
-    let mapped = unsafe { rt::syscall(abi::SYS_DISPLAY_MAP, &raw mut info as u64, 0, 0) }.0 == 0;
-    let shape = FramebufferInfo {
-        address: info.front,
-        size: abi::DISPLAY_MAX_BYTES,
-        width: info.width,
-        height: info.height,
-        stride: info.stride,
-        format: info.format,
+    let mut screen = Screen {
+        info: abi::DisplayInfo::default(),
+        drawn: (0, 0),
     };
-    let pixels = info.stride as usize * info.height as usize;
+    let mapped = call(abi::SYS_DISPLAY_MAP, &raw mut screen.info as u64) == 0;
     loop {
         let mut command = [0u8; 16];
         // SAFETY: a writable buffer of that length.
@@ -279,18 +190,7 @@ extern "C" fn main() -> ! {
             rt::exit(1);
         };
         match command {
-            b"desktop" if mapped => {
-                // SAFETY: the kernel mapped both buffers, each at least this long.
-                let back =
-                    unsafe { core::slice::from_raw_parts_mut(info.back as *mut u32, pixels) };
-                if let Some(mut canvas) = Canvas::new(back, &shape) {
-                    desktop(&mut canvas, &info);
-                }
-                // SAFETY: as above; the two mappings do not overlap.
-                unsafe {
-                    core::ptr::copy_nonoverlapping(back.as_ptr(), info.front as *mut u32, pixels);
-                }
-            }
+            b"desktop" if mapped => run(&mut screen),
             b"desktop" => {}
             b"quit" => rt::exit(if mapped { 0 } else { 2 }),
             _ => rt::exit(3),

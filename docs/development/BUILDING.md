@@ -22,7 +22,7 @@ Plain `cargo build` / `cargo test` cover `kernel/core` only: the loader and kern
 ## Boot tests
 `make boot-test` boots twelve images and checks serial output and QEMU exit status: a normal boot, a missing kernel, a missing init, a missing service, an invalid init, no display adapter, and six deliberate faults (invalid opcode, write to code, execution of data, null read, boot stack overflow, thread stack overflow). Logs are in `build/*.log`.
 
-`make run` boots on serial only. `make screenshot` (needs python3) captures the display. To watch it in a window: `QEMU_CONSOLE="-serial stdio -display gtk" make run`.
+`make run` boots on serial only; `make ui-test` drives the desktop with emulated mouse and keyboard (needs Pillow). `make screenshot` (needs python3) captures the display. To watch it in a window: `QEMU_CONSOLE="-serial stdio -display gtk" make run`.
 
 ## Debugging
 ```sh

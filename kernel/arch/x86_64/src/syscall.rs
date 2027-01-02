@@ -30,6 +30,8 @@ pub fn handle(frame: *mut TrapFrame) -> *mut TrapFrame {
         SYS_CLOCK => timer::ticks() as i64,
         SYS_SEND | SYS_RECEIVE | SYS_SHARE | SYS_RECEIVE_CAP => return message(frame, number),
         SYS_DISPLAY_MAP => process::map_display(first),
+        SYS_INPUT_READ => crate::input::read(thread::current()),
+        SYS_STATUS => process::status(first),
         SYS_SHM_CREATE => process::create_region(first),
         SYS_SHM_MAP => process::map_region(first),
         // SAFETY: as above.

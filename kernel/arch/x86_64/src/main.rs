@@ -6,6 +6,7 @@ extern crate alloc;
 
 mod address_space;
 mod cpu;
+mod input;
 mod io;
 mod memory;
 mod paging;

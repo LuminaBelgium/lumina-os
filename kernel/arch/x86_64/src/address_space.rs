@@ -9,7 +9,8 @@ use core::ptr;
 use lumina_kernel_core::elf::UserImage;
 use lumina_kernel_core::frames::{FrameAllocator, FRAME_SIZE};
 use lumina_kernel_core::syscall::{
-    in_user_window, DISPLAY_BACK, DISPLAY_FRONT, DISPLAY_MAX_BYTES, USER_BASE, USER_STACK,
+    in_user_window, DISPLAY_BACK, DISPLAY_CACHE, DISPLAY_FRONT, DISPLAY_MAX_BYTES, USER_BASE,
+    USER_STACK,
 };
 
 use crate::paging;
@@ -235,6 +236,7 @@ pub fn map_display(allocator: &mut FrameAllocator, framebuffer: u64, pages: u64)
         for (address, physical) in [
             (DISPLAY_FRONT, Some(framebuffer + page * FRAME_SIZE)),
             (DISPLAY_BACK, None),
+            (DISPLAY_CACHE, None),
         ] {
             let address = address + page * FRAME_SIZE;
             // SAFETY: the directory of the active space, index below 512.

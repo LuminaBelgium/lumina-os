@@ -42,12 +42,38 @@ pub const SYS_RECEIVE_CAP: u64 = 13;
 /// display server may call it, once.
 pub const SYS_DISPLAY_MAP: u64 = 14;
 
+/// `() -> 0` if nothing is waiting, else one raw PS/2 byte, plus [`INPUT_KEYBOARD`] or
+/// [`INPUT_MOUSE`]. Display owner only.
+pub const SYS_INPUT_READ: u64 = 15;
+/// `(pointer to SystemStatus) -> 0`
+pub const SYS_STATUS: u64 = 16;
+
+pub const INPUT_KEYBOARD: i64 = 0x100;
+pub const INPUT_MOUSE: i64 = 0x200;
+
+/// What [`SYS_STATUS`] writes.
+#[derive(Clone, Copy, Debug, Default)]
+#[repr(C)]
+pub struct SystemStatus {
+    /// Real-time clock now (UTC under QEMU). `year` 0: unreadable.
+    pub year: u32,
+    pub month: u32,
+    pub day: u32,
+    pub hour: u32,
+    pub minute: u32,
+    pub free_mib: u32,
+    /// 1 in automated boot tests: draw once and return.
+    pub autoquit: u32,
+}
+
 /// Boot program 1: the display server.
 pub const PROGRAM_DISPLAY: u64 = 1;
 /// Where the framebuffer and its back buffer are mapped, and the most each may cover.
 pub const DISPLAY_FRONT: u64 = USER_BASE + 0x40_0000;
 pub const DISPLAY_BACK: u64 = USER_BASE + 0x200_0000;
 pub const DISPLAY_MAX_BYTES: u64 = 0x100_0000;
+/// A third buffer of the same size, for the display server to keep the wallpaper.
+pub const DISPLAY_CACHE: u64 = USER_BASE + 0x300_0000;
 
 /// What [`SYS_DISPLAY_MAP`] writes.
 #[derive(Clone, Copy, Debug, Default)]

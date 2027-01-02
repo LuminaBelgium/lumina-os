@@ -1,22 +1,32 @@
 # Desktop architecture
 
-Status: a first **display server** is implemented and tested in QEMU. Everything else is planned.
+Status: an interactive desktop runs natively and is tested in QEMU (`make ui-test`).
 
-![Static desktop drawn by the display server](first-desktop.png)
+![Windows on the native desktop, captured in QEMU](screenshots/05-deplacement.png)
 
-`display.elf` (boot program 1) calls `SYS_DISPLAY_MAP` once: the kernel maps the framebuffer and a private back buffer into it and stops drawing (except the failure band). The right is tied to boot program 1 by the kernel; it is not a transferable capability. The scene (top bar, desktop icons, menu, widgets, dock) is static: no client surfaces, no input, nothing can be opened; clock (RTC, UTC) and free RAM are read once when the display is mapped. Icons: Lucide 0.460.0 (ISC, `userspace/init/src/icons.LICENSE`), regenerated with `tools/build/icons.py`. No client surfaces, and the server exits on `quit`, leaving its last frame on screen. The web prototype and the native desktop share design tokens only.
-
-All of it runs in user space; the kernel provides memory, IPC and interrupts.
-
-| Service | Role | Needs first |
+| Layer | Where | Today |
 | --- | --- | --- |
-| Display server | Owns the framebuffer | Shared memory, framebuffer capability |
-| Compositor | Blends client surfaces | Display server, capability transfer |
-| Window manager | Placement, snapping, workspaces | Compositor, input |
-| Input service | Keyboard, mouse | User-space interrupts and port access |
-| Font and theme services | Shared assets | Filesystem |
-| Accessibility service | Semantic tree of windows | Toolkit protocol |
+| Kernel | `kernel/` | Memory, processes, IPC; forwards raw PS/2 bytes (`SYS_INPUT_READ`), `SYS_STATUS` |
+| Input driver | `userspace/wm/src/input.rs` | PS/2 mouse, scancodes, Belgian AZERTY and US QWERTY |
+| Graphics server | `userspace/init/src/display.rs`, `desktop/gfx.rs` | Owns the framebuffer; fonts, icons, shapes, glass |
+| Compositor | `desktop/shell.rs` `compose` | Wallpaper cache, widgets, windows, dock, bar, panels; full redraw on change |
+| Window manager | `userspace/wm/src/lib.rs` | Focus, move, resize, snap, maximise, minimise, 3 workspaces (unit tested) |
+| Shell | `desktop/shell.rs` | Top bar, dock, launcher/search, control centre, notifications, context menu |
+| Applications | `desktop/apps.rs` | Terminal, Notes, Monitor, Settings, Photos (built-in wallpapers) |
 
-Order: ~~spawn system call~~ (done), ~~shared memory, capability transfer~~ (done), input, display server, compositor, window manager, shell (top bar, dock, menu).
+**Limit: one process.** Graphics server, shell and applications are modules of `display.elf`, not isolated programs: an application bug stops the desktop.
 
-Design tokens: violet `#8B20F5`, blue `#365BFF`, cyan `#00C8F0`, black `#080A12`, night `#151A2E`, white `#F5F7FF`. The brand SVG uses different stops (`#35C8FF`, `#5575FF`, `#A45BFF`); one of the two should become the reference.
+Not functional, and saying so in their window: Files (no disk or filesystem), Browser (no network), Store (no network, disk or packages), Media (no audio). Notes and settings are lost at power off. PS/2 only: USB keyboards and mice on real hardware need a USB stack (unless the firmware emulates PS/2). Fixed to displays at least 1280 wide. The clock is UTC.
+
+## Next, in order
+
+1. Client surface protocol over shared memory, then one process per application.
+2. Damage tracking in the compositor (today a change redraws the screen).
+3. Disk driver and filesystem: Files, saved notes and settings.
+4. Resolution independence, time zone, USB input.
+
+## Shortcuts
+
+Super or Ctrl+Space: launcher and search. Alt+Tab: next window. Ctrl+arrows: snap, maximise, restore. Ctrl+Alt+left/right: workspace (with Shift: take the window). Ctrl+W: close.
+
+Design tokens: violet `#8B20F5`, blue `#365BFF`, cyan `#00C8F0`, black `#080A12`, night `#151A2E`, white `#F5F7FF`. Icons: Tabler 3.24.0 (MIT). Font: Inter (OFL 1.1). Regenerate with `tools/build/assets.py`.

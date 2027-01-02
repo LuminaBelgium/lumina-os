@@ -160,7 +160,8 @@ impl<'a> Image<'a> {
 
 /// Most loadable segments, and pages, a user program may have.
 const MAX_USER_SEGMENTS: usize = 8;
-const MAX_USER_PAGES: u64 = 192;
+/// Up to the shared memory window: the display server carries its fonts and images.
+const MAX_USER_PAGES: u64 = 224;
 
 #[derive(Clone, Copy, Debug)]
 pub struct UserSegment<'a> {

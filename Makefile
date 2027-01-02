@@ -18,7 +18,7 @@ BUILD_KERNEL = $(CARGO) build $(TARGET_FLAGS) --release -p lumina-kernel --targe
 # Kernel builds that must die in a specific way (see tools/testing/boot-test.sh).
 FAULTS := fault write-text exec-data null-read stack-overflow thread-overflow
 
-.PHONY: screenshot init prereqs loader kernel boot-image run debug check test boot-test clean
+.PHONY: ui-test screenshot init prereqs loader kernel boot-image run debug check test boot-test clean
 
 prereqs:
 	sh tools/build/check-prereqs.sh
@@ -31,6 +31,13 @@ kernel:
 
 init:
 	$(BUILD_INIT)
+
+# Drives the real desktop with emulated mouse and keyboard, saving screenshots to build/ui/.
+ui-test: loader init
+	mkdir -p build
+	$(BUILD_KERNEL) --features qemu-exit
+	sh tools/build/make-image.sh build/ui.img $(LOADER) $(KERNEL) $(INIT) $(SERVICE) $(DISPLAY_SERVER)
+	python3 tools/testing/ui-test.py build/ui.img build/ui
 
 # Boots the image in QEMU and saves what the kernel draws to build/screen.ppm.
 screenshot: boot-image
@@ -48,28 +55,29 @@ debug: boot-image
 
 check:
 	$(CARGO) fmt --all -- --check
-	$(CARGO) clippy -p lumina-kernel-core --all-targets -- -D warnings
+	$(CARGO) clippy -p lumina-kernel-core -p lumina-wm --all-targets -- -D warnings
 	$(CARGO) clippy $(TARGET_FLAGS) -p lumina-boot --target x86_64-unknown-uefi -- -D warnings
 	$(CARGO) clippy $(TARGET_FLAGS) -p lumina-kernel --target x86_64-unknown-none --all-features -- -D warnings
 	$(CARGO) clippy $(TARGET_FLAGS) -p lumina-init --target x86_64-unknown-none -- -D warnings
 
 boot-test: loader init
 	mkdir -p build
-	$(BUILD_KERNEL) --features qemu-exit
+	$(BUILD_KERNEL) --features qemu-exit,autoquit
 	sh tools/build/make-image.sh build/test-ok.img $(LOADER) $(KERNEL) $(INIT) $(SERVICE) $(DISPLAY_SERVER)
 	sh tools/build/make-image.sh build/test-noinit.img $(LOADER) $(KERNEL)
 	sh tools/build/make-image.sh build/test-noservice.img $(LOADER) $(KERNEL) $(INIT)
 	sh tools/build/make-image.sh build/test-badinit.img $(LOADER) $(KERNEL) Cargo.toml
 	for fault in $(FAULTS); do \
-		$(BUILD_KERNEL) --features qemu-exit,test-$$fault && \
+		$(BUILD_KERNEL) --features qemu-exit,autoquit,test-$$fault && \
 		sh tools/build/make-image.sh build/test-$$fault.img $(LOADER) $(KERNEL) $(INIT) $(SERVICE) $(DISPLAY_SERVER) || exit 1; \
 	done
 	sh tools/build/make-image.sh build/test-nokernel.img $(LOADER)
 	sh tools/testing/boot-test.sh build
 
 test: check
-	$(CARGO) test -p lumina-kernel-core
+	$(CARGO) test -p lumina-kernel-core -p lumina-wm
 	$(MAKE) boot-test
+	$(MAKE) ui-test
 	$(MAKE) screenshot
 
 clean:

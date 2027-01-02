@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["kernel/core", "kernel/arch/x86_64", "boot/uefi", "userspace/init"]
+members = ["kernel/core", "kernel/arch/x86_64", "boot/uefi", "userspace/init", "userspace/wm"]
 # Plain `cargo build/test` only covers host-buildable crates; see the Makefile for the rest.
-default-members = ["kernel/core"]
+default-members = ["kernel/core", "userspace/wm"]
 
 [workspace.package]
 version = "0.1.0"

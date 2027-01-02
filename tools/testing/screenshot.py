@@ -16,9 +16,9 @@ with serial.open("wb") as log:
         stdin=subprocess.PIPE, stdout=log, stderr=log)
     try:
         deadline = time.time() + 90
-        while not (guest.exists() and b"Kernel initialized" in guest.read_bytes()):
+        while not (guest.exists() and b"desktop: ready" in guest.read_bytes()):
             if time.time() > deadline or qemu.poll() is not None:
-                sys.exit(f"FAIL screenshot: kernel did not finish (see {guest})")
+                sys.exit(f"FAIL screenshot: desktop did not appear (see {guest})")
             time.sleep(0.2)
         time.sleep(1)
         qemu.stdin.write(f"screendump {out}\nquit\n".encode())

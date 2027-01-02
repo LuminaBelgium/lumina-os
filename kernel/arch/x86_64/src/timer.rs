@@ -52,7 +52,9 @@ pub unsafe fn init() {
 
 /// Handles vectors 32-47.
 pub fn interrupt(vector: u64) {
-    if vector == VECTOR {
+    if vector == crate::input::KEYBOARD_VECTOR || vector == crate::input::MOUSE_VECTOR {
+        crate::input::interrupt(vector);
+    } else if vector == VECTOR {
         TICKS.fetch_add(1, Ordering::Relaxed);
         // SAFETY: end-of-interrupt to the master PIC.
         unsafe { outb(0x20, 0x20) };

@@ -13,3 +13,4 @@ Thumbs.db
 .vscode/
 .idea/
 node_modules/
+!userspace/init/assets/*.bin
