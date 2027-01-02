@@ -114,9 +114,6 @@ impl TextSize {
     }
 }
 
-/// Official symbol (assets/brand/lumina-symbol.svg), in its 512-unit view box.
-const LOGO_STOPS: [u32; 3] = [0x35c8ff, 0x5575ff, 0xa45bff];
-
 pub struct Canvas<'a> {
     pixels: &'a mut [u32],
     width: i32,
@@ -219,36 +216,37 @@ impl<'a> Canvas<'a> {
         }
     }
 
-    /// The Lumina symbol in a `side` x `side` box, 4x4 supersampled.
+    /// The Lumina mark, scaled into a `side` x `side` square by averaging source pixels.
     pub fn logo(&mut self, x: i32, y: i32, side: i32) {
-        /// Squared distance from a point to an axis-aligned segment.
-        fn distance(px: i64, py: i64, x0: i64, y0: i64, x1: i64, y1: i64) -> i64 {
-            let (dx, dy) = (px - px.clamp(x0, x1), py - py.clamp(y0, y1));
-            dx * dx + dy * dy
-        }
-        if side <= 0 {
+        const SOURCE: usize = 128;
+        /// RGBA rows, written by `tools/build/logo.py`.
+        static MARK: &[u8; SOURCE * SOURCE * 4] = include_bytes!("logo.rgba");
+        let Ok(side) = usize::try_from(side) else {
             return;
-        }
+        };
+        // The source pixels covered by destination index `i`: at least one.
+        let span = |i: usize| i * SOURCE / side..((i + 1) * SOURCE).div_ceil(side);
         for row in 0..side {
             for column in 0..side {
-                let (mut body, mut dot) = (0u32, 0u32);
-                for sample in 0..16 {
-                    // View-box units times 16.
-                    let u = i64::from(column * 8 + 2 * (sample % 4) + 1) * 1024 / i64::from(side);
-                    let v = i64::from(row * 8 + 2 * (sample / 4) + 1) * 1024 / i64::from(side);
-                    let s = |n: i64| n * 16;
-                    let vertical = distance(u, v, s(206), s(88), s(206), s(352));
-                    let foot = distance(u, v, s(206), s(352), s(338), s(352));
-                    body += u32::from(vertical.min(foot) <= s(32) * s(32));
-                    dot +=
-                        u32::from(distance(u, v, s(350), s(128), s(350), s(128)) <= s(30) * s(30));
+                let (mut sum, mut alpha, mut count) = ([0u32; 3], 0u32, 0u32);
+                for v in span(row) {
+                    for u in span(column) {
+                        let p = &MARK[(v * SOURCE + u) * 4..][..4];
+                        let a = u32::from(p[3]);
+                        for (total, &c) in sum.iter_mut().zip(p) {
+                            *total += u32::from(c) * a;
+                        }
+                        alpha += a;
+                        count += 1;
+                    }
                 }
-                // Projection on the gradient axis (88,80) -> (412,432).
-                let (u, v) = (column * 512 / side - 88, row * 512 / side - 80);
-                let along = (u * 324 + v * 352).clamp(0, 228_880) as u32;
-                let colour = gradient(&LOGO_STOPS, along, 228_880);
-                self.blend(x + column, y + row, colour, body * 16);
-                self.blend(x + column, y + row, LOGO_STOPS[0], dot * 16);
+                if alpha == 0 {
+                    continue;
+                }
+                let colour = sum.iter().fold(0, |rgb, &c| rgb << 8 | (c / alpha));
+                let mean = alpha / count;
+                let (x, y) = (x + column as i32, y + row as i32);
+                self.blend(x, y, colour, mean + (mean >> 7));
             }
         }
     }
@@ -331,5 +329,23 @@ mod tests {
         assert_eq!(gradient(&stops, 0, 100), stops[0]);
         assert_eq!(gradient(&stops, 50, 100), stops[1]);
         assert_eq!(gradient(&stops, 100, 100), stops[2]);
+    }
+
+    #[test]
+    fn logo_fills_its_square_and_nothing_else() {
+        let info = FramebufferInfo {
+            width: 32,
+            height: 32,
+            stride: 32,
+            ..INFO
+        };
+        for side in [1, 28, 32, -1, 0] {
+            let mut pixels = [0; 1024];
+            Canvas::new(&mut pixels, &info).unwrap().logo(0, 0, side);
+            let side = side.max(0) as usize;
+            let outside = |(i, &p): (usize, &u32)| (i % 32 >= side || i / 32 >= side) && p != 0;
+            assert!(!pixels.iter().enumerate().any(outside));
+            assert_eq!(pixels.iter().any(|&p| p != 0), side > 0);
+        }
     }
 }
