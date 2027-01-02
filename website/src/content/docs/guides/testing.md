@@ -24,7 +24,7 @@ La CI du workspace Rust exécute actuellement :
 make test
 ```
 
-Ces contrôles sont utiles, mais ne valident pas encore le démarrage UEFI, le comportement d'un noyau complet ou les pilotes matériels.
+Ces contrôles démarrent le noyau minimal en UEFI dans QEMU. Ils ne valident ni un noyau complet, ni le matériel réel, ni les pilotes.
 
 ## Résultats reproductibles
 
@@ -36,4 +36,4 @@ Une modification doit inclure des tests adaptés à son risque. Le code `unsafe`
 
 ## Prochain jalon qualité
 
-La prochaine grande étape sera l'ajout d'un démarrage automatisé sous QEMU/OVMF, puis de tests de fumée sur l'image produite. Ce pipeline n'est pas encore disponible.
+Les prochaines étapes sont des tests de la frontière entre noyau et espace utilisateur, puis des essais sur matériel réel. Aucun n'est encore disponible.

@@ -2,12 +2,20 @@
 #![forbid(unsafe_code)]
 
 //! Architecture-independent foundations for Lumina's kernel.
-//! This crate is a compile-checked starting point, not a bootable kernel.
+//! No hardware access here: everything in this crate is unit-tested on the host.
 
 pub mod elf;
+pub mod framebuffer;
+pub mod frames;
+pub mod ipc;
+pub mod process;
+pub mod rtc;
+pub mod scheduler;
+pub mod shm;
+pub mod syscall;
 
 /// Version of the boot information contract understood by this crate.
-pub const BOOT_INFO_VERSION: u32 = 1;
+pub const BOOT_INFO_VERSION: u32 = 4;
 
 /// Values of [`MemoryRegion::kind`].
 pub mod memory_kind {
@@ -59,6 +67,18 @@ pub struct BootInfo {
     pub memory_region_count: u32,
     /// Physical address of the memory-region array.
     pub memory_regions_address: u64,
+    /// Linear framebuffer; `address == 0` when the firmware offers none.
+    pub framebuffer: framebuffer::FramebufferInfo,
+    /// Physical address of the `init` ELF file, 0 if the loader found none.
+    pub init_address: u64,
+    /// Length of that file in bytes.
+    pub init_length: u64,
+    /// The program `init` may spawn, same convention.
+    pub service_address: u64,
+    pub service_length: u64,
+    /// The display server, same convention.
+    pub display_address: u64,
+    pub display_length: u64,
 }
 
 impl BootInfo {
@@ -81,6 +101,13 @@ mod tests {
             version: BOOT_INFO_VERSION,
             memory_region_count: 0,
             memory_regions_address: 0,
+            framebuffer: framebuffer::FramebufferInfo::NONE,
+            init_address: 0,
+            init_length: 0,
+            service_address: 0,
+            service_length: 0,
+            display_address: 0,
+            display_length: 0,
         };
         assert!(info.has_supported_version());
     }
@@ -99,6 +126,13 @@ mod tests {
             version: BOOT_INFO_VERSION + 1,
             memory_region_count: 0,
             memory_regions_address: 0,
+            framebuffer: framebuffer::FramebufferInfo::NONE,
+            init_address: 0,
+            init_length: 0,
+            service_address: 0,
+            service_length: 0,
+            display_address: 0,
+            display_length: 0,
         };
         assert!(!info.has_supported_version());
     }

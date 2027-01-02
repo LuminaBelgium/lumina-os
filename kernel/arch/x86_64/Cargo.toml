@@ -8,10 +8,16 @@ description = "Lumina x86_64 kernel"
 [features]
 # Exit QEMU through isa-debug-exit instead of halting (automated tests only).
 qemu-exit = []
-# Trigger an invalid opcode after boot to test the fatal exception path.
+# Deliberate failures after boot, one per test image.
 test-fault = []
+test-write-text = []
+test-exec-data = []
+test-null-read = []
+test-stack-overflow = []
+test-thread-overflow = []
 
 [dependencies]
+linked_list_allocator = "0.10"
 lumina-kernel-core = { path = "../../core" }
 
 [[bin]]

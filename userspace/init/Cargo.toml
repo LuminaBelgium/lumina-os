@@ -1,0 +1,30 @@
+[package]
+name = "lumina-init"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+description = "Lumina first user process"
+
+[dependencies]
+lumina-kernel-core = { path = "../../kernel/core" }
+
+[[bin]]
+name = "lumina-init"
+path = "src/main.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "lumina-service"
+path = "src/service.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "lumina-display"
+path = "src/display.rs"
+test = false
+bench = false
+
+[lints]
+workspace = true

@@ -7,12 +7,16 @@ extern crate alloc;
 use core::mem::size_of;
 use core::ptr;
 
+use lumina_kernel_core::framebuffer::{self, FramebufferInfo};
 use lumina_kernel_core::{elf, memory_kind, BootInfo, MemoryRegion, BOOT_INFO_VERSION};
 use uefi::boot::{self, AllocateType, MemoryType, PAGE_SIZE};
 use uefi::mem::memory_map::MemoryMap;
 use uefi::prelude::*;
+use uefi::proto::console::gop::{GraphicsOutput, PixelFormat};
 use uefi::{cstr16, println, system};
 
+/// The kernel identity-maps the first 4 GiB only.
+const HANDOVER_LIMIT: u64 = 0xffff_ffff;
 /// Capacity of the region array handed to the kernel.
 const MAX_REGIONS: usize = 1024;
 
@@ -35,7 +39,7 @@ fn main() -> Status {
     );
 
     match load() {
-        Ok((entry, info, regions)) => hand_over(entry, info, regions),
+        Ok(loaded) => hand_over(loaded),
         Err(reason) => {
             println!("BOOT ERROR: {reason}");
             // Leave the message readable before returning to the firmware.
@@ -51,8 +55,64 @@ fn allocate(kind: AllocateType, ty: MemoryType, bytes: usize) -> Result<*mut u8,
         .map_err(|_| "page allocation failed")
 }
 
+struct Loaded {
+    entry: u64,
+    info: *mut BootInfo,
+    regions: *mut MemoryRegion,
+    framebuffer: FramebufferInfo,
+    /// Address and length of `init.elf`, zeros if absent.
+    init: (u64, u64),
+    service: (u64, u64),
+    display: (u64, u64),
+}
+
+/// Describes the GOP framebuffer, preferring 1280x800. No display is not an error.
+fn graphics() -> Option<FramebufferInfo> {
+    let handle = boot::get_handle_for_protocol::<GraphicsOutput>().ok()?;
+    let mut gop = boot::open_protocol_exclusive::<GraphicsOutput>(handle).ok()?;
+    let preferred = gop
+        .modes()
+        .find(|mode| mode.info().resolution() == (1280, 800));
+    if let Some(mode) = preferred {
+        // The current mode stays in place if the switch fails.
+        let _ = gop.set_mode(&mode);
+    }
+    let mode = gop.current_mode_info();
+    let format = match mode.pixel_format() {
+        PixelFormat::Rgb => framebuffer::FORMAT_RGB,
+        PixelFormat::Bgr => framebuffer::FORMAT_BGR,
+        // No linear layout the kernel understands.
+        PixelFormat::Bitmask | PixelFormat::BltOnly => return None,
+    };
+    let (width, height) = mode.resolution();
+    let mut buffer = gop.frame_buffer();
+    Some(FramebufferInfo {
+        address: buffer.as_mut_ptr() as u64,
+        size: buffer.size() as u64,
+        width: width as u32,
+        height: height as u32,
+        stride: mode.stride() as u32,
+        format,
+    })
+}
+
+/// Copies a user program into loader memory. The kernel validates it.
+fn load_program(path: &uefi::CStr16) -> Option<(u64, u64)> {
+    let filesystem = boot::get_image_file_system(boot::image_handle()).ok()?;
+    let file = uefi::fs::FileSystem::new(filesystem).read(path).ok()?;
+    let memory = allocate(
+        AllocateType::MaxAddress(HANDOVER_LIMIT),
+        MemoryType::LOADER_DATA,
+        file.len().max(1),
+    )
+    .ok()?;
+    // SAFETY: a fresh allocation at least as large as the file.
+    unsafe { ptr::copy_nonoverlapping(file.as_ptr(), memory, file.len()) };
+    Some((memory as u64, file.len() as u64))
+}
+
 /// Everything that can fail happens here, while boot services can still report it.
-fn load() -> Result<(u64, *mut BootInfo, *mut MemoryRegion), &'static str> {
+fn load() -> Result<Loaded, &'static str> {
     let map = boot::memory_map(MemoryType::LOADER_DATA).map_err(|_| "cannot read memory map")?;
     println!("Memory map acquired ({} entries)", map.len());
     drop(map);
@@ -86,19 +146,46 @@ fn load() -> Result<(u64, *mut BootInfo, *mut MemoryRegion), &'static str> {
     println!("Kernel loaded at {base:#x}, entry {:#x}", image.entry);
 
     let info = allocate(
-        AllocateType::AnyPages,
+        AllocateType::MaxAddress(HANDOVER_LIMIT),
         MemoryType::LOADER_DATA,
         size_of::<BootInfo>(),
     )?;
     let regions = allocate(
-        AllocateType::AnyPages,
+        AllocateType::MaxAddress(HANDOVER_LIMIT),
         MemoryType::LOADER_DATA,
         MAX_REGIONS * size_of::<MemoryRegion>(),
     )?;
-    Ok((image.entry, info.cast(), regions.cast()))
+    let init = load_program(cstr16!("\\lumina\\init.elf")).unwrap_or((0, 0));
+    let service = load_program(cstr16!("\\lumina\\service.elf")).unwrap_or((0, 0));
+    let display = load_program(cstr16!("\\lumina\\display.elf")).unwrap_or((0, 0));
+    println!("display.elf: {} bytes", display.1);
+    println!(
+        "init.elf: {} bytes, service.elf: {} bytes",
+        init.1, service.1
+    );
+    // Last, because taking the display may silence the firmware console.
+    let framebuffer = graphics().unwrap_or(FramebufferInfo::NONE);
+    Ok(Loaded {
+        entry: image.entry,
+        info: info.cast(),
+        regions: regions.cast(),
+        framebuffer,
+        init,
+        service,
+        display,
+    })
 }
 
-fn hand_over(entry: u64, info: *mut BootInfo, regions: *mut MemoryRegion) -> ! {
+fn hand_over(loaded: Loaded) -> ! {
+    let Loaded {
+        entry,
+        info,
+        regions,
+        framebuffer,
+        init,
+        service,
+        display,
+    } = loaded;
     println!("Leaving boot services");
     // SAFETY: no boot-services resource is used after this call.
     let map = unsafe { boot::exit_boot_services(None) };
@@ -125,6 +212,13 @@ fn hand_over(entry: u64, info: *mut BootInfo, regions: *mut MemoryRegion) -> ! {
             version: BOOT_INFO_VERSION,
             memory_region_count: count as u32,
             memory_regions_address: regions as u64,
+            framebuffer,
+            init_address: init.0,
+            init_length: init.1,
+            service_address: service.0,
+            service_length: service.1,
+            display_address: display.0,
+            display_length: display.1,
         });
         let entry: KernelEntry = core::mem::transmute(entry as usize);
         entry(info)

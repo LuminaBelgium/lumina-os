@@ -8,5 +8,9 @@ description = "Architecture-independent foundations for the Lumina kernel"
 [lib]
 path = "src/lib.rs"
 
+[dependencies]
+# Anti-aliased bitmap font (crate MIT, glyphs from Noto Sans Mono, OFL 1.1).
+noto-sans-mono-bitmap = { version = "0.3", default-features = false, features = ["regular", "size_16", "size_32", "unicode-basic-latin", "unicode-latin-1-supplement"] }
+
 [lints]
 workspace = true
