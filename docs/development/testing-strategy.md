@@ -16,4 +16,4 @@ Testing should catch regressions early and make claims about behavior auditable.
 A test report should identify the commit, toolchain, configuration, command, result and relevant logs. A passing build is not proof of hardware compatibility or security.
 
 ## Current status
-The repository has a basic Rust workspace and CI workflow. A bootable image and QEMU boot tests do not yet exist.
+`make test` runs formatting, Clippy, unit tests for `kernel/core` and eight QEMU/OVMF boot tests (normal boot with preemption and ring 3 isolation checks, missing kernel and six deliberate faults, including the memory protections). See [BUILDING.md](BUILDING.md). No hardware tests, fuzzing or security tests exist yet.

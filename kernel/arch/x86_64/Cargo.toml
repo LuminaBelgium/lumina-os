@@ -1,0 +1,32 @@
+[package]
+name = "lumina-kernel"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+description = "Lumina x86_64 kernel"
+
+[features]
+# Exit QEMU through isa-debug-exit instead of halting (automated tests only).
+qemu-exit = []
+# Ask the display server to draw once and return, for unattended boot tests.
+autoquit = []
+# Deliberate failures after boot, one per test image.
+test-fault = []
+test-write-text = []
+test-exec-data = []
+test-null-read = []
+test-stack-overflow = []
+test-thread-overflow = []
+
+[dependencies]
+linked_list_allocator = "0.10"
+lumina-kernel-core = { path = "../../core" }
+
+[[bin]]
+name = "lumina-kernel"
+path = "src/main.rs"
+test = false
+bench = false
+
+[lints]
+workspace = true

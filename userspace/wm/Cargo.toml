@@ -1,0 +1,9 @@
+[package]
+name = "lumina-wm"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+description = "Lumina input decoding and window management, without hardware or drawing"
+
+[lints]
+workspace = true

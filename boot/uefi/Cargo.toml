@@ -1,0 +1,19 @@
+[package]
+name = "lumina-boot"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+description = "Lumina UEFI x86_64 loader"
+
+[dependencies]
+lumina-kernel-core = { path = "../../kernel/core" }
+uefi = { version = "0.42", features = ["alloc", "global_allocator", "logger", "panic_handler"] }
+
+[[bin]]
+name = "lumina-boot"
+path = "src/main.rs"
+test = false
+bench = false
+
+[lints]
+workspace = true
